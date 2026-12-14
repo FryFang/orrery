@@ -1,0 +1,189 @@
+package engine
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"time"
+)
+
+// Scope grants an API token access to one path for the listed methods.
+type Scope struct {
+	Path    string   `json:"path"`
+	Methods []string `json:"methods"`
+}
+
+// OrreryScopes are the admin API calls Orrery's own token is limited to.
+var OrreryScopes = []Scope{
+	{Path: "/api/pin", Methods: []string{"POST"}},
+	{Path: "/api/clients/list", Methods: []string{"GET"}},
+	{Path: "/api/clients/update", Methods: []string{"POST"}},
+	{Path: "/api/clients/unpair", Methods: []string{"POST"}},
+}
+
+// ErrCertMismatch means the admin endpoint presented a certificate other than
+// the pinned one.
+var ErrCertMismatch = errors.New("engine certificate does not match the pinned fingerprint")
+
+// ErrNoPendingPair means the engine had no pairing request matching the PIN.
+var ErrNoPendingPair = errors.New("no device is waiting to pair with that PIN")
+
+// Client is a paired device as the engine reports it.
+type Client struct {
+	UUID    string `json:"uuid"`
+	Name    string `json:"name"`
+	Perm    Perm   `json:"perm"`
+	Enabled bool   `json:"enabled"`
+}
+
+// Admin calls the engine's admin API over HTTPS on this machine.
+type Admin struct {
+	base          string
+	authorization string
+	http          *http.Client
+}
+
+// BasicAuth builds an Authorization header for the engine's admin account.
+func BasicAuth(user, password string) string {
+	return "Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+password))
+}
+
+// BearerAuth builds an Authorization header for an API token.
+func BearerAuth(token string) string { return "Bearer " + token }
+
+// NewAdmin returns a client for the admin API on the given port. The engine's
+// certificate is self-signed, so it is checked against certSHA256 instead of
+// a certificate authority.
+func NewAdmin(port int, certSHA256 [32]byte, authorization string) *Admin {
+	tr := &http.Transport{TLSClientConfig: &tls.Config{
+		MinVersion:         tls.VersionTLS12,
+		InsecureSkipVerify: true,
+		VerifyConnection: func(cs tls.ConnectionState) error {
+			if len(cs.PeerCertificates) == 0 || sha256.Sum256(cs.PeerCertificates[0].Raw) != certSHA256 {
+				return ErrCertMismatch
+			}
+			return nil
+		},
+	}}
+	return &Admin{
+		base:          fmt.Sprintf("https://127.0.0.1:%d", port),
+		authorization: authorization,
+		http:          &http.Client{Transport: tr, Timeout: 10 * time.Second},
+	}
+}
+
+// CreateToken mints an API token limited to scopes.
+func (a *Admin) CreateToken(ctx context.Context, scopes []Scope) (string, error) {
+	var out struct {
+		Token string `json:"token"`
+		Error string `json:"error"`
+	}
+	if err := a.call(ctx, http.MethodPost, "/api/token", map[string]any{"scopes": scopes}, &out); err != nil {
+		return "", err
+	}
+	if out.Token == "" {
+		return "", fmt.Errorf("create token: %s", out.Error)
+	}
+	return out.Token, nil
+}
+
+// SubmitPIN completes a pairing request started by a Moonlight client and
+// names the new client.
+func (a *Admin) SubmitPIN(ctx context.Context, pin, name string) error {
+	var out struct {
+		Status bool `json:"status"`
+	}
+	if err := a.call(ctx, http.MethodPost, "/api/pin", map[string]string{"pin": pin, "name": name}, &out); err != nil {
+		return err
+	}
+	if !out.Status {
+		return ErrNoPendingPair
+	}
+	return nil
+}
+
+// Clients lists every paired client.
+func (a *Admin) Clients(ctx context.Context) ([]Client, error) {
+	var out struct {
+		NamedCerts []Client `json:"named_certs"`
+	}
+	if err := a.call(ctx, http.MethodGet, "/api/clients/list", nil, &out); err != nil {
+		return nil, err
+	}
+	return out.NamedCerts, nil
+}
+
+// SetPerm replaces a client's permissions. The engine resets every field an
+// update omits, so the client's full record is read and written back with
+// only perm changed.
+func (a *Admin) SetPerm(ctx context.Context, uuid string, perm Perm) error {
+	var list struct {
+		NamedCerts []map[string]json.RawMessage `json:"named_certs"`
+	}
+	if err := a.call(ctx, http.MethodGet, "/api/clients/list", nil, &list); err != nil {
+		return err
+	}
+	for _, record := range list.NamedCerts {
+		var id string
+		if json.Unmarshal(record["uuid"], &id) != nil || id != uuid {
+			continue
+		}
+		record["perm"] = json.RawMessage(fmt.Sprint(uint32(perm)))
+		var out struct {
+			Status bool `json:"status"`
+		}
+		if err := a.call(ctx, http.MethodPost, "/api/clients/update", record, &out); err != nil {
+			return err
+		}
+		if !out.Status {
+			return fmt.Errorf("engine refused to update client %s", uuid)
+		}
+		return nil
+	}
+	return fmt.Errorf("no paired client with uuid %s", uuid)
+}
+
+func (a *Admin) call(ctx context.Context, method, path string, in, out any) error {
+	var body io.Reader
+	if in != nil {
+		b, err := json.Marshal(in)
+		if err != nil {
+			return err
+		}
+		body = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, a.base+path, body)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", a.authorization)
+	if in != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := a.http.Do(req)
+	if err != nil {
+		if errors.Is(err, ErrCertMismatch) {
+			return ErrCertMismatch
+		}
+		return err
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("%s %s: HTTP %d", method, path, resp.StatusCode)
+	}
+	if err := json.Unmarshal(data, out); err != nil {
+		return fmt.Errorf("%s %s: %w", method, path, err)
+	}
+	return nil
+}

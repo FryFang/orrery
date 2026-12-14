@@ -1,0 +1,81 @@
+package engine
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
+
+// Perm is the engine's per-client permission mask.
+type Perm uint32
+
+// Permission bits, grouped by the engine into input, operation and action
+// bytes.
+const (
+	PermController    Perm = 1 << 8
+	PermTouch         Perm = 1 << 9
+	PermPen           Perm = 1 << 10
+	PermMouse         Perm = 1 << 11
+	PermKeyboard      Perm = 1 << 12
+	PermClipboardSet  Perm = 1 << 16
+	PermClipboardRead Perm = 1 << 17
+	PermFileUpload    Perm = 1 << 18
+	PermFileDownload  Perm = 1 << 19
+	PermServerCommand Perm = 1 << 20
+	PermList          Perm = 1 << 24
+	PermView          Perm = 1 << 25
+	PermLaunch        Perm = 1 << 26
+)
+
+// Roles maps each client role to the permissions it is granted at pairing.
+var Roles = map[string]Perm{
+	"tv":      PermController | PermList | PermView | PermLaunch,
+	"pc":      PermController | PermMouse | PermKeyboard | PermList | PermView | PermLaunch,
+	"monitor": PermView,
+	"mobile":  PermTouch | PermList | PermView | PermLaunch,
+}
+
+// RolePerm returns the permissions for a role name.
+func RolePerm(role string) (Perm, error) {
+	p, ok := Roles[role]
+	if !ok {
+		return 0, fmt.Errorf("unknown role %q (want one of %s)", role, strings.Join(RoleNames(), ", "))
+	}
+	return p, nil
+}
+
+// RoleNames lists the known roles in a stable order.
+func RoleNames() []string {
+	names := make([]string, 0, len(Roles))
+	for name := range Roles {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+var permNames = []struct {
+	bit  Perm
+	name string
+}{
+	{PermController, "controller"}, {PermTouch, "touch"}, {PermPen, "pen"},
+	{PermMouse, "mouse"}, {PermKeyboard, "keyboard"},
+	{PermClipboardSet, "clipboard-set"}, {PermClipboardRead, "clipboard-read"},
+	{PermFileUpload, "file-upload"}, {PermFileDownload, "file-download"},
+	{PermServerCommand, "server-command"},
+	{PermList, "list"}, {PermView, "view"}, {PermLaunch, "launch"},
+}
+
+// String lists the granted permissions by name.
+func (p Perm) String() string {
+	var names []string
+	for _, n := range permNames {
+		if p&n.bit != 0 {
+			names = append(names, n.name)
+		}
+	}
+	if len(names) == 0 {
+		return "none"
+	}
+	return strings.Join(names, ",")
+}
