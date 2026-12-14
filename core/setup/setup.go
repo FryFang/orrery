@@ -1,0 +1,447 @@
+// Package setup brings a Windows host to the state Orrery expects (Tailscale
+// and the engine installed, the engine locked down and reachable by Orrery)
+// and can undo its changes.
+package setup
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/secret"
+	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/core/tailnet"
+)
+
+// AdminUser is the engine admin account setup creates for Orrery.
+const AdminUser = "orrery"
+
+// ServiceNames are the Windows services Sunshine-family engines install.
+var ServiceNames = []string{"VibepolloService", "ApolloService", "SunshineService"}
+
+var (
+	// ErrNotElevated means a pending step needs administrator rights.
+	ErrNotElevated = errors.New("setup needs administrator rights: run it from an administrator terminal")
+	// ErrCancelled means the user declined a step.
+	ErrCancelled = errors.New("setup cancelled")
+)
+
+// Host is what setup observed about this machine.
+type Host struct {
+	Tailnet   tailnet.Status
+	Config    engine.Config
+	AdminPort int
+	Service   string
+	Exe       string
+	StatePath string
+	State     state.State
+}
+
+func (h Host) engineInstalled() bool { return h.Config.Path != "" }
+
+func (h Host) installDir() string { return filepath.Dir(filepath.Dir(h.Config.Path)) }
+
+// Observe inspects the machine.
+func Observe(ctx context.Context, sys System) (Host, error) {
+	var h Host
+	h.Tailnet, _ = tailnet.Query(ctx)
+	cfg, err := engine.FindConfig()
+	switch {
+	case errors.Is(err, engine.ErrNoConfig):
+	case err != nil:
+		return h, err
+	default:
+		h.Config = cfg
+	}
+	h.AdminPort = h.Config.Port() + 1
+	for _, name := range ServiceNames {
+		if sys.Exec(ctx, "sc.exe", "query", name) == nil {
+			h.Service = name
+			break
+		}
+	}
+	if h.Exe, err = os.Executable(); err != nil {
+		return h, err
+	}
+	if h.StatePath, err = state.Path(); err != nil {
+		return h, err
+	}
+	h.State, err = state.Load(h.StatePath)
+	return h, err
+}
+
+// Step is one change setup or uninstall can make.
+type Step struct {
+	ID       string `json:"id"`
+	Title    string `json:"title"`
+	Done     bool   `json:"done"`
+	Manual   bool   `json:"manual,omitempty"`
+	Detail   string `json:"detail,omitempty"`
+	elevated bool
+	apply    func(context.Context) error
+}
+
+// Planner lists the steps for the observed host.
+type Planner func(Host, *Run) []Step
+
+// Run carries what one setup or uninstall run has done so far.
+type Run struct {
+	Sys            System
+	restartPending bool
+	retriedRestart bool
+}
+
+// Options controls Execute.
+type Options struct {
+	// Confirm is asked before each step; returning false cancels.
+	Confirm func(Step) bool
+	// Logf reports progress.
+	Logf func(format string, args ...any)
+}
+
+// Execute applies the planner's pending steps one at a time, observing the
+// host again after each so every step sees the machine as it now is. Manual
+// steps are left for the user and returned.
+func Execute(ctx context.Context, r *Run, observe func(context.Context) (Host, error), plan Planner, opts Options) ([]Step, error) {
+	for range 16 {
+		h, err := observe(ctx)
+		if err != nil {
+			return nil, err
+		}
+		steps := plan(h, r)
+		next := nextStep(steps)
+		if next == nil {
+			return manualSteps(steps), nil
+		}
+		if next.elevated && !r.Sys.Elevated() {
+			return nil, ErrNotElevated
+		}
+		if opts.Confirm != nil && !opts.Confirm(*next) {
+			return nil, ErrCancelled
+		}
+		if opts.Logf != nil {
+			opts.Logf("%s", next.Title)
+		}
+		if err := next.apply(ctx); err != nil {
+			return nil, fmt.Errorf("%s: %w", next.Title, err)
+		}
+	}
+	return nil, errors.New("setup did not finish after repeated steps")
+}
+
+func nextStep(steps []Step) *Step {
+	for i := range steps {
+		if !steps[i].Done && !steps[i].Manual {
+			return &steps[i]
+		}
+	}
+	return nil
+}
+
+func manualSteps(steps []Step) []Step {
+	var out []Step
+	for _, s := range steps {
+		if s.Manual && !s.Done {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// SetupPlan lists the steps that make this host ready for Orrery.
+func SetupPlan(h Host, r *Run) []Step {
+	steps := []Step{{
+		ID: "tailscale.install", Title: "Install Tailscale with winget",
+		Done: h.Tailnet.Installed,
+		apply: func(ctx context.Context) error {
+			return r.Sys.Exec(ctx, "winget", "install", "--id", "Tailscale.Tailscale", "-e", "--silent",
+				"--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity")
+		},
+	}, {
+		ID: "tailscale.signin", Title: "Sign in to Tailscale",
+		Done: h.Tailnet.Running(), Manual: true,
+		Detail: "Run: tailscale up, then finish signing in in the browser.",
+	}, {
+		ID: "engine.install", Title: engineInstallTitle(h),
+		Done:     h.engineInstalled(),
+		Detail:   fmt.Sprintf("Downloads %s and checks its SHA-256 before running it silently.", EngineRelease.URL),
+		elevated: true,
+		apply: func(ctx context.Context) error {
+			installer, err := download(ctx, EngineRelease, os.TempDir())
+			if err != nil {
+				return err
+			}
+			defer os.Remove(installer)
+			return r.Sys.Exec(ctx, installer, "/qn", "/norestart")
+		},
+	}}
+	if !h.engineInstalled() {
+		return steps
+	}
+
+	conf, confErr := os.ReadFile(h.Config.Path)
+	steps = append(steps, Step{
+		ID: "engine.admin-page", Title: "Limit the engine admin page to this PC",
+		Done: confErr == nil && h.Config.WebUIOrigin() == "pc", elevated: true,
+		apply: func(context.Context) error {
+			if confErr != nil {
+				return confErr
+			}
+			if h.State.PreviousWebUIOrigin == nil {
+				prev, _ := confGet(conf, "origin_web_ui_allowed")
+				h.State.PreviousWebUIOrigin = &prev
+				if err := state.Save(h.StatePath, h.State); err != nil {
+					return err
+				}
+			}
+			r.restartPending = true
+			return writeConfig(h.Config.Path, confSet(conf, "origin_web_ui_allowed", "pc"))
+		},
+	}, Step{
+		ID: "engine.hook", Title: "Report streaming sessions to Orrery",
+		Done:     confErr == nil && hasHook(conf, h.Exe),
+		Detail:   fmt.Sprintf("Adds %s hook to the engine's global_prep_cmd; other entries are kept.", h.Exe),
+		elevated: true,
+		apply: func(context.Context) error {
+			if confErr != nil {
+				return confErr
+			}
+			if inTempDir(h.Exe) {
+				return fmt.Errorf("orrery is running from a temporary folder (%s); move it to a permanent folder and run setup again", h.Exe)
+			}
+			updated, err := withHook(conf, h.Exe)
+			if err != nil {
+				return fmt.Errorf("reading global_prep_cmd: %w", err)
+			}
+			r.restartPending = true
+			return writeConfig(h.Config.Path, updated)
+		},
+	}, Step{
+		ID: "engine.account", Title: "Create the engine admin account for Orrery",
+		Done:     h.State.Engine != nil && len(h.State.Engine.AdminPassword) > 0,
+		Detail:   "Replaces the engine's current admin login with a random password that only Orrery keeps.",
+		elevated: true,
+		apply: func(ctx context.Context) error {
+			password, err := randomPassword()
+			if err != nil {
+				return err
+			}
+			sealed, err := secret.Protect([]byte(password))
+			if err != nil {
+				return err
+			}
+			exe := filepath.Join(h.installDir(), "sunshine.exe")
+			if err := r.Sys.Exec(ctx, exe, "--creds", AdminUser, password); err != nil {
+				return err
+			}
+			h.State.Engine = &state.Engine{Port: h.AdminPort, AdminUser: AdminUser, AdminPassword: sealed}
+			r.restartPending = true
+			return state.Save(h.StatePath, h.State)
+		},
+	}, Step{
+		ID: "engine.restart", Title: "Restart the engine service if its settings changed",
+		Done: !r.restartPending, elevated: true,
+		apply: func(ctx context.Context) error {
+			if h.Service == "" {
+				return errors.New("no engine service found")
+			}
+			r.Sys.Exec(ctx, "net", "stop", h.Service)
+			if err := r.Sys.Exec(ctx, "net", "start", h.Service); err != nil {
+				return err
+			}
+			r.restartPending = false
+			return waitForEngine(ctx, h.Config.Port())
+		},
+	}, Step{
+		ID: "engine.token", Title: "Pin the engine certificate and create Orrery's API token",
+		Done:     h.State.Engine != nil && len(h.State.Engine.Token) > 0 && h.State.Engine.CertSHA256 != "",
+		elevated: true,
+		apply: func(ctx context.Context) error {
+			if h.State.Engine == nil {
+				return errors.New("the engine admin account has not been created")
+			}
+			fp, err := certFingerprint(h.installDir())
+			if err != nil {
+				return err
+			}
+			password, err := secret.Unprotect(h.State.Engine.AdminPassword)
+			if err != nil {
+				return err
+			}
+			admin := engine.NewAdmin(h.AdminPort, fp, engine.BasicAuth(h.State.Engine.AdminUser, string(password)))
+			token, err := admin.CreateToken(ctx, engine.OrreryScopes)
+			if errors.Is(err, engine.ErrUnauthorized) && !r.retriedRestart {
+				// The new admin account takes effect only after a restart.
+				r.retriedRestart, r.restartPending = true, true
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			sealed, err := secret.Protect([]byte(token))
+			if err != nil {
+				return err
+			}
+			h.State.Engine.CertSHA256 = hex.EncodeToString(fp[:])
+			h.State.Engine.Token = sealed
+			return state.Save(h.StatePath, h.State)
+		},
+	})
+	return steps
+}
+
+// UninstallPlan lists the steps that undo setup's engine changes. Tailscale
+// and the engine themselves stay installed.
+func UninstallPlan(h Host, r *Run) []Step {
+	var steps []Step
+	if h.engineInstalled() {
+		conf, confErr := os.ReadFile(h.Config.Path)
+		hooked := confErr == nil && hasHookAny(conf)
+		restore := h.State.PreviousWebUIOrigin
+		steps = append(steps, Step{
+			ID: "engine.config", Title: "Remove Orrery's hook and restore the admin page setting",
+			Done: confErr == nil && !hooked && restore == nil, elevated: true,
+			apply: func(context.Context) error {
+				if confErr != nil {
+					return confErr
+				}
+				updated, err := withoutHook(conf)
+				if err != nil {
+					return err
+				}
+				if restore != nil {
+					updated = confSet(updated, "origin_web_ui_allowed", *restore)
+					h.State.PreviousWebUIOrigin = nil
+					if err := state.Save(h.StatePath, h.State); err != nil {
+						return err
+					}
+				}
+				r.restartPending = true
+				return writeConfig(h.Config.Path, updated)
+			},
+		}, Step{
+			ID: "engine.restart", Title: "Restart the engine service if its settings changed",
+			Done: !r.restartPending, elevated: true,
+			apply: func(ctx context.Context) error {
+				if h.Service == "" {
+					return errors.New("no engine service found")
+				}
+				r.Sys.Exec(ctx, "net", "stop", h.Service)
+				r.restartPending = false
+				return r.Sys.Exec(ctx, "net", "start", h.Service)
+			},
+		})
+	}
+	_, statErr := os.Stat(h.StatePath)
+	steps = append(steps, Step{
+		ID: "state.remove", Title: "Delete Orrery's saved engine access",
+		Done:   errors.Is(statErr, os.ErrNotExist),
+		Detail: "The engine admin password Orrery set stays in place; set your own in Vibepollo's web UI.",
+		apply:  func(context.Context) error { return os.Remove(h.StatePath) },
+	})
+	return steps
+}
+
+// inTempDir reports whether path is inside the temporary directory, where the
+// engine would later fail to find it.
+func inTempDir(path string) bool {
+	rel, err := filepath.Rel(os.TempDir(), path)
+	return err == nil && !strings.HasPrefix(rel, "..")
+}
+
+func engineInstallTitle(h Host) string {
+	if h.engineInstalled() {
+		return "Streaming engine is installed"
+	}
+	return "Install Vibepollo " + EngineRelease.Version
+}
+
+func hasHookAny(conf []byte) bool {
+	cmds, err := prepCommands(conf)
+	if err != nil {
+		return false
+	}
+	for _, c := range cmds {
+		if isHookEntry(c) {
+			return true
+		}
+	}
+	return false
+}
+
+// writeConfig keeps a one-time backup of the original config, then replaces
+// the file atomically.
+func writeConfig(path string, data []byte) error {
+	backup := path + ".orrery-backup"
+	if _, err := os.Stat(backup); errors.Is(err, os.ErrNotExist) {
+		orig, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(backup, orig, 0o600); err != nil {
+			return err
+		}
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".sunshine-*.conf")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
+func randomPassword() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
+}
+
+// certFingerprint hashes the engine's certificate, which only administrators
+// can read.
+func certFingerprint(installDir string) ([32]byte, error) {
+	data, err := os.ReadFile(filepath.Join(installDir, "config", "credentials", "cacert.pem"))
+	if err != nil {
+		return [32]byte{}, err
+	}
+	block, _ := pem.Decode(data)
+	if block == nil || block.Type != "CERTIFICATE" {
+		return [32]byte{}, errors.New("engine certificate is not a PEM certificate")
+	}
+	return sha256.Sum256(block.Bytes), nil
+}
+
+func waitForEngine(ctx context.Context, port int) error {
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		if _, err := engine.Probe(ctx, port); err == nil {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return errors.New("the engine did not come back within 30 seconds")
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+	}
+}

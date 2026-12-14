@@ -2,102 +2,41 @@ package main
 
 import (
 	"context"
-	"encoding/hex"
-	"errors"
 	"flag"
 	"fmt"
-	"regexp"
 	"strings"
 	"text/tabwriter"
-	"unicode/utf8"
 
 	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/secret"
 	"github.com/yulunwang/orrery/core/state"
 )
 
-var pinPattern = regexp.MustCompile(`^[0-9]{4}$`)
-
-// engineAdmin builds an admin API client from the saved engine access.
-func engineAdmin() (*engine.Admin, error) {
-	path, err := state.Path()
-	if err != nil {
-		return nil, err
-	}
-	s, err := state.Load(path)
-	if err != nil {
-		return nil, err
-	}
-	if s.Engine == nil {
-		return nil, errors.New("engine access is not set up on this host yet")
-	}
-	fp, err := hex.DecodeString(s.Engine.CertSHA256)
-	if err != nil || len(fp) != 32 {
-		return nil, fmt.Errorf("state file %s has an invalid engine certificate fingerprint", path)
-	}
-	token, err := secret.Unprotect(s.Engine.Token)
-	if err != nil {
-		return nil, fmt.Errorf("decrypting the engine token: %w", err)
-	}
-	return engine.NewAdmin(s.Engine.Port, [32]byte(fp), engine.BearerAuth(string(token))), nil
-}
-
 func runPair(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
-	name := fs.String("name", "", "name for the new client, such as \"Living room TV\"")
-	role := fs.String("role", "tv", "client role: "+strings.Join(engine.RoleNames(), ", "))
+	req := engine.PairRequest{}
+	fs.StringVar(&req.Name, "name", "", "name for the new client, such as \"Living room TV\"")
+	fs.StringVar(&req.Role, "role", "tv", "client role: "+strings.Join(engine.RoleNames(), ", "))
 	pos, err := parse(fs, args)
 	if err != nil {
 		return 2
 	}
-	if len(pos) != 1 || !pinPattern.MatchString(pos[0]) {
-		return out.fail(errors.New("pair needs the 4-digit PIN shown by Moonlight"))
+	if len(pos) == 1 {
+		req.PIN = pos[0]
 	}
-	*name = strings.TrimSpace(*name)
-	if *name == "" || utf8.RuneCountInString(*name) > 64 {
-		return out.fail(errors.New("--name is required and must be at most 64 characters"))
+	if _, err := req.Validate(); err != nil {
+		return out.fail(err)
 	}
-	perm, err := engine.RolePerm(*role)
+	admin, err := hostAdmin()
 	if err != nil {
 		return out.fail(err)
 	}
-
-	admin, err := engineAdmin()
+	c, err := engine.Pair(ctx, admin, req)
 	if err != nil {
 		return out.fail(err)
 	}
-	before, err := admin.Clients(ctx)
-	if err != nil {
-		return out.fail(err)
-	}
-	for _, c := range before {
-		if c.Name == *name {
-			return out.fail(fmt.Errorf("a client named %q is already paired", *name))
-		}
-	}
-	if err := admin.SubmitPIN(ctx, pos[0], *name); err != nil {
-		return out.fail(err)
-	}
-	after, err := admin.Clients(ctx)
-	if err != nil {
-		return out.fail(err)
-	}
-	var paired *engine.Client
-	for i := range after {
-		if after[i].Name == *name {
-			paired = &after[i]
-		}
-	}
-	if paired == nil {
-		return out.fail(fmt.Errorf("paired, but the engine does not list a client named %q", *name))
-	}
-	if err := admin.SetPerm(ctx, paired.UUID, perm); err != nil {
-		return out.fail(fmt.Errorf("paired, but setting permissions failed: %w", err))
-	}
-
 	if *out.json {
-		return out.writeJSON(map[string]string{"uuid": paired.UUID, "name": *name, "role": *role, "perm": perm.String()})
+		return out.writeJSON(map[string]string{"uuid": c.UUID, "name": c.Name, "role": req.Role, "perm": c.Perm.String()})
 	}
-	fmt.Fprintf(out.stdout, "Paired %q as %s: %s\n", *name, *role, perm)
+	fmt.Fprintf(out.stdout, "Paired %q as %s: %s\n", c.Name, req.Role, c.Perm)
 	return 0
 }
 
@@ -105,7 +44,7 @@ func runClients(ctx context.Context, fs *flag.FlagSet, args []string, out output
 	if _, err := parse(fs, args); err != nil {
 		return 2
 	}
-	admin, err := engineAdmin()
+	admin, err := hostAdmin()
 	if err != nil {
 		return out.fail(err)
 	}
@@ -131,4 +70,53 @@ func runClients(ctx context.Context, fs *flag.FlagSet, args []string, out output
 	}
 	tw.Flush()
 	return 0
+}
+
+// hostAdmin opens the engine admin API using the saved engine access.
+func hostAdmin() (*engine.Admin, error) {
+	path, err := state.Path()
+	if err != nil {
+		return nil, err
+	}
+	s, err := state.Load(path)
+	if err != nil {
+		return nil, err
+	}
+	return s.EngineAdmin()
+}
+
+func runRole(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
+	pos, err := parse(fs, args)
+	if err != nil {
+		return 2
+	}
+	if len(pos) != 2 {
+		return out.fail(fmt.Errorf("usage: orrery role <client name> <%s>", strings.Join(engine.RoleNames(), "|")))
+	}
+	perm, err := engine.RolePerm(pos[1])
+	if err != nil {
+		return out.fail(err)
+	}
+	admin, err := hostAdmin()
+	if err != nil {
+		return out.fail(err)
+	}
+	clients, err := admin.Clients(ctx)
+	if err != nil {
+		return out.fail(err)
+	}
+	for _, c := range clients {
+		if c.Name != pos[0] {
+			continue
+		}
+		if err := admin.SetPerm(ctx, c.UUID, perm); err != nil {
+			return out.fail(err)
+		}
+		if *out.json {
+			return out.writeJSON(map[string]string{"uuid": c.UUID, "name": c.Name, "role": pos[1], "perm": perm.String()})
+		}
+		fmt.Fprintf(out.stdout, "%q is now %s: %s\n", c.Name, pos[1], perm)
+		return 0
+	}
+	return out.fail(fmt.Errorf("no paired client named %q", pos[0]))
 }

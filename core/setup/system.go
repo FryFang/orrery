@@ -1,0 +1,28 @@
+package setup
+
+import (
+	"context"
+	"fmt"
+	"os/exec"
+)
+
+// System performs the privileged operations setup needs. It is an interface
+// so tests can run setup without changing the machine.
+type System interface {
+	// Elevated reports whether the process runs with administrator rights.
+	Elevated() bool
+	// Exec runs a program and returns its combined output on failure.
+	Exec(ctx context.Context, name string, args ...string) error
+}
+
+// OS is the real System.
+type OS struct{}
+
+// Exec runs name with args.
+func (OS) Exec(ctx context.Context, name string, args ...string) error {
+	out, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%s: %w: %s", name, err, out)
+	}
+	return nil
+}

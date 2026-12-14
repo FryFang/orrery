@@ -32,6 +32,9 @@ var OrreryScopes = []Scope{
 // the pinned one.
 var ErrCertMismatch = errors.New("engine certificate does not match the pinned fingerprint")
 
+// ErrUnauthorized means the engine rejected Orrery's credentials.
+var ErrUnauthorized = errors.New("the engine rejected the credentials")
+
 // ErrNoPendingPair means the engine had no pairing request matching the PIN.
 var ErrNoPendingPair = errors.New("no device is waiting to pair with that PIN")
 
@@ -178,6 +181,9 @@ func (a *Admin) call(ctx context.Context, method, path string, in, out any) erro
 	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
 		return err
+	}
+	if resp.StatusCode == http.StatusUnauthorized {
+		return fmt.Errorf("%s %s: %w", method, path, ErrUnauthorized)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("%s %s: HTTP %d", method, path, resp.StatusCode)

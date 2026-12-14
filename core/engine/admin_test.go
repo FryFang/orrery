@@ -137,3 +137,23 @@ func TestRolesNeverGrantDangerousPermsToScreens(t *testing.T) {
 		t.Error("monitor role must be view-only")
 	}
 }
+
+func TestPair(t *testing.T) {
+	f := &fakeEngine{pending: "4321", clients: []map[string]any{{"uuid": "u-1", "name": "Living room TV", "perm": float64(PermView)}}}
+	a, _ := startFake(t, f)
+	ctx := context.Background()
+
+	if _, err := Pair(ctx, a, PairRequest{PIN: "4321", Name: "Living room TV", Role: "tv"}); err == nil {
+		t.Fatal("expected an error for a duplicate name")
+	}
+	c, err := Pair(ctx, a, PairRequest{PIN: "4321", Name: " Study PC ", Role: "pc"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Name != "Study PC" || c.Perm != Roles["pc"] {
+		t.Fatalf("unexpected client: %+v", c)
+	}
+	if _, err := Pair(ctx, a, PairRequest{PIN: "4321", Name: "Kitchen", Role: "root"}); err == nil {
+		t.Fatal("expected an error for an unknown role")
+	}
+}

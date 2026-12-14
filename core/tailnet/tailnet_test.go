@@ -5,14 +5,15 @@ import "testing"
 func TestParseStatusRunning(t *testing.T) {
 	data := []byte(`{
 		"BackendState": "Running",
-		"Self": {"HostName": "gaming-pc", "DNSName": "gaming-pc.example.ts.net.", "TailscaleIPs": ["100.64.0.1", "fd7a:115c:a1e0::1"]},
+		"Self": {"HostName": "gaming-pc", "DNSName": "gaming-pc.example.ts.net.", "TailscaleIPs": ["100.64.0.1", "fd7a:115c:a1e0::1"], "UserID": 42},
+		"User": {"42": {"LoginName": "owner@example.com"}},
 		"Peer": {"nodekey:a": {}, "nodekey:b": {}}
 	}`)
 	s, err := parseStatus(data)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !s.Installed || !s.Running() || s.HostName != "gaming-pc" || len(s.IPs) != 2 || s.Peers != 2 {
+	if !s.Installed || !s.Running() || s.HostName != "gaming-pc" || len(s.IPs) != 2 || s.Peers != 2 || s.OwnerLogin != "owner@example.com" {
 		t.Fatalf("unexpected status: %+v", s)
 	}
 }
@@ -30,5 +31,29 @@ func TestParseStatusNeedsLogin(t *testing.T) {
 func TestParseStatusInvalid(t *testing.T) {
 	if _, err := parseStatus([]byte("not json")); err == nil {
 		t.Fatal("expected an error for invalid JSON")
+	}
+}
+
+func TestParseStatusTaggedHasNoOwner(t *testing.T) {
+	s, err := parseStatus([]byte(`{"BackendState": "Running", "Self": {"UserID": 42, "Tags": ["tag:server"]}, "User": {"42": {"LoginName": "tagged-devices"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.OwnerLogin != "" {
+		t.Fatalf("tagged node reported owner %q", s.OwnerLogin)
+	}
+}
+
+func TestParseWhois(t *testing.T) {
+	id, err := parseWhois([]byte(`{"Node": {"Name": "phone.example.ts.net.", "Tags": null}, "UserProfile": {"LoginName": "owner@example.com"}}`))
+	if err != nil || id.LoginName != "owner@example.com" || id.NodeName != "phone.example.ts.net." || len(id.Tags) != 0 {
+		t.Fatalf("id=%+v err=%v", id, err)
+	}
+	tagged, err := parseWhois([]byte(`{"Node": {"Name": "tv", "Tags": ["tag:screen"]}, "UserProfile": {"LoginName": "tagged-devices"}}`))
+	if err != nil || len(tagged.Tags) != 1 {
+		t.Fatalf("tagged=%+v err=%v", tagged, err)
+	}
+	if _, err := parseWhois([]byte(`{}`)); err == nil {
+		t.Fatal("expected an error when the node is missing")
 	}
 }

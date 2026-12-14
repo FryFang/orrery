@@ -32,8 +32,8 @@ func TestRunExitCodes(t *testing.T) {
 		{[]string{"help"}, 0, "Usage"},
 		{[]string{"bogus"}, 2, "unknown command"},
 		{[]string{"version"}, 0, "orrery dev"},
-		{[]string{"pair", "12"}, 1, "4-digit PIN"},
-		{[]string{"pair", "1234"}, 1, "--name is required"},
+		{[]string{"pair", "12"}, 1, "4 digits"},
+		{[]string{"pair", "1234"}, 1, "name is required"},
 		{[]string{"pair", "1234", "--name", "TV", "--role", "admin"}, 1, "unknown role"},
 	}
 	for _, c := range cases {
@@ -45,5 +45,24 @@ func TestRunExitCodes(t *testing.T) {
 	}
 	if code := run([]string{"version", "--json"}, io.Discard, io.Discard); code != 0 {
 		t.Errorf("version --json exited %d", code)
+	}
+}
+
+func TestUsageListsRegisteredCommands(t *testing.T) {
+	listed := map[string]bool{}
+	section := strings.SplitN(usage, "Commands:\n", 2)[1]
+	for _, line := range strings.Split(section, "\n") {
+		if strings.HasPrefix(line, "  ") {
+			name := strings.Fields(line)[0]
+			listed[name] = true
+			if _, ok := commands[name]; !ok {
+				t.Errorf("usage lists %q but it is not registered", name)
+			}
+		}
+	}
+	for name := range commands {
+		if !listed[name] {
+			t.Errorf("command %q is missing from usage", name)
+		}
 	}
 }

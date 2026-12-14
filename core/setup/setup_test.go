@@ -1,0 +1,223 @@
+package setup
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/core/tailnet"
+)
+
+// fakeMachine stands in for the host: commands change its fields instead of
+// the real system.
+type fakeMachine struct {
+	t                  *testing.T
+	dir                string
+	elevated           bool
+	tailscaleInstalled bool
+	password           string
+	calls              []string
+	gamestreamPort     int
+	adminCert          []byte
+}
+
+func (m *fakeMachine) Elevated() bool { return m.elevated }
+
+func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error {
+	m.calls = append(m.calls, filepath.Base(name)+" "+strings.Join(args, " "))
+	switch {
+	case name == "winget":
+		m.tailscaleInstalled = true
+	case strings.HasPrefix(filepath.Base(name), "engine-"):
+		m.installEngine()
+	case filepath.Base(name) == "sunshine.exe" && len(args) == 3 && args[0] == "--creds":
+		m.password = args[2]
+	}
+	return nil
+}
+
+func (m *fakeMachine) installEngine() {
+	cred := filepath.Join(m.dir, "Vibepollo", "config", "credentials")
+	if err := os.MkdirAll(cred, 0o700); err != nil {
+		m.t.Fatal(err)
+	}
+	conf := fmt.Sprintf("port = %d\nlocale = en\n", m.gamestreamPort)
+	os.WriteFile(filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf"), []byte(conf), 0o600)
+	os.WriteFile(filepath.Join(cred, "cacert.pem"), pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: m.adminCert}), 0o600)
+}
+
+func (m *fakeMachine) observe(adminPort int) func(context.Context) (Host, error) {
+	return func(context.Context) (Host, error) {
+		h := Host{
+			Tailnet:   tailnet.Status{Installed: m.tailscaleInstalled},
+			AdminPort: adminPort,
+			Service:   "VibepolloService",
+			Exe:       `C:\Program Files\Orrery\orrery.exe`,
+			StatePath: filepath.Join(m.dir, "state.json"),
+		}
+		path := filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf")
+		if data, err := os.ReadFile(path); err == nil {
+			values := map[string]string{}
+			for _, k := range []string{"port", "origin_web_ui_allowed"} {
+				if v, ok := confGet(data, k); ok {
+					values[k] = v
+				}
+			}
+			h.Config = engine.Config{Path: path, Values: values}
+		}
+		var err error
+		h.State, err = state.Load(h.StatePath)
+		return h, err
+	}
+}
+
+func portOf(t *testing.T, srv *httptest.Server) int {
+	_, p, _ := net.SplitHostPort(srv.Listener.Addr().String())
+	port, err := strconv.Atoi(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return port
+}
+
+func TestSetupAndUninstall(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("setup stores secrets with the Windows Data Protection API")
+	}
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true}
+
+	gamestream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `<root status_code="200"><hostname>PC</hostname><state>SUNSHINE_SERVER_FREE</state></root>`)
+	}))
+	t.Cleanup(gamestream.Close)
+	m.gamestreamPort = portOf(t, gamestream)
+
+	admin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, pass, ok := r.BasicAuth()
+		if !ok || user != AdminUser || pass != m.password || r.URL.Path != "/api/token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]string{"token": "scoped-token"})
+	}))
+	t.Cleanup(admin.Close)
+	m.adminCert = admin.Certificate().Raw
+
+	installer := []byte("fake installer")
+	files := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write(installer) }))
+	t.Cleanup(files.Close)
+	sum := sha256.Sum256(installer)
+	defer func(r Release, c *http.Client) { EngineRelease, downloadClient = r, c }(EngineRelease, downloadClient)
+	EngineRelease = Release{Version: "test", URL: files.URL + "/setup.exe", SHA256: hex.EncodeToString(sum[:])}
+	downloadClient = files.Client()
+
+	ctx := context.Background()
+	observe := m.observe(portOf(t, admin))
+	manual, err := Execute(ctx, &Run{Sys: m}, observe, SetupPlan, Options{})
+	if err != nil {
+		t.Fatalf("setup: %v (calls %q)", err, m.calls)
+	}
+	if len(manual) != 1 || manual[0].ID != "tailscale.signin" {
+		t.Fatalf("expected only the Tailscale sign-in left, got %+v", manual)
+	}
+
+	h, _ := observe(ctx)
+	conf, _ := os.ReadFile(h.Config.Path)
+	if h.Config.WebUIOrigin() != "pc" || !hasHook(conf, h.Exe) {
+		t.Fatalf("config after setup:\n%s", conf)
+	}
+	if _, err := os.Stat(h.Config.Path + ".orrery-backup"); err != nil {
+		t.Fatal("setup did not back up the original config")
+	}
+	sumCert := sha256.Sum256(m.adminCert)
+	if h.State.Engine == nil || h.State.Engine.CertSHA256 != hex.EncodeToString(sumCert[:]) || len(h.State.Engine.Token) == 0 {
+		t.Fatalf("engine access not saved: %+v", h.State.Engine)
+	}
+	if _, err := h.State.EngineAdmin(); err != nil {
+		t.Fatalf("saved access does not open: %v", err)
+	}
+	if strings.Contains(string(mustRead(t, h.StatePath)), m.password) {
+		t.Fatal("state file contains the admin password in plain text")
+	}
+
+	again, err := Execute(ctx, &Run{Sys: m}, observe, SetupPlan, Options{Confirm: func(s Step) bool {
+		t.Errorf("a second setup run wanted to apply %s", s.ID)
+		return false
+	}})
+	if err != nil || len(again) != 1 {
+		t.Fatalf("second run: manual=%+v err=%v", again, err)
+	}
+
+	if _, err := Execute(ctx, &Run{Sys: m}, observe, UninstallPlan, Options{}); err != nil {
+		t.Fatalf("uninstall: %v", err)
+	}
+	h, _ = observe(ctx)
+	conf, _ = os.ReadFile(h.Config.Path)
+	if strings.Contains(string(conf), "orrery") || strings.Contains(string(conf), "origin_web_ui_allowed") {
+		t.Fatalf("config after uninstall:\n%s", conf)
+	}
+	if _, err := os.Stat(h.StatePath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("uninstall left the state file")
+	}
+}
+
+func TestSetupNeedsElevation(t *testing.T) {
+	m := &fakeMachine{t: t, dir: t.TempDir(), tailscaleInstalled: true}
+	_, err := Execute(context.Background(), &Run{Sys: m}, m.observe(0), SetupPlan, Options{})
+	if !errors.Is(err, ErrNotElevated) {
+		t.Fatalf("got %v, want ErrNotElevated", err)
+	}
+	if len(m.calls) != 0 {
+		t.Fatalf("ran commands without elevation: %q", m.calls)
+	}
+}
+
+func TestDownloadRejectsChecksumMismatch(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("tampered")) }))
+	t.Cleanup(srv.Close)
+	defer func(c *http.Client) { downloadClient = c }(downloadClient)
+	downloadClient = srv.Client()
+	dir := t.TempDir()
+	_, err := download(context.Background(), Release{URL: srv.URL, SHA256: strings.Repeat("0", 64)}, dir)
+	if err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
+		t.Fatalf("got %v", err)
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 0 {
+		t.Fatal("a rejected download was left on disk")
+	}
+	if _, err := download(context.Background(), Release{URL: "http://example.com/x.exe"}, dir); err == nil {
+		t.Fatal("expected plain HTTP to be refused")
+	}
+}
+
+func mustRead(t *testing.T, path string) []byte {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestInTempDir(t *testing.T) {
+	if !inTempDir(filepath.Join(os.TempDir(), "x", "orrery.exe")) {
+		t.Error("a file under the temp dir was not detected")
+	}
+	if inTempDir(filepath.Join(filepath.Dir(os.TempDir()), "elsewhere", "orrery.exe")) {
+		t.Error("a file outside the temp dir was flagged")
+	}
+}

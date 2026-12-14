@@ -7,24 +7,14 @@ import (
 	"strings"
 
 	"github.com/yulunwang/orrery/core/doctor"
-	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/tailnet"
 )
-
-func gather(ctx context.Context) doctor.Input {
-	var in doctor.Input
-	in.Tailnet, in.TailnetErr = tailnet.Query(ctx)
-	in.Config, in.ConfigErr = engine.FindConfig()
-	in.EnginePort = in.Config.Port()
-	in.Engine, in.EngineErr = engine.Probe(ctx, in.EnginePort)
-	return in
-}
 
 func runStatus(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
 	if _, err := parse(fs, args); err != nil {
 		return 2
 	}
-	in := gather(ctx)
+	in := doctor.Gather(ctx)
 	if *out.json {
 		v := map[string]any{"version": version, "tailnet": in.Tailnet}
 		if in.TailnetErr != nil {
@@ -63,7 +53,7 @@ func runDoctor(ctx context.Context, fs *flag.FlagSet, args []string, out output)
 	if _, err := parse(fs, args); err != nil {
 		return 2
 	}
-	checks := doctor.Evaluate(gather(ctx))
+	checks := doctor.Evaluate(doctor.Gather(ctx))
 	if *out.json {
 		out.writeJSON(map[string]any{"checks": checks})
 	} else {
@@ -96,7 +86,8 @@ func runACL(ctx context.Context, fs *flag.FlagSet, args []string, out output) in
 	if !ok {
 		return out.fail(fmt.Errorf("this host has no IPv4 tailnet address"))
 	}
-	policy, err := tailnet.StreamingPolicy(ip)
+	owners := owners(s)
+	policy, err := tailnet.HostPolicy(ip, owners)
 	if err != nil {
 		return out.fail(err)
 	}
@@ -106,7 +97,7 @@ func runACL(ctx context.Context, fs *flag.FlagSet, args []string, out output) in
 	}
 	if !*out.json {
 		fmt.Fprintln(out.stderr, "Merge these sections into your tailnet policy file (Tailscale admin console > Access controls).")
-		fmt.Fprintln(out.stderr, "They let your tailnet's devices reach this host's streaming ports and nothing else on it.")
+		fmt.Fprintln(out.stderr, "They let your tailnet's devices reach this host's streaming ports, and only owners reach the Orrery panel.")
 	}
 	fmt.Fprintln(out.stdout, string(data))
 	return 0

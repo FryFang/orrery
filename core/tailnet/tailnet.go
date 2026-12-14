@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 )
 
 // Status is the subset of the local node's state that Orrery uses.
@@ -21,7 +22,10 @@ type Status struct {
 	HostName     string   `json:"hostName,omitempty"`
 	DNSName      string   `json:"dnsName,omitempty"`
 	IPs          []string `json:"ips,omitempty"`
-	Peers        int      `json:"peers"`
+	// OwnerLogin is the user this node is signed in as. It is empty for
+	// tagged nodes, which have no user.
+	OwnerLogin string `json:"ownerLogin,omitempty"`
+	Peers      int    `json:"peers"`
 }
 
 // Running reports whether the node is logged in and connected.
@@ -48,8 +52,11 @@ func parseStatus(data []byte) (Status, error) {
 			HostName     string
 			DNSName      string
 			TailscaleIPs []string
+			UserID       int64
+			Tags         []string
 		}
 		Peer map[string]json.RawMessage
+		User map[string]struct{ LoginName string }
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return Status{Installed: true}, fmt.Errorf("tailscale status: %w", err)
@@ -59,6 +66,9 @@ func parseStatus(data []byte) (Status, error) {
 		s.HostName = raw.Self.HostName
 		s.DNSName = raw.Self.DNSName
 		s.IPs = raw.Self.TailscaleIPs
+		if len(raw.Self.Tags) == 0 {
+			s.OwnerLogin = raw.User[strconv.FormatInt(raw.Self.UserID, 10)].LoginName
+		}
 	}
 	return s, nil
 }

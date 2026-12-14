@@ -10,6 +10,10 @@ import (
 // port is deliberately absent.
 var StreamPorts = []string{"tcp:47984", "tcp:47989", "tcp:48010", "udp:47998-48000"}
 
+// PanelPort is the port the Orrery panel listens on at the host's tailnet
+// address.
+const PanelPort = 47900
+
 // HostAlias is the name the policy snippet gives the streaming host.
 const HostAlias = "orrery-host"
 
@@ -26,21 +30,25 @@ type Grant struct {
 	IP  []string `json:"ip"`
 }
 
-// StreamingPolicy lets the tailnet's members reach the host's streaming ports
-// and nothing else on it.
-func StreamingPolicy(hostIP string) (Policy, error) {
+// HostPolicy lets the tailnet's members reach the host's streaming ports and
+// lets owners reach the panel. Nothing else on the host is opened.
+func HostPolicy(hostIP string, owners []string) (Policy, error) {
 	addr, err := netip.ParseAddr(hostIP)
 	if err != nil || !addr.Is4() {
 		return Policy{}, fmt.Errorf("host address %q is not an IPv4 tailnet address", hostIP)
 	}
-	return Policy{
+	p := Policy{
 		Hosts: map[string]string{HostAlias: addr.String()},
 		Grants: []Grant{{
 			Src: []string{"autogroup:member"},
 			Dst: []string{HostAlias},
 			IP:  StreamPorts,
 		}},
-	}, nil
+	}
+	if len(owners) > 0 {
+		p.Grants = append(p.Grants, Grant{Src: owners, Dst: []string{HostAlias}, IP: []string{fmt.Sprintf("tcp:%d", PanelPort)}})
+	}
+	return p, nil
 }
 
 // IPv4 returns the node's first IPv4 tailnet address.

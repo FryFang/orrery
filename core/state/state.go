@@ -2,11 +2,15 @@
 package state
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/secret"
 )
 
 // SchemaVersion is the current layout of the state file.
@@ -17,13 +21,24 @@ type Engine struct {
 	Port       int    `json:"port"`
 	CertSHA256 string `json:"certSha256"`
 	// Token is the API token encrypted with the secret package.
-	Token []byte `json:"token"`
+	Token []byte `json:"token,omitempty"`
+	// AdminUser and AdminPassword are the engine admin account Orrery
+	// created; the password is encrypted with the secret package.
+	AdminUser     string `json:"adminUser"`
+	AdminPassword []byte `json:"adminPassword"`
 }
 
 // State is the contents of the state file.
 type State struct {
 	SchemaVersion int     `json:"schemaVersion"`
 	Engine        *Engine `json:"engine,omitempty"`
+	// Owners are tailnet login names allowed to use the panel remotely, in
+	// addition to the user this host is signed in to Tailscale as.
+	Owners []string `json:"owners,omitempty"`
+	// PreviousWebUIOrigin is the engine's origin_web_ui_allowed value before
+	// setup changed it, so uninstall can restore it. An empty string means
+	// the key was unset.
+	PreviousWebUIOrigin *string `json:"previousWebUIOrigin,omitempty"`
 }
 
 // Path returns the state file location in the user's config directory.
@@ -77,4 +92,24 @@ func Save(path string, s State) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// ErrNoEngineAccess means setup has not saved engine access yet.
+var ErrNoEngineAccess = errors.New("engine access is not set up on this host yet")
+
+// EngineAdmin opens the engine admin API with the saved token and pinned
+// certificate.
+func (s State) EngineAdmin() (*engine.Admin, error) {
+	if s.Engine == nil || len(s.Engine.Token) == 0 {
+		return nil, ErrNoEngineAccess
+	}
+	fp, err := hex.DecodeString(s.Engine.CertSHA256)
+	if err != nil || len(fp) != 32 {
+		return nil, errors.New("the saved engine certificate fingerprint is invalid")
+	}
+	token, err := secret.Unprotect(s.Engine.Token)
+	if err != nil {
+		return nil, fmt.Errorf("decrypting the engine token: %w", err)
+	}
+	return engine.NewAdmin(s.Engine.Port, [32]byte(fp), engine.BearerAuth(string(token))), nil
 }

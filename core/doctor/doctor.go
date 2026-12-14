@@ -2,6 +2,7 @@
 package doctor
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -127,4 +128,14 @@ func webUICheck(in Input) Check {
 		c.Fix = fmt.Sprintf("Set origin_web_ui_allowed = pc in %s, then restart the engine.", in.Config.Path)
 	}
 	return c
+}
+
+// Gather probes this host for everything the checks look at.
+func Gather(ctx context.Context) Input {
+	var in Input
+	in.Tailnet, in.TailnetErr = tailnet.Query(ctx)
+	in.Config, in.ConfigErr = engine.FindConfig()
+	in.EnginePort = in.Config.Port()
+	in.Engine, in.EngineErr = engine.Probe(ctx, in.EnginePort)
+	return in
 }

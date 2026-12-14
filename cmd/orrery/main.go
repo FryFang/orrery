@@ -21,7 +21,12 @@ Commands:
   doctor                        Check that this host is set up correctly
   pair <PIN> --name N [--role R] Finish pairing a Moonlight client and set its permissions
   clients                       List paired clients and their permissions
-  acl                           Print a Tailscale policy that opens only the streaming ports
+  role <client> <role>          Replace a paired client's permissions with a role's
+  acl                           Print a Tailscale policy for the streaming ports and the panel
+  setup [--dry-run] [--yes]     Install and configure Tailscale and the engine for Orrery
+  uninstall [--dry-run] [--yes] Undo setup's changes to the engine
+  serve                         Run the background service (local API and tailnet panel)
+  hook <session-start|session-end>  Report a session event (called by the engine)
   version                       Print the Orrery version
 
 Every command accepts --json for machine-readable output.
@@ -32,12 +37,17 @@ Every command accepts --json for machine-readable output.
 type command func(ctx context.Context, fs *flag.FlagSet, args []string, out output) int
 
 var commands = map[string]command{
-	"status":  runStatus,
-	"doctor":  runDoctor,
-	"pair":    runPair,
-	"clients": runClients,
-	"acl":     runACL,
-	"version": runVersion,
+	"status":    runStatus,
+	"doctor":    runDoctor,
+	"pair":      runPair,
+	"clients":   runClients,
+	"role":      runRole,
+	"acl":       runACL,
+	"setup":     runSetup,
+	"uninstall": runUninstall,
+	"serve":     runServe,
+	"hook":      runHook,
+	"version":   runVersion,
 }
 
 // output carries the writers and the --json choice to a command.
@@ -87,8 +97,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	out := output{stdout: stdout, stderr: stderr, json: fs.Bool("json", false, "print machine-readable JSON")}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
+	ctx := context.Background()
+	if name != "serve" && name != "setup" && name != "uninstall" {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
+	}
 	return cmd(ctx, fs, args[1:], out)
 }
 
