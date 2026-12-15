@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"time"
 )
 
@@ -24,6 +25,9 @@ Commands:
   role <client> <role>          Replace a paired client's permissions with a role's
   lock                          Block every client and end their sessions
   unlock                        Re-enable the clients lock blocked
+  device <list|connect|rename|remove>  Manage your devices
+  addon <list|install|uninstall|guide|run|check>  Manage and run add-ons
+  mcp                           Let an AI client use Orrery (Model Context Protocol)
   acl                           Print a Tailscale policy for the streaming ports and the panel
   setup [--for home|anywhere]   Install and configure what this PC needs; --dry-run only shows it
   uninstall                     Undo setup's changes to the engine
@@ -46,6 +50,9 @@ var commands = map[string]command{
 	"role":      runRole,
 	"lock":      runLock,
 	"unlock":    runUnlock,
+	"device":    runDevice,
+	"addon":     runAddon,
+	"mcp":       runMCP,
 	"acl":       runACL,
 	"setup":     runSetup,
 	"uninstall": runUninstall,
@@ -102,7 +109,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	out := output{stdout: stdout, stderr: stderr, json: fs.Bool("json", false, "print machine-readable JSON")}
 
 	ctx := context.Background()
-	if name != "serve" && name != "setup" && name != "uninstall" {
+	if !slices.Contains([]string{"serve", "setup", "uninstall", "device", "addon", "mcp"}, name) {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()

@@ -1,0 +1,1169 @@
+"use strict";
+
+// The panel is drawn from what the service last said, and drawn again when
+// that or the owner's place in it changes.
+
+const onHost = !!window.orreryStart;
+// The system's languages come in order of preference. English needs no words.
+const lang = setup.settings.language !== "auto" ? setup.settings.language
+  : (navigator.languages || []).map(l => l.toLowerCase().split("-")[0]).find(l => l === "en" || setup.words[l]) || "en";
+const words = setup.words[lang] || {};
+// Dates and times follow the region too, where the system gives one.
+const locale = (navigator.languages || []).find(l => l.toLowerCase().split("-")[0] === lang) || lang;
+document.documentElement.lang = lang;
+document.documentElement.dataset.theme = setup.settings.theme !== "auto" ? setup.settings.theme
+  : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+
+const t = text => words[text] || text;
+// say marks a text that is translated where it is shown.
+const say = text => text;
+const fill = (text, values) => t(text).replace(/\{(\w+)\}/g, (all, k) => k in values ? values[k] : all);
+
+// sentence shows what the service says went wrong as a sentence.
+function sentence(text) {
+  const s = t(text);
+  return s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?。！？]$/.test(s) ? "" : ".");
+}
+
+/* Talking to the service */
+
+const pending = new Map();
+let nextCall = 0;
+
+window.orreryDone = (id, ok, value) => {
+  const p = pending.get(id);
+  if (!p) return;
+  pending.delete(id);
+  if (ok) p.resolve(value); else p.reject(new Error(value));
+};
+
+async function fetchCall(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    body: body || undefined,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    cache: "no-store",
+  });
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+
+// call goes through the desktop app's bridge when there is one.
+function call(method, path, body) {
+  if (!onHost) return fetchCall(method, path, body);
+  return new Promise((resolve, reject) => {
+    const id = ++nextCall;
+    pending.set(id, { resolve, reject });
+    window.orreryStart(id, method, path, body).catch(e => { pending.delete(id); reject(e); });
+  });
+}
+
+async function api(method, path, body) {
+  const res = await call(method, path, body ? JSON.stringify(body) : "");
+  if (res.status >= 400) throw new Error((res.body && res.body.error) || "HTTP " + res.status);
+  return res.body;
+}
+
+const get = path => api("GET", path);
+const post = (path, body) => api("POST", path, body || {});
+
+/* Building the page */
+
+function el(tag, cls, ...children) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...children.filter(c => c !== null && c !== undefined));
+  return e;
+}
+
+// press makes a plain button. Its id lets it keep the focus when the page is
+// drawn again.
+function press(cls, id, onClick, ...children) {
+  const b = el("button", cls, ...children);
+  b.type = "button";
+  b.dataset.id = id;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+const button = (text, cls, id, onClick) => press("btn " + cls, id, onClick, t(text));
+
+const shapes = {
+  tv: ["M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "M8 21h8"],
+  phone: ["M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M11 18h2"],
+  house: ["M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z", "M10 20v-6h4v6"],
+  globe: ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M3 12h18", "M12 3c5 5 5 13 0 18c-5-5-5-13 0-18z"],
+  pc: ["M7 5h10a2 2 0 0 1 2 2v8H5V7a2 2 0 0 1 2-2z", "M3 19h18"],
+};
+
+function drawing(size, cls, paths, attributes) {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 " + size + " " + size);
+  if (cls) s.setAttribute("class", cls);
+  for (const d of paths) {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    for (const [k, v] of Object.entries(attributes)) p.setAttribute(k, v);
+    s.append(p);
+  }
+  return s;
+}
+
+const picture = type => el("span", "pic", drawing(24, "", shapes[type] || shapes.tv,
+  { fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+function link(key) {
+  const a = el("a", "", links[key] || "");
+  a.href = links[key] || "#";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.addEventListener("click", ev => {
+    if (!window.orreryOpen) return;
+    ev.preventDefault();
+    window.orreryOpen(key);
+  });
+  return a;
+}
+
+// qrCode shows a link for a phone to scan, unless a phone is showing it.
+function qrCode(key) {
+  const rows = codes[key];
+  if (!rows || (!onHost && matchMedia("(max-width: 640px)").matches)) return null;
+  let d = "";
+  rows.forEach((row, y) => [...row].forEach((m, x) => { if (m === "1") d += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z"; }));
+  const s = drawing(rows.length + 8, "qr", [d], { fill: "#000000" });
+  s.setAttribute("role", "img");
+  s.setAttribute("aria-label", t("QR code: ") + links[key]);
+  s.setAttribute("shape-rendering", "crispEdges");
+  return s;
+}
+
+function steps(items) {
+  return el("ol", "steps", ...items.map(([text, extra, done], i) => el("li", "",
+    el("span", "num" + (done ? " live" : ""), done ? "✓" : String(i + 1)),
+    el("div", "stack", el("p", "", text), ...(extra || [])))));
+}
+
+// copyBox shows text with a button that copies it.
+function copyBox(text) {
+  const pre = el("pre", "exact", text);
+  const b = button("Copy", "", "copy " + text.length, async () => {
+    if (!onHost && navigator.clipboard && await navigator.clipboard.writeText(text).then(() => true, () => false)) {
+      b.textContent = t("Copied");
+      return;
+    }
+    // The desktop app's page has no clipboard access, but it can copy a
+    // selection.
+    const selection = getSelection(), range = document.createRange();
+    range.selectNodeContents(pre);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const ok = document.execCommand("copy");
+    if (ok) selection.removeAllRanges();
+    b.textContent = t(ok ? "Copied" : onHost ? say("Press Ctrl+C to copy") : say("Hold the text to copy it"));
+  });
+  return el("div", "stack", pre, b);
+}
+
+const row = (title, sub, ...controls) => el("div", "row",
+  el("div", "", el("div", "name", title), sub ? el("div", "sub", sub) : null), ...controls);
+
+// options shows the named entries of table, which have a title and a text, to
+// choose one from.
+function options(label, table, names, chosen, onChoose) {
+  const box = el("div", "options", ...names.map(role => {
+    const o = press("option", "option " + role, () => onChoose(role, o), el("span", "name", t(table[role][0])), el("span", "sub", t(table[role][1])));
+    o.setAttribute("role", "radio");
+    o.setAttribute("aria-checked", String(role === chosen));
+    return o;
+  }));
+  box.setAttribute("role", "radiogroup");
+  box.setAttribute("aria-label", t(label));
+  return box;
+}
+
+/* The dialog */
+
+let sheet = null;
+
+// openSheet shows what build returns. It is built again whenever the page is,
+// so that steps in it follow along.
+function openSheet(title, build) {
+  sheet = { title, build };
+  drawSheet();
+  const dialog = document.getElementById("sheet");
+  if (!dialog.open) dialog.showModal();
+  document.getElementById("sheet-body").scrollTop = 0;
+}
+
+const closeSheet = () => document.getElementById("sheet").close();
+
+function drawSheet() {
+  if (!sheet) return;
+  const body = document.getElementById("sheet-body"), active = document.activeElement;
+  document.getElementById("sheet-title").textContent = sheet.title;
+  // Do not take away what the owner is typing into.
+  if (active.tagName === "INPUT" && body.contains(active)) return;
+  keepFocus(() => body.replaceChildren(...sheet.build().filter(Boolean)));
+}
+
+document.getElementById("sheet").addEventListener("close", () => { sheet = null; });
+document.getElementById("sheet").addEventListener("click", ev => { if (ev.target.id === "sheet") closeSheet(); });
+document.getElementById("sheet-close").textContent = t("Close");
+document.getElementById("sheet-close").addEventListener("click", closeSheet);
+
+// ask shows a question and runs act if the owner agrees.
+function ask(title, text, agree, act) {
+  openSheet(title, () => [el("p", "", text), el("div", "foot",
+    button("Cancel", "quiet", "ask no", closeSheet),
+    button(agree, "", "ask yes", () => { closeSheet(); act(); }))]);
+}
+
+const tell = (title, ...lines) => openSheet(title, () => lines.map(line => el("p", "", line)));
+
+/* What the service said */
+
+let status = null, devices = null, deviceError = "", addons = { addons: [], waiting: [] }, offline = false;
+let links = {}, codes = {}, hostAddress = "";
+// work holds the last run of each connection check and add-on command.
+const work = new Map();
+
+async function load() {
+  const before = JSON.stringify([status, devices, deviceError, addons, offline]);
+  try {
+    status = await get("/v1/status");
+    offline = false;
+  } catch (e) {
+    offline = true;
+  }
+  if (!offline) {
+    try {
+      devices = (await get("/v1/devices")).devices;
+      deviceError = "";
+    } catch (e) {
+      deviceError = e.message;
+    }
+    addons = await get("/v1/addons").catch(() => addons);
+    if (!hostAddress || (status.remote || {}).url !== links.panel) {
+      const g = await get("/v1/guide").catch(() => null);
+      if (g) ({ links, qr: codes, address: hostAddress } = g);
+    }
+  }
+  if (before !== JSON.stringify([status, devices, deviceError, addons, offline])) draw();
+}
+
+// follow waits for a run to end, showing it under key as it goes.
+async function follow(key, start) {
+  if ((work.get(key) || {}).state === "running") return;
+  const show = run => { work.set(key, run); draw(); };
+  show({ state: "running" });
+  try {
+    let run = await start();
+    while (run.state === "running") {
+      show(run);
+      run = await get("/v1/addons/runs/" + encodeURIComponent(run.id) + "?wait=1");
+    }
+    show(run);
+  } catch (e) {
+    show({ state: "failed", error: e.message });
+  }
+}
+
+/* Places in the panel */
+
+// place is where the owner is: a page, and what it is about.
+let place = { page: setup.openSettings ? "settings" : "home" };
+
+function go(next, replace) {
+  place = next;
+  // The desktop app's page has no address, so only a browser keeps history.
+  if (!onHost) history[replace ? "replaceState" : "pushState"](next, "");
+  draw();
+  scrollTo(0, 0);
+}
+
+addEventListener("popstate", ev => { place = ev.state || { page: "home" }; draw(); });
+
+function keepFocus(change) {
+  const id = document.activeElement.dataset.id;
+  change();
+  if (!id || document.activeElement !== document.body) return;
+  const again = [...document.querySelectorAll("[data-id]")].find(e => e.dataset.id === id);
+  if (again) again.focus();
+}
+
+function draw() {
+  const pages = { home, device, add, status: statusPage, settings };
+  const main = document.getElementById("main"), key = JSON.stringify(place);
+  // Keep a form the owner is filling in.
+  if (place.page !== "add" || place.step !== pinPage || main.dataset.place !== key) {
+    main.dataset.place = key;
+    keepFocus(() => main.replaceChildren(...pages[place.page]().filter(Boolean)));
+  }
+  const current = pages[place.page] === statusPage || place.page === "settings" ? place.page : "home";
+  keepFocus(() => document.getElementById("nav").replaceChildren(
+    ...[["home", say("Devices")], ["status", say("Status")], ["settings", say("Settings")]].map(([page, text]) => {
+      const b = press("", "nav " + page, () => go({ page }), t(text));
+      if (page === current) b.setAttribute("aria-current", "page");
+      return b;
+    })));
+  drawSheet();
+}
+
+const hero = (title, text, ...actions) => el("div", "hero",
+  el("div", "", el("h1", "", title), text ? el("p", "sub", text) : null),
+  actions.some(Boolean) ? el("div", "actions", ...actions) : null);
+
+/* Devices */
+
+const roles = {
+  tv: [say("See and use a gamepad"), say("For a TV. No keyboard or mouse.")],
+  mobile: [say("See and tap"), say("For a phone or tablet. Tapping works the PC.")],
+  monitor: [say("Only see"), say("An extra screen. It cannot do anything on the PC.")],
+  pc: [say("Full control"), say("Keyboard and mouse, for anything. Only for a computer you trust.")],
+};
+
+const hostName = () => status && status.engine ? status.engine.hostName : t("This PC");
+
+function home() {
+  if (offline) return [hero(t("Orrery is not running"), t("Open Orrery on the PC, then come back here."))];
+  if (!status) return [hero(t("Connecting…"), "")];
+  const out = [];
+  if (status.locked) {
+    out.push(hero(t("Locked"), t("No device can connect to this PC until you unlock it."), button("Unlock", "", "lock", () => setLock(false))));
+  } else if (!status.engine) {
+    out.push(hero(t("Streaming is not working"), t("The streaming engine on this PC is not running."), button("See what is wrong", "quiet", "problems", () => go({ page: "status" }))));
+  } else {
+    const lock = press("btn danger", "lock", askLock, el("span", "long", t("Disconnect all and lock")), el("span", "short", t("Lock")));
+    out.push(hero(t("Ready to connect"), fill("{host} is ready. Open Moonlight on a device to use it.", { host: hostName() }), devices && devices.length ? lock : null));
+  }
+  if (status.paused) out.push(pausedCard(status.paused));
+  out.push(...(addons.waiting || []).map(approvalCard));
+  if (!devices) return [...out, deviceError ? el("div", "card fail", sentence(deviceError)) : null];
+  if (!devices.length) {
+    const img = el("img");
+    img.alt = "";
+    img.src = document.getElementById("logo").src;
+    return [el("div", "empty", img, el("h1", "", t("Bring this PC to any screen")),
+      el("p", "", t("Start by adding a device. It takes about 3 minutes, and Orrery guides you through it.")),
+      button("Add your first device", "", "add", startAdding))];
+  }
+  out.push(el("div", "grid" + (status.locked ? " off" : ""), ...devices.map(deviceCard),
+    status.locked ? null : press("card add", "add", startAdding, el("span", "name", t("+ Add a device")), el("span", "sub", t("A TV, phone, tablet or another PC")))));
+  return out;
+}
+
+// pausedCard offers to end an app a device left open. Orrery ends the desktop
+// by itself, but any other app may have unsaved work.
+function pausedCard(app) {
+  const end = () => ask(fill("End {app}?", { app }), t("Anything not saved in it may be lost."), say("End it"), async () => {
+    await post("/v1/end").catch(e => tell(t("That did not work"), sentence(e.message)));
+    await load();
+  });
+  return el("div", "card notice", row(fill("{app} is still open on this PC", { app }),
+    t("No device is connected to it. This PC keeps an extra screen for it, so you can go on from a device. End it to get your own screens back."),
+    button("End it", "quiet", "end", end)));
+}
+
+const deviceCard = d => press("card device", "device " + d.id, () => go({ page: "device", id: d.id }), picture(d.type),
+  el("span", "", el("span", "name", d.name), el("br"), el("span", "sub", ...deviceState(d))),
+  el("span", "chip", t("It may: ") + (d.role ? t(roles[d.role][0]) : t("Its own set of permissions"))));
+
+function deviceState(d) {
+  if (status.locked) return [t("Locked")];
+  if (d.active) return [el("span", "live", t("Streaming now")), quality(d.active) ? " · " + quality(d.active) : ""];
+  if (!d.enabled) return [t("Blocked")];
+  return [d.last ? t("Last used: ") + when(d.last.end) : t("Not used yet")];
+}
+
+function quality(s) {
+  if (!s.height) return "";
+  const size = s.height >= 2160 ? "4K" : s.height + "p";
+  return s.fps ? size + " " + fill("{n} fps", { n: s.fps }) : size;
+}
+
+function when(iso) {
+  const at = new Date(iso), today = new Date(), yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  const time = at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  if (at.toDateString() === today.toDateString()) return t("today") + " " + time;
+  if (at.toDateString() === yesterday.toDateString()) return t("yesterday") + " " + time;
+  return at.toLocaleDateString(locale, { month: "short", day: "numeric" }) + " " + time;
+}
+
+function lasted(s) {
+  const minutes = Math.max(1, Math.round((new Date(s.end) - new Date(s.start)) / 60000));
+  if (minutes < 60) return fill("{n} min", { n: minutes });
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return m ? fill("{h} h {m} min", { h, m }) : fill("{h} h", { h });
+}
+
+function askLock() {
+  const busy = devices.filter(d => d.active).map(d => d.name);
+  ask(t("Disconnect all and lock?"), (busy.length ? fill("{names} is streaming and will stop at once.", { names: busy.join(", ") }) + " " : "")
+    + t("No device can connect to this PC until you unlock it."), say("Disconnect and lock"), () => setLock(true));
+}
+
+async function setLock(on) {
+  try {
+    const res = await post(on ? "/v1/lock" : "/v1/unlock");
+    if (res.problems) tell(t("Not everything worked"), ...res.problems);
+  } catch (e) {
+    tell(t("That did not work"), sentence(e.message));
+  }
+  await load();
+}
+
+function device() {
+  const d = (devices || []).find(x => x.id === place.id);
+  const back = press("back", "back", () => go({ page: "home" }), "‹ " + t("All devices"));
+  if (!d) return [back, hero(t("This device is gone"), t("It was removed from this PC."))];
+  const choose = role => {
+    if (role === d.role) return;
+    const set = () => change(d, "role", { role });
+    if (role !== "pc") return set();
+    ask(t("Give full control?"), fill("Whoever uses {name} can then do anything on this PC, as if they sat in front of it.", { name: d.name }), say("Give full control"), set);
+  };
+  const remove = () => ask(fill("Remove {name}?", { name: d.name }),
+    (d.active ? t("It is streaming and will stop at once.") + " " : "") + t("To use it again you would have to add it again."), "Remove",
+    async () => { if (await change(d, "remove")) go({ page: "home" }, true); });
+  return [
+    back,
+    el("div", "hero", picture(d.type), el("div", "", el("h1", "", d.name), el("p", "sub", ...deviceState(d)))),
+    el("h2", "", t("What it may do")),
+    options(say("What it may do"), roles, Object.keys(roles), d.role, choose),
+    ...screenSection(d),
+    el("h2", "", t("Where it works")),
+    el("div", "card",
+      row(t("At home"), t("On the same network as this PC. Nothing to set up.")),
+      row(t("Away from home"), t(d.type === "tv" ? say("Only needed when the TV is in another home than this PC.")
+        : say("Needs Tailscale on this device and one address in Moonlight. Set it up once, before you leave home.")), awayButton("quiet", d.type))),
+    ...addonSection(d),
+    el("h2", "", t("More")),
+    el("div", "card",
+      row(t("Rename"), fill("Now called “{name}”", { name: d.name }), button("Change", "quiet", "rename", () => rename(d))),
+      row(t("Remove this device"), t("It can no longer connect to this PC, unless you add it again."), button("Remove", "danger", "remove", remove))),
+  ];
+}
+
+const screens = {
+  only: [say("Only this screen"), say("All windows open here. The PC’s own screens turn off until you disconnect.")],
+  mirror: [say("Same as the PC"), say("You see the PC’s main screen, and so does whoever sits there.")],
+  extend: [say("One more screen"), say("Beside the PC’s own screens. Windows may open on those.")],
+};
+
+// leaving is how to end a stream on each type of device.
+const leaving = {
+  tv: say("Press Back on the remote. On a gamepad, hold Start, Select, L1 and R1 together."),
+  phone: say("iPhone and iPad: swipe in from the left edge of the screen. Android: go back."),
+  pc: say("Windows: Ctrl + Alt + Shift + Q. Mac: Control + Option + Shift + Q."),
+};
+
+function screenSection(d) {
+  const leave = row(t("How to leave the stream"), t(leaving[d.type] || leaving.tv));
+  if (d.screen === undefined) return [el("h2", "", t("While streaming")), el("div", "card", leave)];
+  const chosen = d.screen || status.screen;
+  return [
+    el("h2", "", t("How it shows this PC")),
+    options(say("How it shows this PC"), screens, Object.keys(screens), chosen, screen => { if (screen !== chosen || !d.screen) change(d, "screen", { screen }); }),
+    d.active ? el("p", "sub", t("A change takes effect the next time it connects.")) : null,
+    el("div", "card", leave,
+      d.type === "pc" && d.role === "pc" && chosen === "extend" ? row(t("See the PC’s other screen"),
+        t("While streaming, press Ctrl + Alt + Shift + F1 for the first screen and F2 for the second. On a Mac, Alt is Option.")) : null),
+  ];
+}
+
+async function change(d, what, body) {
+  let ok = true;
+  try {
+    await post("/v1/devices/" + encodeURIComponent(d.id) + "/" + what, body);
+  } catch (e) {
+    tell(t("That did not work"), sentence(e.message));
+    ok = false;
+  }
+  await load();
+  return ok;
+}
+
+function rename(d) {
+  const input = el("input");
+  input.maxLength = 64;
+  input.value = d.name;
+  const message = el("p", "fail");
+  const form = el("form", "stack gap", el("label", "field", t("New name"), input), message,
+    el("div", "foot", button("Cancel", "quiet", "rename no", closeSheet), el("button", "btn", t("Save"))));
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      await post("/v1/devices/" + encodeURIComponent(d.id) + "/name", { name: input.value.trim() });
+    } catch (e) {
+      message.textContent = sentence(e.message);
+      return;
+    }
+    closeSheet();
+    await load();
+  });
+  openSheet(fill("Rename {name}", { name: d.name }), () => [form]);
+  input.select();
+}
+
+/* Adding a device */
+
+const types = {
+  tv: [say("TV"), say("Google TV, Android TV or Apple TV"), say("Living room TV"), say("Enter the 4 digits on the TV")],
+  phone: [say("Phone or tablet"), say("iPhone, iPad or Android"), say("My phone"), say("Enter the 4 digits on the phone")],
+  pc: [say("Another PC"), say("Windows or Mac"), say("Laptop"), say("Enter the 4 digits on the other PC")],
+};
+
+// pinPage is the step of adding a device that asks for its digits.
+const pinPage = 4;
+
+// away says that the device being added is on another network than this PC.
+let adding = { type: "tv", role: "monitor", away: false };
+
+function startAdding() {
+  adding = { type: "tv", role: "monitor", away: false };
+  go({ page: "add", step: 1 });
+}
+
+function wizard(step, title, lead, body, foot) {
+  const progress = el("div", "progress", ...[1, 2, 3, 4, 5].map(n => el("i", n <= step ? "on" : "")));
+  progress.setAttribute("role", "img");
+  progress.setAttribute("aria-label", fill("Step {n} of 5", { n: step }));
+  return [el("div", "wizard", progress, el("h1", "", title), lead ? el("p", "lead", lead) : null, ...body, foot ? el("div", "foot", ...foot) : null)];
+}
+
+function add() {
+  const step = place.step, to = n => () => go({ page: "add", step: n });
+  if (step === 2) return placeStep(to);
+  if (step === 3) return adding.away ? awayInstallStep(to) : installStep(to);
+  if (step === pinPage) return pinStep(to(3));
+  if (step === 5) {
+    return wizard(5, t("Connected"), t("Go back to Moonlight and choose Desktop. You will see this PC."),
+      [el("div", "card", row(t("How to leave the stream"), t(leaving[adding.type]))), doneCard()],
+      [button("Add another", "quiet", "wizard again", startAdding), button("Done", adding.away || adding.type === "tv" ? "" : "quiet", "wizard done", () => go({ page: "home" }))]);
+  }
+  return wizard(1, t("What do you want to add?"), "", [el("div", "stack", ...Object.entries(types).map(([type, [name, text]]) =>
+    press("card choice", "type " + type, () => { adding.type = type; go({ page: "add", step: 2 }); },
+      picture(type), el("span", "", el("span", "name", t(name)), el("br"), el("span", "sub", t(text))))))],
+    [button("Cancel", "quiet", "wizard back", () => go({ page: "home" }))]);
+}
+
+// placeStep asks for the network of the device, which decides how it finds
+// this PC.
+function placeStep(to) {
+  const choice = (away, shape, name, text) => press("card choice place", "place " + away, () => { adding.away = away; go({ page: "add", step: 3 }); },
+    picture(shape), el("span", "", el("span", "name", t(name)), el("br"), el("span", "sub", t(text))));
+  return wizard(2, t("Is it on the same Wi-Fi as this PC?"), t("This decides how the two find each other."), [el("div", "stack",
+    choice(false, "house", say("Yes, the same Wi-Fi"), say("The easiest way. This PC may also use a cable, as long as both are on the same router. The guest Wi-Fi does not count.")),
+    choice(true, "globe", say("No, it is somewhere else"), say("For example a TV in another home, or a phone while you are out. The two connect through Tailscale, a free app.")))],
+    [button("Back", "quiet", "wizard back", to(1))]);
+}
+
+const installFoot = to => [button("Back", "quiet", "wizard back", to(2)), button("It is installed", "", "wizard next", to(pinPage))];
+
+function installStep(to) {
+  if (adding.type === "tv") {
+    return wizard(3, t("Install Moonlight on the TV"), t("On the TV, open Google Play, search for Moonlight and install Moonlight Game Streaming. On Apple TV, use the App Store. It turns the TV into a screen for this PC."), [], installFoot(to));
+  }
+  const phone = adding.type === "phone";
+  return wizard(3, t("Install Moonlight"), t(phone ? "Scan this with the phone’s camera, or search for Moonlight in its app store. It turns the phone into a screen for this PC."
+    : "On the other computer, open this address and install Moonlight. It turns that computer into a screen for this one."),
+    [el("div", "scan", phone ? qrCode("moonlight") : null, link("moonlight"))], installFoot(to));
+}
+
+function awayInstallStep(to) {
+  const tn = status.tailnet || {}, tv = adding.type === "tv";
+  const get = key => el("div", "scan", adding.type === "phone" ? qrCode(key) : null, link(key));
+  const online = (tn.devices || []).filter(d => d.online).map(d => d.name).join(", ");
+  const foot = installFoot(to);
+  // The next step shows the address, which is missing until then.
+  foot[1].disabled = !tailnetAddress();
+  return wizard(3, t("Install two free apps on it"), t("Moonlight shows this PC. Tailscale joins the two over the internet, encrypted, and only for your own devices."), [
+    steps([
+      tailscaleStep(),
+      tv ? [t("On the TV, search its app store for Moonlight Game Streaming and for Tailscale, and install both."), []]
+        : [t("Install Moonlight on the device."), [get("moonlight")]],
+      [fill(tv ? say("Open Tailscale on the TV and sign in with the same account: {owner}. Allow the VPN when it asks.")
+        : say("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks."), { owner: tn.ownerLogin || t("the one on this PC") }),
+        [tv ? null : get("tailscale"), online ? el("p", "sub", fill("Connected now: {names}", { names: online })) : null]],
+    ]),
+    // The digits show up on the device, which may be far from this PC.
+    onHost ? el("div", "card notice", row(t("Will you be next to the device, not this PC?"),
+      t("The next step shows digits on the device and asks for them here. Open this page on your phone and continue there."),
+      button("Show me how", "quiet", "page steps", showPageSteps))) : null,
+  ], foot);
+}
+
+function doneCard() {
+  if (adding.away) return el("div", "card", row(t("Keep Tailscale on"), t("The device reaches this PC through it. If it ever joins the same Wi-Fi as this PC, it also works without Tailscale.")),
+    adding.type === "phone" ? el("p", "sub", t(streamFails)) : null);
+  // A TV usually stays where it is. Its own page offers the rest.
+  if (adding.type === "tv") return null;
+  return el("div", "card", row(t("Also use it away from home?"),
+    t("It works at home now. To use it when you are out, install Tailscale on it and add one address in Moonlight. Do this once, before you leave home."), awayButton("", adding.type)),
+    el("p", "sub", t("You can also do this later from the device’s own page.")));
+}
+
+// freeName adds a number to a name that another device already has.
+function freeName(name) {
+  const taken = new Set((devices || []).map(d => d.name.toLowerCase()));
+  let free = name;
+  for (let n = 2; taken.has(free.toLowerCase()); n++) free = name + " " + n;
+  return free;
+}
+
+function pinStep(back) {
+  const name = el("input");
+  name.maxLength = 64;
+  name.value = freeName(t(types[adding.type][2]));
+  const boxes = [0, 1, 2, 3].map(i => {
+    const input = el("input");
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", fill("Digit {n}", { n: i + 1 }));
+    input.addEventListener("input", () => {
+      // A paste or a phone keyboard can bring several digits at once.
+      const digits = input.value.replace(/\D/g, "").slice(0, 4 - i);
+      input.value = "";
+      [...digits].forEach((n, k) => { boxes[i + k].value = n; });
+      if (digits) (boxes[i + digits.length] || name).focus();
+    });
+    input.addEventListener("keydown", ev => { if (ev.key === "Backspace" && !input.value && i) boxes[i - 1].focus(); });
+    input.addEventListener("focus", () => input.select());
+    return input;
+  });
+  const connect = el("button", "btn", t("Connect"));
+  const message = el("p", "fail");
+  message.setAttribute("role", "alert");
+  let choose = null;
+  if (adding.type === "pc") {
+    choose = options(say("What it may do"), roles, ["monitor", "pc"], adding.role, (role, chosen) => {
+      adding.role = role;
+      for (const o of choose.children) o.setAttribute("aria-checked", String(o === chosen));
+    });
+  }
+  const form = el("form", "stack gap", el("fieldset", "pin", ...boxes), el("label", "field", t("Give it a name"), name), choose,
+    el("details", "", el("summary", "", t("No digits on the screen?")), el("div", "stack", ...adding.away
+      ? [el("p", "sub", t("Check that Tailscale is on and connected, both on the device and on this PC. Then choose this PC in Moonlight again."))]
+      : [el("p", "sub", t("Check that both devices are connected to the same router and that neither uses the guest Wi-Fi. Then close Moonlight and open it again. If this PC does not show up, press + in Moonlight and enter this address:")),
+      hostAddress ? el("p", "exact", hostAddress) : null])),
+    message, el("div", "foot", button("Back", "quiet", "wizard back", back), connect));
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pin = boxes.map(b => b.value).join("");
+    if (pin.length < 4) {
+      message.textContent = t("Enter all 4 digits.");
+      boxes.find(b => !b.value).focus();
+      return;
+    }
+    connect.disabled = true;
+    connect.textContent = t("Connecting…");
+    message.textContent = "";
+    try {
+      await post("/v1/devices/pair", { pin, name: name.value.trim(), type: adding.type, role: adding.type === "pc" ? adding.role : "" });
+      await load();
+      go({ page: "add", step: 5 });
+    } catch (e) {
+      message.textContent = sentence(e.message);
+      connect.disabled = false;
+      connect.textContent = t("Connect");
+    }
+  });
+  return wizard(pinPage, t(types[adding.type][3]), "", [
+    adding.away ? steps([
+      ...addressSteps(adding.type),
+      [fill("Choose {host}. 4 digits appear. Enter them here.", { host: hostName() }), []],
+    ]) : el("p", "lead", fill("Open Moonlight and choose {host}. 4 digits appear.", { host: hostName() })),
+    adding.away ? null : el("p", "notice", t("Both must be on the same Wi-Fi or router now.")),
+    form]);
+}
+
+/* Add-ons */
+
+const findAddon = id => addons.addons.find(a => a.id === id);
+const findDevice = id => (devices || []).find(d => d.id === id);
+const isInstalled = (d, a) => (d.addons || []).includes(a.id);
+
+function addonSection(d) {
+  // Add-ons work on TVs; nothing is offered for the rest.
+  if (d.type !== "tv" || !addons.addons.length) return [];
+  const card = el("div", "card");
+  if (addons.toolMissing) {
+    card.append(el("div", "stack",
+      el("p", "", t("To reach a TV, add-ons need adb, Google's free tool for Android devices (about 8 MB). Orrery can install it for you.")),
+      el("p", "sub", t("By installing it you accept Google's terms:"), " ", link("adb-terms")),
+      button("Install adb", "", "adb", () => follow("adb", () => post("/v1/addons/tool")).then(load)), ...outcome("adb", () => [])));
+  } else if (!d.address) {
+    card.append(row(t("Connect to this TV"), t("Add-ons can read what the TV can do, or help you clean it up. Needs Android TV or Google TV."),
+      button("Connect", "quiet", "connect", () => openConnect(d))));
+  } else {
+    card.append(...addons.addons.filter(a => a.targets.some(target => matches(target, d.kind))).map(a => addonView(d, a)),
+      el("div", "tool stack", row(t("Connection to the TV"), d.address, button("Check", "quiet", "check", () => connect(d, {}))),
+        ...outcome("connect " + d.id, () => [el("p", "live", t("Connected."))])));
+  }
+  return [el("h2", "", t("Add-ons for this TV")), card];
+}
+
+// matches follows a manifest's target pattern, where * is any text.
+function matches(pattern, kind) {
+  return new RegExp("^" + pattern.split("*").map(p => p.replace(/[^\w-]/g, "\\$&")).join(".*") + "$").test(kind || "");
+}
+
+const connect = (d, body) => follow("connect " + d.id, () => post("/v1/devices/" + encodeURIComponent(d.id) + "/connect", body)).then(load);
+
+// openConnect finds the TV on the home network and connects to it.
+function openConnect(d) {
+  const key = "connect " + d.id;
+  let found = null, error = "";
+  const look = async () => {
+    found = null;
+    error = "";
+    work.delete(key);
+    drawSheet();
+    try {
+      found = (await post("/v1/devices/find")).devices;
+    } catch (e) {
+      found = [];
+      error = e.message;
+    }
+    drawSheet();
+  };
+  const input = el("input");
+  input.placeholder = "192.168.1.20";
+  const manual = el("form", "stack", el("label", "field", t("The address is in the TV's network settings. For a TV in another home, use the one its Tailscale app shows."), input), el("button", "btn quiet", t("Connect")));
+  manual.addEventListener("submit", ev => { ev.preventDefault(); input.blur(); connect(d, { address: input.value.trim() }); });
+  openSheet(fill("Connect to {name}", { name: d.name }), () => {
+    const run = work.get(key);
+    if (run) {
+      const again = () => { const now = findDevice(d.id); if (now && now.address) connect(now, {}); else look(); };
+      return [...outcome(key, () => [el("p", "live", t("Connected. You can use add-ons on this TV now.")), button("Done", "", "connect done", closeSheet)]),
+        run.state === "failed" ? button("Try again", "", "connect again", again) : null];
+    }
+    if (!found) return [el("p", "", t("Looking for TVs on your home network…"))];
+    return [
+      error ? el("p", "fail", sentence(error)) : el("p", "", t(found.length ? "Which one is it?" : "No TV answered. Check that it is on and on the same network as this PC.")),
+      ...found.map(f => press("card choice", "found " + f.address, () => connect(d, { address: f.address }),
+        picture("tv"), el("span", "", el("span", "name", f.name), el("br"), el("span", "sub", f.address)))),
+      found.length ? null : button("Look again", "quiet", "look", look),
+      el("details", "", el("summary", "", t("Enter an address yourself")), manual),
+    ];
+  });
+  look();
+}
+
+function addonView(d, a) {
+  const installed = isInstalled(d, a), guided = !!a.guideText, key = d.id + " " + a.id, title = t(a.name) + " · " + d.name;
+  const controls = el("div", "actions");
+  const show = () => openSheet(title, () => startSteps(d.id, a.id));
+  if (!installed) {
+    controls.append(button("Get started", "quiet", "start " + a.id, async () => {
+      // One that only reads needs no explaining first.
+      if (guided || await setInstalled(d, a, true)) show();
+    }));
+  } else {
+    if (guided) {
+      controls.append(button("Hand it to your AI", "quiet", "start " + a.id, show));
+    } else {
+      for (const [name, c] of buttonCommands(a)) {
+        const b = button(c.title, "quiet", a.id + " " + name, () => runAddon(d, a, name, c));
+        b.disabled = (work.get(key) || {}).state === "running";
+        controls.append(b);
+      }
+    }
+    controls.append(button("More", "quiet", "more " + a.id, () => openSheet(title, () => moreView(d.id, a.id))));
+  }
+  return el("div", "tool stack", row(t(a.name), t(a.description), controls), ...outcome(key, run => shortFacts(run, a, title)));
+}
+
+// moreView holds what is seldom needed, so that a device's page stays short.
+function moreView(id, addonID) {
+  const d = findDevice(id), a = findAddon(addonID);
+  if (!d || !isInstalled(d, a)) return [el("p", "", t("This add-on is off."))];
+  const changes = Object.values(a.commands).some(c => c.writes);
+  return [
+    el("div", "", ...buttonCommands(a).map(([name, c]) => row(t(c.title), "", button("Run", "quiet", "run " + name, () => runAddon(d, a, name, c)))),
+      row(t("Stop using it"), changes ? t("Apps it turned off stay off. To turn them back on, do that first.") : "",
+        button("Turn off", "danger", "off", async () => { if (await setInstalled(d, a, false)) closeSheet(); }))),
+    ...outcome(d.id + " " + a.id, run => [facts(run.result, knownFacts(run.result))]),
+  ];
+}
+
+// buttonCommands lists the commands that need nothing filled in, those that
+// only read first.
+function buttonCommands(a) {
+  return Object.entries(a.commands).filter(([, c]) => !Object.values(c.args || {}).some(x => x.required))
+    .sort(([, x], [, y]) => !!x.writes - !!y.writes);
+}
+
+async function setInstalled(d, a, on) {
+  const key = d.id + " " + a.id;
+  let ok = true;
+  try {
+    await post("/v1/addons/" + (on ? "install" : "uninstall"), { addon: a.id, device: d.id });
+    work.delete(key);
+  } catch (e) {
+    work.set(key, { state: "failed", error: e.message });
+    ok = false;
+  }
+  await load();
+  draw();
+  return ok;
+}
+
+// runAddon runs a command. One that changes the device needs an approval, and
+// the owner gives it by answering the question here.
+function runAddon(d, a, command, c) {
+  const start = () => follow(d.id + " " + a.id, async () => {
+    const run = await post("/v1/addons/runs", { addon: a.id, command, device: d.id, reason: c.writes ? t("Chosen in the Orrery panel") : "" });
+    return c.writes ? post("/v1/addons/runs/" + encodeURIComponent(run.id) + "/approve") : run;
+  });
+  if (c.writes) ask(fill("{title} on {name}?", { title: t(c.title), name: d.name }), t("This changes the TV."), c.title, start);
+  else start();
+}
+
+// startSteps says what happens after the owner chooses an add-on: what they
+// allowed, and the one thing to do next.
+function startSteps(id, addonID) {
+  const d = findDevice(id), a = findAddon(addonID);
+  if (!d || !a) return [];
+  const names = { addon: t(a.name), name: d.name }, on = isInstalled(d, a);
+  const allowed = [fill("{addon} may now use {name}.", names), [], true];
+  if (!a.guideText) {
+    const [command, c] = buttonCommands(a)[0];
+    return [steps([allowed, [t("Choose this to run it. You can run it again at any time."),
+      [button(c.title, "", "sheet run", () => { closeSheet(); runAddon(d, a, command, c); })]]])];
+  }
+  const allow = [fill("Allow {addon} to use {name}. Nothing on it changes yet.", names), [
+    el("p", "sub", t("Your AI will see this TV's model and its list of apps, and so will the company that runs the AI.")),
+    button("Allow", "", "sheet allow", () => setInstalled(d, a, true))]];
+  const prompt = fill(a.prompt, { device: d.name }) + "\n"
+    + t("First run this command on this PC (in PowerShell, put & in front). It prints a guide. Follow it step by step, and explain every change to me before you ask for it.")
+    + '\n\n"' + addons.program + '" addon guide ' + a.id + ' --device "' + d.name + '"';
+  return [
+    steps([
+      on ? allowed : allow,
+      [t("Copy this and paste it to the AI on your PC, such as Claude Code:"), on ? [copyBox(prompt)] : []],
+      [t("Your AI takes over from here. It asks what you use the TV for and explains its ideas. Each change then shows up on the Devices page, and nothing happens until you approve it.")],
+    ]),
+    on ? el("details", "", el("summary", "", t("My AI cannot run commands")), el("div", "stack",
+      el("p", "sub", t("Connect it through MCP instead, with this program and argument:")), copyBox('"' + addons.program + '" mcp'))) : null,
+  ];
+}
+
+function approvalCard(run) {
+  const lines = Object.values(run.args || {}).flat();
+  const decide = verb => async () => {
+    try {
+      await post("/v1/addons/runs/" + encodeURIComponent(run.id) + "/" + verb);
+    } catch (e) {
+      tell(t("That did not work"), sentence(e.message));
+    }
+    await load();
+  };
+  // What will run is always in view: the reason is the AI's own words.
+  return el("div", "card notice stack",
+    el("div", "name", fill("Your AI asks: {title} on {name}?", { title: t(run.title), name: run.device })),
+    el("p", "", run.reason),
+    el("p", "sub", t("This is exactly what will run:")),
+    el("pre", "exact", lines.length ? lines.join("\n") : t("Everything this add-on turned off")),
+    el("div", "actions", button("Approve", "", "approve " + run.id, decide("approve")), button("Deny", "quiet", "deny " + run.id, decide("deny"))));
+}
+
+// outcome shows in a line or two where the run under key stands.
+function outcome(key, done) {
+  const run = work.get(key);
+  if (!run) return [];
+  const box = el("div", "stack");
+  box.setAttribute("role", "status");
+  if (run.state === "running") {
+    const asking = /^Accept the debugging prompt/.test(run.progress || "");
+    box.append(el("p", asking ? "name" : "sub", t(asking ? "Accept the debugging prompt on the TV" : "Working on it…")));
+  } else if (run.state === "done") {
+    box.append(...done(run));
+  } else if (/no device answered/.test(run.error)) {
+    box.append(el("p", "fail", t("The TV did not answer. Debugging may be off.")),
+      el("details", "", el("summary", "", t("How to turn on debugging on the TV")), steps([
+        [t("Open Settings > System > About and press the build number 7 times.")],
+        [t("Go back to System, open Developer options and turn on USB debugging.")],
+        [t("Try again here, then accept the prompt that appears on the TV.")],
+      ])),
+      el("p", "sub", t("Turn USB debugging off again when you do not need add-ons.")));
+  } else {
+    // An add-on's own words come after its id.
+    box.append(el("p", "fail", sentence((run.error || say("This did not finish.")).replace(/^[a-z0-9-]+\/[a-z0-9-]+: /, ""))));
+  }
+  return [box];
+}
+
+const factNames = {
+  model: say("Model"), manufacturer: say("Maker"), androidVersion: say("Android version"), securityPatch: say("Security update"), chip: say("Chip"),
+  memoryMB: say("Memory"), storageMB: say("Storage"), panel: say("Screen"), displayModes: say("Menu resolution"), hdr: say("HDR"), hardwareVideo: say("Hardware video decoding"),
+  temperatures: say("Temperatures (°C)"), launcher: say("Home screen"), userApps: say("Apps you installed"), systemApps: say("Built-in apps"),
+  disabledApps: say("Apps turned off"), topMemory: say("Most memory used"), missing: say("Could not be read"),
+  ok: say("Everything works"), keyboard: say("Keyboard"), moonlight: say("Moonlight"), problems: say("Problems"), turnedOff: say("Turned off"), turnedOn: say("Turned back on"),
+};
+const shortLength = 4;
+const knownFacts = result => Object.keys(result || {}).filter(k => factNames[k]);
+
+// shortFacts shows the parts of a result that matter most and leaves the rest
+// to the dialog, so that a page stays short whatever an add-on returns.
+function shortFacts(run, a, title) {
+  const all = knownFacts(run.result);
+  const chosen = ((a.commands[run.command] || {}).summary || all).filter(k => all.includes(k)).slice(0, shortLength);
+  return [facts(run.result, chosen), all.length > chosen.length
+    ? button("Show everything", "quiet", "all " + a.id, () => openSheet(title, () => [facts(run.result, all)])) : ""];
+}
+
+const facts = (result, keys) => el("dl", "facts", ...keys.flatMap(key => [el("dt", "", t(factNames[key])), el("dd", "", fact(result[key]))]));
+
+function fact(v) {
+  if (v === true || v === false) return t(v ? "Yes" : "No");
+  if (v === null || v === "" || (Array.isArray(v) && !v.length)) return t("None");
+  if (typeof v !== "object") return String(v);
+  if (Array.isArray(v)) {
+    const lines = v.map(fact);
+    if (lines.length <= 3) return lines.join(", ");
+    return el("details", "", el("summary", "", fill("{n} in total", { n: lines.length })), el("div", "lines", ...lines.map(l => el("div", "", l))));
+  }
+  const gb = mb => (mb / 1024).toFixed(1) + " GB";
+  if ("total" in v && "free" in v) return fill("{free} free of {total}", { free: gb(v.free), total: gb(v.total) });
+  if ("mb" in v) return v.name + ", " + v.mb + " MB";
+  if (v.package) return v.package + (v.backOn ? " (" + t("on again") + ")" : "");
+  return Object.entries(v).map(([k, x]) => k + " " + x).join(", ");
+}
+
+/* Status */
+
+let checks = null, sessions = null, checking = false;
+
+async function loadStatusPage() {
+  if (checking) return;
+  checking = true;
+  draw();
+  [checks, sessions] = await Promise.all([
+    get("/v1/doctor").then(d => d.checks).catch(() => checks),
+    get("/v1/sessions").then(d => d.sessions).catch(() => sessions),
+  ]);
+  checking = false;
+  draw();
+}
+
+function statusPage() {
+  if (offline) return home();
+  if (!checks) {
+    if (!checking) setTimeout(loadStatusPage);
+    return [hero(t("Checking…"), "")];
+  }
+  const level = { ok: ["live", say("OK")], warn: ["warn", say("WARN")], fail: ["fail", say("FAIL")] };
+  const view = c => el("div", "row", el("div", "", el("div", "", fill(c.summaryText, c.args || {})), c.fixText ? el("div", "sub", fill(c.fixText, c.args || {})) : null),
+    el("span", level[c.level][0], t(level[c.level][1])));
+  const bad = checks.filter(c => c.level !== "ok"), good = checks.filter(c => c.level === "ok");
+  const again = button("Check again", "quiet", "check again", loadStatusPage);
+  again.disabled = checking;
+  const names = new Map((devices || []).map(d => [d.id, d.name]));
+  return [
+    el("div", "hero", el("span", "tick" + (bad.length ? " bad" : ""), bad.length ? "!" : "✓"),
+      el("div", "", el("h1", "", t(bad.length ? "Something needs attention" : "Everything works")),
+        el("p", "sub", checking ? t("Checking…") : fill("{n} things checked", { n: checks.length }))), el("div", "actions", again)),
+    bad.length ? el("div", "card", ...bad.map(view)) : null,
+    bad.length ? el("div", "space") : null,
+    good.length ? el("div", "card", el("details", "", el("summary", "", t("See what was checked")), ...good.map(view))) : null,
+    el("h2", "", t("Recent use")),
+    el("div", "card", ...((sessions || []).length
+      ? sessions.map(s => row(names.get(s.client) || s.name || t("A device"),
+        s.end ? when(s.start) + " · " + lasted(s) : t("Streaming now") + " · " + fill("since {time}", { time: when(s.start) }), el("span", "sub", quality(s))))
+      : [el("p", "sub", t("Nothing yet. Each time a device streams, it shows up here."))])),
+  ];
+}
+
+/* Settings */
+
+let saved = null, settingsError = "";
+
+async function loadSettings() {
+  try {
+    saved = await get("/v1/settings");
+  } catch (e) {
+    settingsError = e.message;
+  }
+  draw();
+}
+
+async function save(changes) {
+  const next = { ...saved, ...changes };
+  settingsError = "";
+  try {
+    await post("/v1/settings", { language: next.language, theme: next.theme, autostart: next.autostart });
+    // The page is drawn in one language and theme, so a change needs a new one.
+    if (next.language !== saved.language || next.theme !== saved.theme) {
+      if (window.orreryReload) window.orreryReload(); else location.reload();
+      return;
+    }
+    saved = next;
+  } catch (e) {
+    settingsError = e.message;
+  }
+  draw();
+}
+
+function choice(id, label, value, values, onChange) {
+  const s = el("select", "pick", ...values.map(([v, text]) => {
+    const o = el("option", "", t(text));
+    o.value = v;
+    o.selected = v === value;
+    return o;
+  }));
+  s.dataset.id = id;
+  s.setAttribute("aria-label", t(label));
+  s.addEventListener("change", () => onChange(s.value));
+  return row(t(label), "", s);
+}
+
+function toggle(id, label, on, onChange) {
+  const b = press("switch", id, () => onChange(!on));
+  b.setAttribute("role", "switch");
+  b.setAttribute("aria-checked", String(on));
+  b.setAttribute("aria-label", t(label));
+  return b;
+}
+
+const remoteTexts = {
+  off: say("Off. This page only opens on this PC."),
+  ready: say("On. You can open this page from anywhere. The connection is encrypted by Tailscale, and only your account can use it."),
+  starting: say("Almost there. The first time can take a few minutes."),
+  error: say("There is a problem. Orrery tries again by itself."),
+};
+
+function settings() {
+  if (offline) return home();
+  if (!saved) {
+    if (!settingsError) setTimeout(loadSettings);
+    return [hero(t("Settings"), settingsError ? sentence(settingsError) : "")];
+  }
+  const remote = (status && status.remote) || { state: "starting" }, away = remote.state !== "off";
+  const setAway = async on => {
+    settingsError = "";
+    await post("/v1/usage", { usage: on ? "anywhere" : "home" }).catch(e => { settingsError = e.message; });
+    await load();
+    draw();
+    if (on) openSheet(t("Open this page on your phone"), pageSteps);
+  };
+  return [
+    hero(t("Settings"), ""),
+    settingsError ? el("p", "fail", sentence(settingsError)) : null,
+    el("div", "card",
+      choice("language", say("Language"), saved.language, [["auto", say("Same as the system")], ...setup.languages.map(l => [l.code, l.name])], language => save({ language })),
+      choice("theme", say("Appearance"), saved.theme, [["auto", say("Same as the system")], ["light", say("Light")], ["dark", say("Dark")]], theme => save({ theme })),
+      row(t("Start Orrery when you sign in to Windows"), "",
+        toggle("autostart", say("Start Orrery when you sign in to Windows"), saved.autostart, autostart => save({ autostart })))),
+    el("h2", "", t("On your phone")),
+    el("div", "card",
+      // Only this PC may open itself to the outside.
+      row(t("Open this page on your phone"), t(remoteTexts[remote.state] || say("One more thing to set up.")), onHost ? toggle("away", say("Open this page on your phone"), away, setAway) : null),
+      away ? row(t("Add it to your phone"), t("Lock this PC, approve requests and see your devices from the phone."), button("Show me how", "quiet", "page steps", showPageSteps)) : null,
+      row(t("Streaming away from home"), t("This is set up for each device. Open the device and look under “Where it works”."))),
+    el("h2", "", t("About")),
+    el("div", "card", row("Orrery", fill("Version {version}", { version: saved.version || "?" }))),
+  ];
+}
+
+// tailscaleStep is the first step of everything that works away from home.
+function tailscaleStep() {
+  const tn = status.tailnet || {};
+  if (tn.backendState === "Running") return [t("Tailscale is connected on this PC."), [], true];
+  return tn.installed ? [t("Open Tailscale on this PC and sign in."), []] : [t("Install Tailscale on this PC and sign in."), [link("tailscale")]];
+}
+
+// tailnetAddress is where devices on other networks find this PC, if they can.
+function tailnetAddress() {
+  const tn = status.tailnet || {};
+  return tn.backendState === "Running" ? (tn.ips || []).find(a => a.includes(".")) : undefined;
+}
+
+const awayButton = (cls, type) => button("Show me how", cls, "away steps", () => openSheet(t("Use it away from home"), () => awaySteps(type)));
+
+const streamFails = say("If Moonlight says “RTSP handshake failed”, delete this PC in Moonlight and add it again with the address Orrery gives the phone.");
+
+// addressSteps bring this PC's address into Moonlight on a device. The one for
+// a phone is too long to type, so it is copied on the phone itself.
+function addressSteps(type) {
+  const long = type === "phone" ? status.phoneAddress : "", address = long || tailnetAddress();
+  const paste = [t("Open Moonlight on the phone, choose + (Add PC) and paste it."), []];
+  const code = long && onHost ? qrCode("address") : null;
+  if (code) {
+    return [[t("Scan this with the phone’s camera. The address opens on the phone, ready to copy."),
+      [el("div", "scan", code, el("p", "sub", t("The phone needs Tailscale turned on for this.")))]], paste];
+  }
+  if (long && !onHost) return [[t("Copy this PC’s address:"), [copyBox(long)]], paste];
+  return [[t(long ? "Open Moonlight on the phone, choose + (Add PC) and enter this address, with its brackets:"
+    : "Open Moonlight on the device, choose + (Add PC) and enter this address:"),
+    [address ? el("p", "exact big", address) : el("p", "sub", t("The address appears here once Tailscale is connected on this PC."))]]];
+}
+
+// addressPage is what a phone shows after scanning the code for the address.
+const addressPage = () => [
+  steps(addressSteps("phone")),
+  el("p", "", t("If Moonlight then shows 4 digits, enter them in Orrery where you are adding the phone.")),
+  el("p", "sub", t(streamFails)),
+];
+
+// awaySteps makes one device able to stream from other networks.
+function awaySteps(type) {
+  const tn = status.tailnet || {};
+  const online = (tn.devices || []).filter(d => d.online).map(d => d.name).join(", ");
+  return [
+    el("p", "sub", t("Tailscale is a free app that joins your own devices into one private network. You set it up once for each device.")),
+    steps([
+      tailscaleStep(),
+      [fill("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks.", { owner: tn.ownerLogin || t("the one on this PC") }),
+        [el("div", "scan", type === "phone" ? qrCode("tailscale") : null, link("tailscale")), online ? el("p", "sub", fill("Connected now: {names}", { names: online })) : null]],
+      ...addressSteps(type),
+    ]),
+    el("p", "", t("From then on there is nothing to switch. Away from home, Tailscale has to be on.")),
+    type === "phone" ? el("p", "sub", t(streamFails)) : null,
+    type !== "phone" ? null : el("p", "sub", t("On an iPhone, turn on VPN On Demand in the Tailscale app's settings so it connects by itself.")),
+  ];
+}
+
+// showPageSteps helps to open this page on a phone, which first has to be
+// turned on in the settings.
+function showPageSteps() {
+  if ((status.remote || {}).state === "off") go({ page: "settings" });
+  else openSheet(t("Open this page on your phone"), pageSteps);
+}
+
+// pageSteps follows what is still missing to open this page on a phone.
+function pageSteps() {
+  const remote = status.remote || {}, tn = status.tailnet || {};
+  const phones = (tn.devices || []).filter(d => /android|ios/i.test(d.os));
+  const ip = tailnetAddress();
+  const open = {
+    ready: () => el("div", "scan", qrCode("panel"), onHost ? el("p", "exact", remote.url) : link("panel")),
+    starting: () => el("p", "sub", t("Getting a certificate. The first time can take a few minutes.")),
+    error: () => el("p", "fail", remote.error),
+  }[remote.state] || (() => el("p", "sub", t("The address appears here once the steps above are done.")));
+  return [
+    steps([
+      tailscaleStep(),
+      tn.https ? [t("Certificates are on."), [], true]
+        : [t("Open your Tailscale DNS settings, scroll to HTTPS Certificates and choose Enable HTTPS. This PC's name then appears in public certificate logs."), [link("tailscale-dns")]],
+      phones.length ? [t("Your phone is connected: ") + phones.map(d => d.name).join(", "), [], true]
+        : [fill("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks.", { owner: tn.ownerLogin || t("the one on this PC") }),
+          [el("div", "scan", qrCode("tailscale"), link("tailscale"))]],
+      [t("Open this page on the phone, then use the browser's Add to Home Screen. After that the Orrery icon opens it."), [open()]],
+    ]),
+    remote.state === "ready" && ip ? el("details", "", el("summary", "", t("The phone cannot open the page?")), el("div", "stack",
+      el("p", "sub", t("Turn Tailscale off and on in its app, then try again. If it still fails, open this address instead:")),
+      el("p", "exact", "http://" + ip),
+      el("p", "sub", t("On an iPhone, turn on VPN On Demand in the Tailscale app's settings so it connects by itself.")))) : null,
+  ];
+}
+
+const showAddress = location.hash === "#address";
+if (!onHost) history.replaceState(place, "", location.pathname);
+draw();
+load().then(() => { if (showAddress && !offline) openSheet(t("This PC’s address for Moonlight"), addressPage); });
+setInterval(load, 5000);
+setInterval(() => { if (place.page === "status" && !sheet) loadStatusPage(); }, 30000);

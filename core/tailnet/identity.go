@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/yulunwang/orrery/core/proc"
 )
 
 // ErrNotInstalled means the tailscale CLI was not found.
@@ -27,7 +29,7 @@ func Whois(ctx context.Context, remoteAddr string) (Identity, error) {
 	if !ok {
 		return Identity{}, ErrNotInstalled
 	}
-	out, err := command(ctx, bin, "whois", "--json", remoteAddr).Output()
+	out, err := proc.Command(ctx, bin, "whois", "--json", remoteAddr).Output()
 	if err != nil {
 		return Identity{}, fmt.Errorf("tailscale whois %s: %w", remoteAddr, err)
 	}
@@ -70,7 +72,7 @@ func Cert(ctx context.Context, dnsName, dir string) (certFile, keyFile string, e
 	}
 	certFile = filepath.Join(dir, dnsName+".crt")
 	keyFile = filepath.Join(dir, dnsName+".key")
-	cmd := command(ctx, bin, "cert", "--cert-file", certFile, "--key-file", keyFile, dnsName)
+	cmd := proc.Command(ctx, bin, "cert", "--cert-file", certFile, "--key-file", keyFile, dnsName)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return "", "", fmt.Errorf("tailscale cert: %w: %s", err, out)
 	}

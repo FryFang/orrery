@@ -29,6 +29,33 @@ const (
 	runValue = "Orrery"
 )
 
+// Autostart controls whether the desktop app at App starts when the user signs
+// in.
+type Autostart struct {
+	Sys System
+	App string
+}
+
+// Enabled reports whether it starts at sign-in.
+func (a Autostart) Enabled() bool {
+	return a.Sys.Exec(context.Background(), "reg", "query", runKey, "/v", runValue) == nil
+}
+
+// SetEnabled turns starting at sign-in on or off.
+func (a Autostart) SetEnabled(on bool) error {
+	if on {
+		return a.Sys.Exec(context.Background(), "reg", "add", runKey, "/v", runValue, "/t", "REG_SZ", "/d", `"`+a.App+`"`, "/f")
+	}
+	return a.Sys.Exec(context.Background(), "reg", "delete", runKey, "/v", runValue, "/f")
+}
+
+// firewallRule keeps the internet's IPv6 addresses, 2000::/3, out of the engine
+// once it listens on IPv6. A home router may let them through, unlike IPv4.
+const (
+	firewallRule = "Orrery: no internet IPv6 to the streaming engine"
+	internetIPv6 = "2000::/3"
+)
+
 // AdminUser is the engine admin account setup creates for Orrery.
 const AdminUser = "orrery"
 
@@ -57,6 +84,8 @@ type Host struct {
 	Autostart  bool
 	// StartMenuLink is where the Start menu shortcut to the desktop app goes.
 	StartMenuLink string
+	// FirewallRule reports whether firewallRule exists.
+	FirewallRule bool
 }
 
 func (h Host) engineInstalled() bool { return h.Config.Path != "" }
@@ -82,12 +111,13 @@ func Observe(ctx context.Context, sys System) (Host, error) {
 			break
 		}
 	}
+	h.FirewallRule = sys.Exec(ctx, "netsh", "advfirewall", "firewall", "show", "rule", "name="+firewallRule) == nil
 	if h.Exe, err = os.Executable(); err != nil {
 		return h, err
 	}
 	if desktop := filepath.Join(filepath.Dir(h.Exe), "orrery-desktop.exe"); fileExists(desktop) {
 		h.DesktopExe = desktop
-		h.Autostart = sys.Exec(ctx, "reg", "query", runKey, "/v", runValue) == nil
+		h.Autostart = Autostart{sys, desktop}.Enabled()
 		if dir, err := os.UserConfigDir(); err == nil {
 			h.StartMenuLink = filepath.Join(dir, "Microsoft", "Windows", "Start Menu", "Programs", "Orrery.lnk")
 		}
@@ -273,7 +303,29 @@ func SetupPlan(h Host, r *Run) []Step {
 			r.restartPending = true
 			return writeConfig(h.Config.Path, confSet(conf, "origin_web_ui_allowed", "pc"))
 		},
-	}, Step{
+	})
+	if usage == state.UsageAnywhere {
+		steps = append(steps, Step{
+			ID: "engine.ipv6", Title: "Let phones on mobile data reach the engine",
+			Done:     confErr == nil && h.Config.IPv6(),
+			Detail:   "Moonlight on an iPhone needs Tailscale's IPv6 address on many mobile networks. A firewall rule first blocks the internet's IPv6 addresses, then the engine listens on IPv6.",
+			elevated: true,
+			apply: func(ctx context.Context) error {
+				if confErr != nil {
+					return confErr
+				}
+				// A rule left by a run that failed would be there twice.
+				r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "delete", "rule", "name="+firewallRule)
+				if err := r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "add", "rule", "name="+firewallRule,
+					"dir=in", "action=block", "profile=any", "program="+filepath.Join(h.installDir(), "sunshine.exe"), "remoteip="+internetIPv6); err != nil {
+					return err
+				}
+				r.restartPending = true
+				return writeConfig(h.Config.Path, confSet(conf, "address_family", "both"))
+			},
+		})
+	}
+	steps = append(steps, Step{
 		ID: "engine.hook", Title: "Report streaming sessions to Orrery",
 		Done:     confErr == nil && hasHook(conf, h.Exe),
 		Detail:   fmt.Sprintf("Adds %s hook to the engine's global_prep_cmd; other entries are kept.", h.Exe),
@@ -377,8 +429,8 @@ func SetupPlan(h Host, r *Run) []Step {
 		steps = append(steps, Step{
 			ID: "desktop.autostart", Title: "Start the Orrery desktop app when you sign in",
 			Done: h.Autostart,
-			apply: func(ctx context.Context) error {
-				return r.Sys.Exec(ctx, "reg", "add", runKey, "/v", runValue, "/t", "REG_SZ", "/d", `"`+h.DesktopExe+`"`, "/f")
+			apply: func(context.Context) error {
+				return Autostart{r.Sys, h.DesktopExe}.SetEnabled(true)
 			},
 		})
 	}
@@ -393,9 +445,11 @@ func UninstallPlan(h Host, r *Run) []Step {
 		conf, confErr := os.ReadFile(h.Config.Path)
 		hooked := confErr == nil && hasHookAny(conf)
 		restore := h.State.PreviousWebUIOrigin
+		// Setup turned IPv6 on only if its firewall rule is there.
+		ipv6 := h.FirewallRule && h.Config.IPv6()
 		steps = append(steps, Step{
 			ID: "engine.config", Title: "Remove Orrery's hook and restore the admin page setting",
-			Done: confErr == nil && !hooked && restore == nil, elevated: true,
+			Done: confErr == nil && !hooked && restore == nil && !ipv6, elevated: true,
 			apply: func(context.Context) error {
 				if confErr != nil {
 					return confErr
@@ -410,6 +464,9 @@ func UninstallPlan(h Host, r *Run) []Step {
 					if err := state.Save(h.StatePath, h.State); err != nil {
 						return err
 					}
+				}
+				if ipv6 {
+					updated = confSet(updated, "address_family", "")
 				}
 				r.restartPending = true
 				return writeConfig(h.Config.Path, updated)
@@ -427,6 +484,14 @@ func UninstallPlan(h Host, r *Run) []Step {
 			},
 		})
 	}
+	// The rule goes last, after the engine has stopped listening on IPv6.
+	steps = append(steps, Step{
+		ID: "engine.firewall", Title: "Remove Orrery's firewall rule",
+		Done: !h.FirewallRule, elevated: true,
+		apply: func(ctx context.Context) error {
+			return r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "delete", "rule", "name="+firewallRule)
+		},
+	})
 	if h.StartMenuLink != "" && fileExists(h.StartMenuLink) {
 		link := h.StartMenuLink
 		steps = append(steps, Step{

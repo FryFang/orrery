@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/yulunwang/orrery/core/addonhost"
 )
 
 func TestParseInterspersedFlags(t *testing.T) {
@@ -63,6 +65,28 @@ func TestUsageListsRegisteredCommands(t *testing.T) {
 	for name := range commands {
 		if !listed[name] {
 			t.Errorf("command %q is missing from usage", name)
+		}
+	}
+}
+
+func TestAddonArguments(t *testing.T) {
+	c := addonhost.Command{Args: map[string]addonhost.Arg{"packages": {Type: addonhost.TypeStrings}, "note": {Type: addonhost.TypeString}}}
+	got, err := parseArgs(c, []string{"packages=com.a,com.b", "note=x=y, z"})
+	if err != nil || string(got) != `{"note":"x=y, z","packages":["com.a","com.b"]}` {
+		t.Fatalf("got %s, %v", got, err)
+	}
+	if _, err := parseArgs(c, []string{"packages"}); err == nil {
+		t.Fatal("an argument without a value was accepted")
+	}
+}
+
+func TestCommandHelpShowsHowToAsk(t *testing.T) {
+	m := addonhost.Manifest{ID: "tv/x", Commands: map[string]addonhost.Command{"off": {Title: "Turn off", Writes: true,
+		Args: map[string]addonhost.Arg{"packages": {Type: addonhost.TypeStrings, Required: true}}}}}
+	got := commandHelp("orrery.exe", m, "Den")
+	for _, want := range []string{"addon run tv/x off packages=<one>,<two>", `--device "Den"`, "--reason"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("%q is missing from:\n%s", want, got)
 		}
 	}
 }

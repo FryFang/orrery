@@ -85,7 +85,7 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 		fmt.Fprintf(out.stdout, "Still to do yourself: %s. %s\n", s.Title, s.Detail)
 	}
 	if usage != nil {
-		fmt.Fprintln(out.stdout, "Next, open Orrery from the Start menu: \"Set up a device\" walks you through your TV, phone and other PCs.")
+		fmt.Fprintln(out.stdout, "Next, open Orrery from the Start menu and choose Add a device. It guides you through your TV, phone or another PC.")
 	}
 	return 0
 }

@@ -15,12 +15,16 @@ import (
 	webview2 "github.com/jchv/go-webview2"
 
 	"github.com/yulunwang/orrery/core/server"
+	"github.com/yulunwang/orrery/core/state"
 )
 
-// runPanel shows the panel window. The page reaches the service only through
+// panelTitle is the panel window's title.
+const panelTitle = "Orrery"
+
+// runPanel shows the panel window, on its settings page if asked. The page reaches the service only through
 // the bound orreryStart function, which forwards to the local socket, so no
 // port is opened on this machine.
-func runPanel(scale float64) error {
+func runPanel(scale float64, settings bool) error {
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		return err
@@ -33,7 +37,7 @@ func runPanel(scale float64) error {
 		DataPath:  filepath.Join(cache, "Orrery", "webview"),
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
-			Title:  "Orrery",
+			Title:  panelTitle,
 			Width:  uint(1040 * scale),
 			Height: uint(760 * scale),
 			Center: true,
@@ -75,7 +79,18 @@ func runPanel(scale float64) error {
 	}); err != nil {
 		return err
 	}
-	w.SetHtml(server.PanelPage)
+	load := func(settings bool) {
+		var st state.State
+		if path, err := state.Path(); err == nil {
+			st, _ = state.Load(path)
+		}
+		w.SetHtml(server.PanelPage(st.Settings, settings))
+	}
+	// Bound functions must return before the page they were called from goes.
+	if err := w.Bind("orreryReload", func() { go w.Dispatch(func() { load(true) }) }); err != nil {
+		return err
+	}
+	load(settings)
 	w.Run()
 	return nil
 }

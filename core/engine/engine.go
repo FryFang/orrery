@@ -84,6 +84,9 @@ func (c Config) WebUIOrigin() string {
 	return "lan"
 }
 
+// IPv6 reports whether the engine also listens on IPv6.
+func (c Config) IPv6() bool { return c.Values["address_family"] == "both" }
+
 // Port returns the GameStream HTTP port.
 func (c Config) Port() int {
 	if p, err := strconv.Atoi(c.Values["port"]); err == nil && p > 0 && p < 65536 {

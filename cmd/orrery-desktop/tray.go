@@ -11,19 +11,33 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"sync"
+	"syscall"
 	"time"
+	"unsafe"
 
 	"fyne.io/systray"
 
+	"github.com/yulunwang/orrery/addons"
 	"github.com/yulunwang/orrery/core/server"
+	"github.com/yulunwang/orrery/core/setup"
+	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/core/words"
 )
 
 // runTray runs the background service and the tray icon until the user quits.
 func runTray(logger *log.Logger) {
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {
-		err := server.RunHost(ctx, logger)
+		program, err := orreryProgram()
+		installed, addonErr := addons.Installed(program)
+		err = errors.Join(err, addonErr)
+		if err != nil {
+			logger.Printf("add-ons are unavailable: %v", err)
+		}
+		autostart := setup.Autostart{Sys: setup.OS{}, App: filepath.Join(filepath.Dir(program), "orrery-desktop.exe")}
+		err = server.RunHost(ctx, logger, version, autostart, &server.Addons{Program: program, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice, Tool: addons.Tool})
 		if errors.Is(err, server.ErrAlreadyRunning) {
 			logger.Print("another Orrery service is running; the tray shows its state")
 		} else if err != nil {
@@ -33,37 +47,58 @@ func runTray(logger *log.Logger) {
 	systray.Run(func() { onTrayReady(ctx, logger) }, cancel)
 }
 
+// orreryProgram is the orrery program beside this one, which runs add-ons.
+func orreryProgram() (string, error) {
+	exe, err := os.Executable()
+	return filepath.Join(filepath.Dir(exe), "orrery.exe"), err
+}
+
 func onTrayReady(ctx context.Context, logger *log.Logger) {
-	systray.SetIcon(iconIdle)
+	systray.SetIcon(iconReady)
 	systray.SetTooltip("Orrery")
-	status := systray.AddMenuItem("Starting…", "")
+	status := systray.AddMenuItem("", "")
 	status.Disable()
-	open := systray.AddMenuItem("Open Orrery", "Open the Orrery panel")
-	lock := systray.AddMenuItem("Lock now", "Block every paired device and end its session")
+	open := systray.AddMenuItem("", "")
+	settings := systray.AddMenuItem("", "")
+	lock := systray.AddMenuItem("", "")
 	systray.AddSeparator()
-	quit := systray.AddMenuItem("Quit Orrery", "Stop the Orrery service and remove this icon")
+	quit := systray.AddMenuItem("", "")
 
 	panel := &panelLauncher{logger: logger}
-	systray.SetOnTapped(panel.open)
+	systray.SetOnTapped(func() { panel.open(false) })
+
+	show := func(st trayStatus) {
+		set := func(item *systray.MenuItem, title, tooltip string) {
+			item.SetTitle(words.Translate(st.language, title))
+			item.SetTooltip(words.Translate(st.language, tooltip))
+		}
+		set(status, st.title, "")
+		set(open, "Open Orrery", "Open the Orrery panel")
+		set(settings, "Settings", "Language, appearance and startup")
+		if st.locked {
+			set(lock, "Unlock", "")
+		} else {
+			set(lock, "Lock now", "Block every paired device and end its session")
+		}
+		set(quit, "Quit Orrery", "Stop the Orrery service and remove this icon")
+		systray.SetIcon(st.icon)
+		systray.SetTooltip("Orrery: " + words.Translate(st.language, st.title))
+	}
+	show(trayStatus{title: "Starting…", icon: iconReady, language: systemLanguage()})
 
 	go func() {
 		tick := time.NewTicker(5 * time.Second)
 		defer tick.Stop()
 		for {
 			st := trayState(ctx)
-			status.SetTitle(st.title)
-			systray.SetIcon(st.icon)
-			systray.SetTooltip("Orrery: " + st.title)
-			if st.locked {
-				lock.SetTitle("Unlock")
-			} else {
-				lock.SetTitle("Lock now")
-			}
+			show(st)
 			select {
 			case <-ctx.Done():
 				return
 			case <-open.ClickedCh:
-				panel.open()
+				panel.open(false)
+			case <-settings.ClickedCh:
+				panel.open(true)
 			case <-lock.ClickedCh:
 				path := "/v1/lock"
 				if st.locked {
@@ -81,40 +116,59 @@ func onTrayReady(ctx context.Context, logger *log.Logger) {
 	}()
 }
 
-// trayStatus is what the tray shows.
+// trayStatus is what the tray shows. Its title is in English.
 type trayStatus struct {
-	title  string
-	icon   []byte
-	locked bool
+	title    string
+	icon     []byte
+	locked   bool
+	language string
 }
 
-// trayState summarizes the engine's state for the tray menu and icon.
+// trayState summarizes the host's state for the tray menu and icon.
 func trayState(ctx context.Context) trayStatus {
-	unavailable := trayStatus{title: "Orrery service unavailable", icon: iconError}
+	st := trayStatus{title: "Orrery service unavailable", icon: iconAttention, language: systemLanguage()}
 	resp, err := local(ctx, http.MethodGet, "/v1/status")
 	if err != nil {
-		return unavailable
+		return st
 	}
 	defer resp.Body.Close()
 	var status struct {
-		Locked bool `json:"locked"`
-		Engine *struct {
+		Locked  bool `json:"locked"`
+		Waiting int  `json:"waiting"`
+		Engine  *struct {
 			State string `json:"state"`
 		} `json:"engine"`
+		Settings state.Settings `json:"settings"`
 	}
 	if json.NewDecoder(resp.Body).Decode(&status) != nil {
-		return unavailable
+		return st
 	}
+	if status.Settings.Language != "auto" && status.Settings.Language != "" {
+		st.language = status.Settings.Language
+	}
+	st.locked = status.Locked
 	switch {
+	case status.Waiting > 0:
+		st.title = "A change is waiting for your approval"
 	case status.Locked:
-		return trayStatus{title: "Locked: paired devices are blocked", icon: iconError, locked: true}
+		st.title, st.icon = "Locked: paired devices are blocked", iconLocked
 	case status.Engine == nil:
-		return trayStatus{title: "Streaming engine not running", icon: iconError}
+		st.title = "Streaming engine not running"
 	case status.Engine.State == "SUNSHINE_SERVER_BUSY":
-		return trayStatus{title: "Streaming", icon: iconStreaming}
+		st.title, st.icon = "Streaming", iconStreaming
 	default:
-		return trayStatus{title: "Idle", icon: iconIdle}
+		st.title, st.icon = "Ready", iconReady
 	}
+	return st
+}
+
+// systemLanguage is the language Windows is shown in, or English when Orrery
+// does not have it.
+func systemLanguage() string {
+	var name [85]uint16 // LOCALE_NAME_MAX_LENGTH
+	language, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetUserDefaultUILanguage").Call()
+	syscall.NewLazyDLL("kernel32.dll").NewProc("LCIDToLocaleName").Call(language, uintptr(unsafe.Pointer(&name[0])), uintptr(len(name)), 0)
+	return words.Match(syscall.UTF16ToString(name[:]))
 }
 
 // local sends a request to the service's local API.
@@ -147,29 +201,68 @@ type panelLauncher struct {
 	logger *log.Logger
 	mu     sync.Mutex
 	proc   *os.Process
+	ended  chan struct{}
 }
 
-func (p *panelLauncher) open() {
+// open shows the panel, or its settings page. An open panel comes to the
+// front; it is opened anew to get to the settings.
+func (p *panelLauncher) open(settings bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.proc != nil {
-		return
+		select {
+		case <-p.ended:
+		default:
+			if !settings && bringToFront(p.proc.Pid) {
+				return
+			}
+			p.proc.Kill()
+			<-p.ended
+		}
 	}
 	exe, err := os.Executable()
 	if err != nil {
 		p.logger.Print(err)
 		return
 	}
-	cmd := exec.Command(exe, "panel")
+	args := []string{"panel"}
+	if settings {
+		args = append(args, "settings")
+	}
+	cmd := exec.Command(exe, args...)
 	if err := cmd.Start(); err != nil {
 		p.logger.Printf("opening the panel: %v", err)
 		return
 	}
-	p.proc = cmd.Process
-	go func() {
+	p.proc, p.ended = cmd.Process, make(chan struct{})
+	go func(ended chan struct{}) {
 		cmd.Wait()
-		p.mu.Lock()
-		p.proc = nil
-		p.mu.Unlock()
-	}()
+		close(ended)
+	}(p.ended)
+}
+
+// bringToFront raises the panel window of process pid, and reports whether it
+// has one.
+func bringToFront(pid int) bool {
+	user32 := syscall.NewLazyDLL("user32.dll")
+	title, _ := syscall.UTF16PtrFromString(panelTitle)
+	const swRestore = 9
+	// Other programs' windows can have the same title.
+	var window uintptr
+	for {
+		window, _, _ = user32.NewProc("FindWindowExW").Call(0, window, 0, uintptr(unsafe.Pointer(title)))
+		if window == 0 {
+			return false
+		}
+		var owner uint32
+		user32.NewProc("GetWindowThreadProcessId").Call(window, uintptr(unsafe.Pointer(&owner)))
+		if int(owner) == pid {
+			break
+		}
+	}
+	if minimized, _, _ := user32.NewProc("IsIconic").Call(window); minimized != 0 {
+		user32.NewProc("ShowWindow").Call(window, swRestore)
+	}
+	user32.NewProc("SetForegroundWindow").Call(window)
+	return true
 }

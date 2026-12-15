@@ -44,6 +44,13 @@ func Lock(ctx context.Context, admin *engine.Admin, statePath string) (LockResul
 			res.Problems = append(res.Problems, fmt.Sprintf("%s is blocked, but its session could not be ended: %v", c.Name, err))
 		}
 	}
+	// Nobody can come back to the desktop now, so the PC gets its screens back
+	// at once. The engine may not offer this, and the lock holds without it.
+	if running, err := admin.Running(ctx); err == nil && running.App == engine.DesktopApp {
+		if err := admin.CloseApp(ctx); err != nil {
+			res.Problems = append(res.Problems, fmt.Sprintf("the streamed screen could not be removed: %v", err))
+		}
+	}
 	return res, state.Save(statePath, st)
 }
 

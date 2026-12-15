@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
@@ -61,12 +62,20 @@ type Input struct {
 	Config     engine.Config
 	ConfigErr  error
 	Usage      state.Usage
+	// SleepAfter is when the host goes to sleep by itself; zero is never.
+	SleepAfter time.Duration
 }
 
 // Evaluate runs every check in a stable order.
 func Evaluate(in Input) []Check {
 	checks := tailnetChecks(in)
 	checks = append(checks, engineChecks(in)...)
+	if in.SleepAfter > 0 {
+		checks = append(checks, newCheck("host.sleep", Warn,
+			"This PC goes to sleep after {minutes} minutes without use, and then no screen can connect.",
+			"In Windows Settings, open System > Power and set sleep to Never.",
+			"minutes", strconv.Itoa(int(in.SleepAfter.Minutes()))))
+	}
 	return checks
 }
 
@@ -152,6 +161,7 @@ func Gather(ctx context.Context) Input {
 	in.Config, in.ConfigErr = engine.FindConfig()
 	in.EnginePort = in.Config.Port()
 	in.Engine, in.EngineErr = engine.Probe(ctx, in.EnginePort)
+	in.SleepAfter, _ = sleepAfter()
 	if path, err := state.Path(); err == nil {
 		st, _ := state.Load(path)
 		in.Usage = st.Usage

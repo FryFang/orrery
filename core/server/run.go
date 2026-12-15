@@ -3,7 +3,10 @@ package server
 import (
 	"context"
 	"log"
+	"os"
+	"path/filepath"
 
+	"github.com/yulunwang/orrery/core/addonhost"
 	"github.com/yulunwang/orrery/core/doctor"
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
@@ -13,15 +16,23 @@ import (
 // RunHost serves the local API and, when the owner also uses this host away
 // from home, the tailnet panel, until ctx is cancelled. It returns
 // ErrAlreadyRunning when another Orrery service owns the local socket.
-func RunHost(ctx context.Context, logger *log.Logger) error {
+// The addons it runs come with the checks for the devices they work on.
+func RunHost(ctx context.Context, logger *log.Logger, version string, autostart Autostart, addons *Addons) error {
 	sock, err := SocketPath()
 	if err != nil {
 		return err
 	}
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return err
+	}
+	dataDir := filepath.Join(cacheDir, "Orrery")
 	ln, err := ListenLocal(sock)
 	if err != nil {
 		return err
 	}
+	addons.Host = addonhost.Host{DataDir: filepath.Join(dataDir, "addons")}
+	addons.AuditPath = filepath.Join(dataDir, "audit.jsonl")
 	remote := newRemotePanel(logger)
 	remote.srv = &Server{
 		Gather:       doctor.Gather,
@@ -31,6 +42,10 @@ func RunHost(ctx context.Context, logger *log.Logger) error {
 		StatePath:    state.Path,
 		Remote:       remote.Status,
 		UsageChanged: remote.Wake,
+		Sessions:     OpenSessions(filepath.Join(dataDir, "sessions.json")),
+		Addons:       addons,
+		Autostart:    autostart,
+		Version:      version,
 	}
 	logger.Printf("local API on %s", sock)
 
@@ -40,6 +55,7 @@ func RunHost(ctx context.Context, logger *log.Logger) error {
 		defer close(stopped)
 		remote.run(ctx)
 	}()
+	go remote.srv.watchPaused(ctx, logger)
 	err = Serve(ctx, ln, remote.srv.LocalHandler())
 	stop()
 	<-stopped

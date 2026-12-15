@@ -15,14 +15,16 @@ import (
 // ErrAlreadyRunning means another Orrery service owns the local socket.
 var ErrAlreadyRunning = errors.New("the Orrery service is already running")
 
-// SocketPath is the local socket in the user's private application data
-// directory, which other users cannot open.
+// SocketPath is the local socket in the user's home directory, which other
+// users cannot open. It is not in the application data directory because
+// Windows gives packaged apps, and the AI clients among them, their own view of
+// that one, through which sockets cannot be reached.
 func SocketPath() (string, error) {
-	dir, err := os.UserCacheDir()
+	dir, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "Orrery", "orrery.sock"), nil
+	return filepath.Join(dir, ".orrery", "orrery.sock"), nil
 }
 
 // ListenLocal opens the local socket at path, replacing a stale socket file

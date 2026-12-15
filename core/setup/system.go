@@ -3,7 +3,8 @@ package setup
 import (
 	"context"
 	"fmt"
-	"os/exec"
+
+	"github.com/yulunwang/orrery/core/proc"
 )
 
 // System performs the privileged operations setup needs. It is an interface
@@ -20,7 +21,7 @@ type OS struct{}
 
 // Exec runs name with args.
 func (OS) Exec(ctx context.Context, name string, args ...string) error {
-	out, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
+	out, err := proc.Command(ctx, name, args...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("%s: %w: %s", name, err, out)
 	}

@@ -43,13 +43,33 @@ const (
 // Valid reports whether u is a known usage.
 func (u Usage) Valid() bool { return u == UsageHome || u == UsageAnywhere }
 
+// Settings are the owner's preferences for the app.
+type Settings struct {
+	// Language is the code of a language, or "auto" to follow the system.
+	Language string `json:"language,omitempty"`
+	// Theme is "auto", "light" or "dark".
+	Theme string `json:"theme,omitempty"`
+}
+
+// WithDefaults fills in what the owner has not chosen.
+func (s Settings) WithDefaults() Settings {
+	if s.Language == "" {
+		s.Language = "auto"
+	}
+	if s.Theme == "" {
+		s.Theme = "auto"
+	}
+	return s
+}
+
 // State is the contents of the state file.
 type State struct {
 	SchemaVersion int `json:"schemaVersion"`
 	// Usage is empty until the owner chooses; the host then works as for
 	// UsageAnywhere if it has Tailscale.
-	Usage  Usage   `json:"usage,omitempty"`
-	Engine *Engine `json:"engine,omitempty"`
+	Usage    Usage    `json:"usage,omitempty"`
+	Engine   *Engine  `json:"engine,omitempty"`
+	Settings Settings `json:"settings,omitzero"`
 	// Owners are tailnet login names allowed to use the panel remotely, in
 	// addition to the user this host is signed in to Tailscale as.
 	Owners []string `json:"owners,omitempty"`
@@ -60,6 +80,24 @@ type State struct {
 	// Locked lists the clients that lock disabled, so unlock re-enables
 	// exactly those.
 	Locked []string `json:"locked,omitempty"`
+	// Devices are the paired devices, with what the engine does not know
+	// about them.
+	Devices []Device `json:"devices,omitempty"`
+}
+
+// Device is one of the owner's screens.
+type Device struct {
+	// ID is the UUID the engine gave it when it was paired.
+	ID   string `json:"id,omitempty"`
+	Name string `json:"name"`
+	// Type is "tv", "phone" or "pc".
+	Type string `json:"type,omitempty"`
+	// Kind is the platform add-ons work on, such as "android-tv", and Address
+	// where they reach it. Both are empty until it is connected for add-ons.
+	Kind    string `json:"kind,omitempty"`
+	Address string `json:"address,omitempty"`
+	// Addons are the IDs of the add-ons the owner installed for it.
+	Addons []string `json:"addons,omitempty"`
 }
 
 // Path returns the state file location in the user's config directory.

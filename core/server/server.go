@@ -33,12 +33,20 @@ type Server struct {
 	Remote       func() RemoteStatus
 	UsageChanged func()
 
-	events eventLog
+	// Addons runs add-ons. It is nil on a host without them.
+	Addons *Addons
+	// Autostart is nil where Orrery has no desktop app to start.
+	Autostart Autostart
+	Version   string
+
+	// Sessions is the history of sessions.
+	Sessions *Sessions
+	paused   paused
 	// stateMu serializes changes to the state file.
 	stateMu sync.Mutex
 }
 
-// Event is something that happened on the host, such as a session starting.
+// Event is something the engine reports, such as a session starting.
 type Event struct {
 	Time time.Time         `json:"time"`
 	Type string            `json:"type"`
@@ -64,7 +72,7 @@ func (s *Server) LocalHandler() http.Handler {
 // cross-site.
 func (s *Server) RemoteHandler(hosts []string) http.Handler {
 	mux := s.routes()
-	mux.HandleFunc("GET /{$}", getPanel)
+	mux.HandleFunc("GET /{$}", s.getPanel)
 	mux.HandleFunc("GET /icon.png", getIcon)
 	return checkHost(hosts, s.requireOwner(http.NewCrossOriginProtection().Handler(mux)))
 }
@@ -73,13 +81,16 @@ func (s *Server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/status", s.getStatus)
 	mux.HandleFunc("GET /v1/doctor", s.getDoctor)
-	mux.HandleFunc("GET /v1/clients", s.getClients)
-	mux.HandleFunc("POST /v1/pair", s.postPair)
-	mux.HandleFunc("POST /v1/clients/role", s.postRole)
 	mux.HandleFunc("POST /v1/lock", s.postLock(Lock))
 	mux.HandleFunc("POST /v1/unlock", s.postLock(Unlock))
-	mux.HandleFunc("GET /v1/events", s.getEvents)
+	mux.HandleFunc("POST /v1/end", s.postEnd)
 	mux.HandleFunc("GET /v1/guide", s.getGuide)
+	mux.HandleFunc("GET /v1/settings", s.getSettings)
+	mux.HandleFunc("POST /v1/settings", s.postSettings)
+	s.deviceRoutes(mux)
+	if s.Addons != nil {
+		s.addonRoutes(mux)
+	}
 	return mux
 }
 
@@ -107,105 +118,23 @@ func (s *Server) requireOwner(next http.Handler) http.Handler {
 func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 	in := s.Gather(r.Context())
 	st := s.state()
-	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "remote": s.Remote()}
+	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "settings": st.Settings.WithDefaults(), "remote": s.Remote(), "phoneAddress": phoneAddress(in.Tailnet, in.Config), "paused": s.paused.waiting(), "screen": in.Config.Screen()}
+	if s.Addons != nil {
+		v["waiting"] = len(s.Addons.waiting())
+	}
 	if in.EngineErr != nil {
 		v["engineError"] = in.EngineErr.Error()
 	} else {
 		v["engine"] = in.Engine
+		if !in.Engine.Streaming() {
+			s.Sessions.settle(time.Now().UTC())
+		}
 	}
 	writeJSON(w, http.StatusOK, v)
 }
 
 func (s *Server) getDoctor(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"checks": doctor.Evaluate(s.Gather(r.Context()))})
-}
-
-func (s *Server) getClients(w http.ResponseWriter, r *http.Request) {
-	admin, err := s.Admin()
-	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, err)
-		return
-	}
-	clients, err := admin.Clients(r.Context())
-	if err != nil {
-		writeError(w, http.StatusBadGateway, err)
-		return
-	}
-	type row struct {
-		engine.Client
-		Role        string `json:"role"`
-		Permissions string `json:"permissions"`
-	}
-	rows := make([]row, len(clients))
-	for i, c := range clients {
-		rows[i] = row{c, engine.RoleOf(c.Perm), c.Perm.String()}
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"clients": rows, "roles": engine.RoleNames()})
-}
-
-func (s *Server) postPair(w http.ResponseWriter, r *http.Request) {
-	var req engine.PairRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	if _, err := req.Validate(); err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	admin, err := s.Admin()
-	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, err)
-		return
-	}
-	c, err := engine.Pair(r.Context(), admin, req)
-	if err != nil {
-		writeError(w, http.StatusConflict, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, c)
-}
-
-// RoleRequest changes a paired client's permissions to a role's.
-type RoleRequest struct {
-	Name string `json:"name"`
-	Role string `json:"role"`
-}
-
-func (s *Server) postRole(w http.ResponseWriter, r *http.Request) {
-	var req RoleRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	perm, err := engine.RolePerm(req.Role)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	admin, err := s.Admin()
-	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, err)
-		return
-	}
-	clients, err := admin.Clients(r.Context())
-	if err != nil {
-		writeError(w, http.StatusBadGateway, err)
-		return
-	}
-	for _, c := range clients {
-		if c.Name != req.Name {
-			continue
-		}
-		if err := admin.SetPerm(r.Context(), c.UUID, perm); err != nil {
-			writeError(w, http.StatusBadGateway, err)
-			return
-		}
-		c.Perm = perm
-		writeJSON(w, http.StatusOK, c)
-		return
-	}
-	writeError(w, http.StatusNotFound, errors.New("no paired client with that name"))
 }
 
 // postLock serves lock and unlock, which share their shape.
@@ -253,35 +182,11 @@ func (s *Server) postEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	e.Time = time.Now().UTC()
-	s.events.add(e)
-	w.WriteHeader(http.StatusNoContent)
-}
-
-func (s *Server) getEvents(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"events": s.events.list()})
-}
-
-// eventLog keeps the most recent events in memory.
-type eventLog struct {
-	mu     sync.Mutex
-	events []Event
-}
-
-const keepEvents = 100
-
-func (l *eventLog) add(e Event) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.events = append(l.events, e)
-	if len(l.events) > keepEvents {
-		l.events = slices.Clone(l.events[len(l.events)-keepEvents:])
+	if err := s.Sessions.Record(e); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
 	}
-}
-
-func (l *eventLog) list() []Event {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return append([]Event{}, l.events...)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

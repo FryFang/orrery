@@ -3,11 +3,19 @@ package engine
 import (
 	"context"
 	"errors"
-	"fmt"
 	"regexp"
+	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
+
+// ErrNameTaken means another paired client already has the name.
+var ErrNameTaken = errors.New("another device already has this name")
+
+// ErrPairUnfinished means the device did not come back after its PIN was
+// entered, which is what happens when the PIN was wrong.
+var ErrPairUnfinished = errors.New("the device did not finish connecting. Check the digits it shows now, and try again")
 
 var pinPattern = regexp.MustCompile(`^[0-9]{4}$`)
 
@@ -30,8 +38,14 @@ func (r *PairRequest) Validate() (Perm, error) {
 	return RolePerm(r.Role)
 }
 
+// pairWait is how long a device has to finish pairing after the engine took
+// its PIN. It usually needs less than a second.
+var pairWait = 15 * time.Second
+
 // Pair completes a pending Moonlight pairing and applies the role's
-// permissions. The name must not already belong to a paired client.
+// permissions. The name must not already belong to a paired client. A client
+// that cannot be given its permissions is unpaired again, so that the owner can
+// start over.
 func Pair(ctx context.Context, a *Admin, r PairRequest) (Client, error) {
 	perm, err := r.Validate()
 	if err != nil {
@@ -41,27 +55,46 @@ func Pair(ctx context.Context, a *Admin, r PairRequest) (Client, error) {
 	if err != nil {
 		return Client{}, err
 	}
-	for _, c := range before {
-		if c.Name == r.Name {
-			return Client{}, fmt.Errorf("a client named %q is already paired", r.Name)
-		}
+	if slices.ContainsFunc(before, func(c Client) bool { return strings.EqualFold(c.Name, r.Name) }) {
+		return Client{}, ErrNameTaken
 	}
 	if err := a.SubmitPIN(ctx, r.PIN, r.Name); err != nil {
 		return Client{}, err
 	}
-	after, err := a.Clients(ctx)
+	c, err := newClient(ctx, a, before)
 	if err != nil {
 		return Client{}, err
 	}
-	for _, c := range after {
-		if c.Name != r.Name {
-			continue
-		}
-		if err := a.SetPerm(ctx, c.UUID, perm); err != nil {
-			return c, fmt.Errorf("paired, but setting permissions failed: %w", err)
-		}
-		c.Perm = perm
-		return c, nil
+	err = a.SetPerm(ctx, c.UUID, perm)
+	if err == nil && c.Name != r.Name {
+		err = a.SetName(ctx, c.UUID, r.Name)
 	}
-	return Client{}, fmt.Errorf("paired, but the engine does not list a client named %q", r.Name)
+	if err != nil {
+		return Client{}, errors.Join(err, a.Unpair(context.WithoutCancel(ctx), c.UUID))
+	}
+	c.Name, c.Perm = r.Name, perm
+	return c, nil
+}
+
+// newClient waits for a client that is not in before. The engine answers for
+// the PIN before the device has checked it and come back.
+func newClient(ctx context.Context, a *Admin, before []Client) (Client, error) {
+	ctx, cancel := context.WithTimeout(ctx, pairWait)
+	defer cancel()
+	for {
+		now, err := a.Clients(ctx)
+		if err != nil && ctx.Err() == nil {
+			return Client{}, err
+		}
+		for _, c := range now {
+			if !slices.ContainsFunc(before, func(b Client) bool { return b.UUID == c.UUID }) {
+				return c, nil
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return Client{}, ErrPairUnfinished
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
 }

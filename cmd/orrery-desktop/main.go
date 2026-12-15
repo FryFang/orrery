@@ -10,11 +10,14 @@ import (
 	"path/filepath"
 )
 
+// version is set at build time with -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
 	logger := openLog()
 	scale := enableHighDPI()
 	if len(os.Args) > 1 && os.Args[1] == "panel" {
-		if err := runPanel(scale); err != nil {
+		if err := runPanel(scale, len(os.Args) > 2 && os.Args[2] == "settings"); err != nil {
 			logger.Print(err)
 			messageBox("Orrery", err.Error())
 			os.Exit(1)

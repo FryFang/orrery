@@ -1,0 +1,14 @@
+{
+  "id": "android-tv/device-insight",
+  "api": 1,
+  "name": "TV report",
+  "description": "Reads a TV's hardware, software, video abilities and settings without changing anything.",
+  "targets": ["android-tv"],
+  "needs": ["adb"],
+  "commands": {
+    "report": {
+      "title": "Read device report",
+      "summary": ["panel", "hdr", "memoryMB", "androidVersion"]
+    }
+  }
+}

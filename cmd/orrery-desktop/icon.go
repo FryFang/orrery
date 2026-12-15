@@ -31,6 +31,11 @@ var (
 		shade: color.RGBA{0xa6, 0x77, 0x2b, 0xff},
 		moon:  color.RGBA{0x5f, 0xb3, 0xd9, 0xff},
 	}
+	bluePalette = palette{
+		lit:   color.RGBA{0x5f, 0xb3, 0xd9, 0xff},
+		shade: color.RGBA{0x35, 0x7a, 0x9b, 0xff},
+		moon:  color.RGBA{0xd9, 0xa8, 0x4c, 0xff},
+	}
 	greyPalette = palette{
 		lit:   color.RGBA{0xa3, 0x9f, 0x95, 0xff},
 		shade: color.RGBA{0x74, 0x71, 0x6a, 0xff},
@@ -43,11 +48,13 @@ var (
 	}
 )
 
-// The tray shows the host's state by the planet's colour.
+// The tray shows the host's state by the planet's colour: its own when ready,
+// and grey when locked, as nothing can connect then.
 var (
-	iconIdle      = trayIcon(greyPalette)
-	iconStreaming = trayIcon(brassPalette)
-	iconError     = trayIcon(orangePalette)
+	iconReady     = trayIcon(brassPalette)
+	iconStreaming = trayIcon(bluePalette)
+	iconLocked    = trayIcon(greyPalette)
+	iconAttention = trayIcon(orangePalette)
 )
 
 // trayIcon is the icon as a 32 × 32 ICO file holding a PNG image, with the

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yulunwang/orrery/addons"
 	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
@@ -33,7 +34,16 @@ func runServe(ctx context.Context, fs *flag.FlagSet, args []string, out output) 
 	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
 	defer stop()
-	if err := server.RunHost(ctx, log.New(out.stderr, "orrery: ", log.LstdFlags)); err != nil {
+	exe, err := os.Executable()
+	if err != nil {
+		return out.fail(err)
+	}
+	installed, err := addons.Installed(exe)
+	if err != nil {
+		return out.fail(err)
+	}
+	logger := log.New(out.stderr, "orrery: ", log.LstdFlags)
+	if err := server.RunHost(ctx, logger, version, nil, &server.Addons{Program: exe, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice, Tool: addons.Tool}); err != nil {
 		return out.fail(err)
 	}
 	return 0

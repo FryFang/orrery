@@ -15,6 +15,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/yulunwang/orrery/core/proc"
 )
 
 // Pages the owner visits to finish setting up Tailscale.
@@ -57,7 +59,7 @@ func Query(ctx context.Context) (Status, error) {
 	if !ok {
 		return Status{}, nil
 	}
-	out, err := command(ctx, bin, "status", "--json").Output()
+	out, err := proc.Command(ctx, bin, "status", "--json").Output()
 	if err != nil && len(out) == 0 {
 		return Status{Installed: true}, fmt.Errorf("tailscale status: %w", err)
 	}

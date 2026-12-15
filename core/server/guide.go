@@ -3,8 +3,11 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"net"
 	"net/http"
+	"net/netip"
 
+	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/qr"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
@@ -13,8 +16,42 @@ import (
 // Links are the outside pages the panel's device guide points to.
 var Links = map[string]string{
 	"moonlight":     "https://moonlight-stream.org",
+	"adb-terms":     "https://developer.android.com/studio/terms",
 	"tailscale":     tailnet.DownloadURL,
 	"tailscale-dns": tailnet.DNSSettingsURL,
+}
+
+// homeAddress is this PC's address on the home network, which Moonlight takes
+// when it does not find the PC by itself. Choosing a route sends nothing.
+func homeAddress() string {
+	conn, err := net.Dial("udp4", "192.0.2.1:9")
+	if err != nil {
+		return ""
+	}
+	defer conn.Close()
+	if addr, ok := conn.LocalAddr().(*net.UDPAddr); ok && addr.IP.IsPrivate() {
+		return addr.IP.String()
+	}
+	return ""
+}
+
+// phoneAddress is what a phone away from home enters in Moonlight, or empty if
+// the engine does not listen on IPv6. Mobile networks that only have IPv6 make
+// Moonlight on an iPhone send its stream to the wrong place when it is given an
+// IPv4 address. Moonlight takes an IPv6 address only in brackets.
+func phoneAddress(ts tailnet.Status, c engine.Config) string {
+	if !ts.Running() || !c.IPv6() {
+		return ""
+	}
+	for _, s := range ts.IPs {
+		if ip, err := netip.ParseAddr(s); err == nil && ip.Is6() {
+			if port := c.Port(); port != engine.DefaultPort {
+				return netip.AddrPortFrom(ip, uint16(port)).String()
+			}
+			return "[" + ip.String() + "]"
+		}
+	}
+	return ""
 }
 
 // getGuide serves the device guide's links, with QR codes for the ones a
@@ -26,14 +63,16 @@ func (s *Server) getGuide(w http.ResponseWriter, _ *http.Request) {
 	}
 	if url := s.Remote().URL; url != "" {
 		links["panel"] = url
+		// The page shows phoneAddress, ready to copy.
+		links["address"] = url + "/#address"
 	}
 	codes := map[string][]string{}
-	for _, k := range []string{"moonlight", "tailscale", "panel"} {
+	for _, k := range []string{"moonlight", "tailscale", "panel", "address"} {
 		if code, err := qr.Encode(links[k]); err == nil && links[k] != "" {
 			codes[k] = code.Rows()
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"links": links, "qr": codes})
+	writeJSON(w, http.StatusOK, map[string]any{"links": links, "qr": codes, "address": homeAddress()})
 }
 
 // postUsage saves where the owner streams, which turns the tailnet panel on

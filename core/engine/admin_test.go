@@ -5,12 +5,14 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"sync"
 	"testing"
+	"time"
 )
 
 // fakeEngine imitates the engine's admin API, including its habit of
@@ -155,6 +157,23 @@ func TestPair(t *testing.T) {
 	}
 	if _, err := Pair(ctx, a, PairRequest{PIN: "4321", Name: "Kitchen", Role: "root"}); err == nil {
 		t.Fatal("expected an error for an unknown role")
+	}
+}
+
+// TestPairWithAWrongPIN covers an engine that takes any PIN and a device that
+// then does not come back.
+func TestPairWithAWrongPIN(t *testing.T) {
+	defer func(d time.Duration) { pairWait = d }(pairWait)
+	pairWait = 300 * time.Millisecond
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"status":true,"named_certs":[]}`)
+	}))
+	t.Cleanup(srv.Close)
+	_, portStr, _ := net.SplitHostPort(srv.Listener.Addr().String())
+	port, _ := strconv.Atoi(portStr)
+	a := NewAdmin(port, sha256.Sum256(srv.Certificate().Raw), BearerAuth("t"))
+	if _, err := Pair(context.Background(), a, PairRequest{PIN: "1111", Name: "Phone", Role: "mobile"}); !errors.Is(err, ErrPairUnfinished) {
+		t.Fatalf("got %v, want ErrPairUnfinished", err)
 	}
 }
 

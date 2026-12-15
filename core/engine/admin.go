@@ -27,11 +27,13 @@ var OrreryScopes = []Scope{
 	{Path: "/api/clients/update", Methods: []string{"POST"}},
 	{Path: "/api/clients/unpair", Methods: []string{"POST"}},
 	{Path: "/api/clients/disconnect", Methods: []string{"POST"}},
+	{Path: "/api/session/status", Methods: []string{"GET"}},
+	{Path: "/api/apps/close", Methods: []string{"POST"}},
 }
 
 // ScopesVersion changes whenever OrreryScopes does, so setup knows to mint a
 // new token.
-const ScopesVersion = 2
+const ScopesVersion = 3
 
 // ErrCertMismatch means the admin endpoint presented a certificate other than
 // the pinned one.
@@ -49,6 +51,9 @@ type Client struct {
 	Name    string `json:"name"`
 	Perm    Perm   `json:"perm"`
 	Enabled bool   `json:"enabled"`
+	// DisplayMode and DisplayLayout are nil if the engine does not have them.
+	DisplayMode   *string `json:"virtual_display_mode"`
+	DisplayLayout *string `json:"virtual_display_layout"`
 }
 
 // Admin calls the engine's admin API over HTTPS on this machine.
@@ -128,10 +133,19 @@ func (a *Admin) Clients(ctx context.Context) ([]Client, error) {
 	return out.NamedCerts, nil
 }
 
-// SetPerm replaces a client's permissions. The engine resets every field an
-// update omits, so the client's full record is read and written back with
-// only perm changed.
+// SetPerm replaces a client's permissions.
 func (a *Admin) SetPerm(ctx context.Context, uuid string, perm Perm) error {
+	return a.setFields(ctx, uuid, map[string]any{"perm": uint32(perm)})
+}
+
+// SetName renames a client.
+func (a *Admin) SetName(ctx context.Context, uuid, name string) error {
+	return a.setFields(ctx, uuid, map[string]any{"name": name})
+}
+
+// setFields changes fields of a client. The engine resets every field an
+// update omits, so the client's full record is read and written back.
+func (a *Admin) setFields(ctx context.Context, uuid string, fields map[string]any) error {
 	var list struct {
 		NamedCerts []map[string]json.RawMessage `json:"named_certs"`
 	}
@@ -143,7 +157,13 @@ func (a *Admin) SetPerm(ctx context.Context, uuid string, perm Perm) error {
 		if json.Unmarshal(record["uuid"], &id) != nil || id != uuid {
 			continue
 		}
-		record["perm"] = json.RawMessage(fmt.Sprint(uint32(perm)))
+		for k, v := range fields {
+			encoded, err := json.Marshal(v)
+			if err != nil {
+				return err
+			}
+			record[k] = encoded
+		}
 		var out struct {
 			Status bool `json:"status"`
 		}
@@ -172,12 +192,58 @@ func (a *Admin) SetEnabled(ctx context.Context, uuid string, enabled bool) error
 	return nil
 }
 
+// Unpair takes back a client's access for good.
+func (a *Admin) Unpair(ctx context.Context, uuid string) error {
+	var out struct {
+		Status bool `json:"status"`
+	}
+	if err := a.call(ctx, http.MethodPost, "/api/clients/unpair", map[string]string{"uuid": uuid}, &out); err != nil {
+		return err
+	}
+	if !out.Status {
+		return fmt.Errorf("engine refused to remove client %s", uuid)
+	}
+	return nil
+}
+
 // Disconnect ends a client's active session.
 func (a *Admin) Disconnect(ctx context.Context, uuid string) error {
 	var out struct {
 		Status bool `json:"status"`
 	}
 	return a.call(ctx, http.MethodPost, "/api/clients/disconnect", map[string]string{"uuid": uuid}, &out)
+}
+
+// DesktopApp is the engine's name for streaming the whole desktop.
+const DesktopApp = "Desktop"
+
+// Running is what the engine streams or holds open.
+type Running struct {
+	App string `json:"appName"`
+	// Paused means the app is open, but no device is connected to it.
+	Paused bool `json:"paused"`
+}
+
+// Running returns what the engine streams or holds open.
+func (a *Admin) Running(ctx context.Context) (Running, error) {
+	var out Running
+	err := a.call(ctx, http.MethodGet, "/api/session/status", nil, &out)
+	return out, err
+}
+
+// CloseApp ends what the engine streams or holds open, which also removes its
+// virtual display.
+func (a *Admin) CloseApp(ctx context.Context) error {
+	var out struct {
+		Status bool `json:"status"`
+	}
+	if err := a.call(ctx, http.MethodPost, "/api/apps/close", struct{}{}, &out); err != nil {
+		return err
+	}
+	if !out.Status {
+		return errors.New("the engine could not close the app")
+	}
+	return nil
 }
 
 func (a *Admin) call(ctx context.Context, method, path string, in, out any) error {

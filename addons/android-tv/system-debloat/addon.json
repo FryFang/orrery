@@ -1,0 +1,29 @@
+{
+  "id": "android-tv/system-debloat",
+  "api": 1,
+  "name": "Clear out a TV",
+  "description": "Turns off apps a TV does not need, guided by your AI, and can turn every one back on.",
+  "targets": ["android-tv"],
+  "needs": ["adb"],
+  "guide": "GUIDE.md",
+  "prompt": "Help me clear out my TV \"{device}\" with Orrery.",
+  "uses": ["android-tv/device-insight"],
+  "commands": {
+    "status": { "title": "List what was turned off" },
+    "verify": { "title": "Check that the TV still works" },
+    "disable": {
+      "title": "Turn off apps",
+      "writes": true,
+      "args": {
+        "packages": { "type": "strings", "description": "Package names to turn off, at most 10.", "required": true }
+      }
+    },
+    "restore": {
+      "title": "Turn apps back on",
+      "writes": true,
+      "args": {
+        "packages": { "type": "strings", "description": "Package names to turn back on. Leave out to restore everything this add-on turned off." }
+      }
+    }
+  }
+}

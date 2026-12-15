@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
@@ -65,10 +66,19 @@ func TestMissingCertificatesWarn(t *testing.T) {
 	}
 }
 
+func TestSleepWarns(t *testing.T) {
+	in := healthy()
+	in.SleepAfter = 30 * time.Minute
+	if c := levels(Evaluate(in)); c["host.sleep"] != Warn {
+		t.Fatalf("unexpected levels: %v", c)
+	}
+}
+
 func TestTextsAreFilled(t *testing.T) {
 	in := healthy()
 	in.Config.Values = map[string]string{}
 	in.Tailnet.HTTPS = false
+	in.SleepAfter = time.Hour
 	for _, c := range Evaluate(in) {
 		if c.Summary == "" || strings.ContainsAny(c.Summary+c.Fix, "{}") {
 			t.Errorf("%s: unfilled text %q / %q", c.ID, c.Summary, c.Fix)

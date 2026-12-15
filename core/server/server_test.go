@@ -9,6 +9,9 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +20,7 @@ import (
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/yulunwang/orrery/core/words"
 )
 
 var identities = map[string]tailnet.Identity{
@@ -42,6 +46,7 @@ func testServer() *Server {
 		StatePath:    func() (string, error) { return filepath.Join(os.TempDir(), "orrery-test-missing-state.json"), nil },
 		Remote:       func() RemoteStatus { return RemoteStatus{State: RemoteReady, URL: "https://host.example.ts.net:47900"} },
 		UsageChanged: func() {},
+		Sessions:     OpenSessions(""),
 	}
 }
 
@@ -64,7 +69,7 @@ func TestRemoteAccess(t *testing.T) {
 	for _, c := range cases {
 		path := "/v1/status"
 		if c.method == http.MethodPost {
-			path = "/v1/pair"
+			path = "/v1/devices/pair"
 		}
 		req := httptest.NewRequest(c.method, path, strings.NewReader(`{}`))
 		req.Host = c.host
@@ -103,7 +108,7 @@ func TestRemotePanelPage(t *testing.T) {
 
 func TestLocalOnlyRoutes(t *testing.T) {
 	h := testServer().RemoteHandler([]string{"host"})
-	for path, want := range map[string]int{"/v1/events": http.StatusMethodNotAllowed, "/v1/usage": http.StatusNotFound} {
+	for path, want := range map[string]int{"/v1/events": http.StatusNotFound, "/v1/usage": http.StatusNotFound} {
 		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{}`))
 		req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
 		rec := httptest.NewRecorder()
@@ -133,6 +138,67 @@ func TestUsage(t *testing.T) {
 	st, err := state.Load(path)
 	if err != nil || st.Usage != state.UsageHome || len(st.Locked) != 1 || woken != 1 {
 		t.Fatalf("state=%+v err=%v woken=%d", st, err, woken)
+	}
+}
+
+type fakeAutostart struct{ on bool }
+
+func (f *fakeAutostart) Enabled() bool            { return f.on }
+func (f *fakeAutostart) SetEnabled(on bool) error { f.on = on; return nil }
+
+func TestSettings(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.json")
+	start := &fakeAutostart{on: true}
+	s := testServer()
+	s.StatePath = func() (string, error) { return path, nil }
+	s.Autostart, s.Version = start, "1.2.3"
+	do := func(method, body string) (int, Settings) {
+		rec := httptest.NewRecorder()
+		s.LocalHandler().ServeHTTP(rec, httptest.NewRequest(method, "/v1/settings", strings.NewReader(body)))
+		var got Settings
+		json.Unmarshal(rec.Body.Bytes(), &got)
+		return rec.Code, got
+	}
+	if _, got := do("GET", ""); got.Language != "auto" || got.Theme != "auto" || !got.Autostart || got.Version != "1.2.3" {
+		t.Fatalf("defaults: %+v", got)
+	}
+	if code, _ := do("POST", `{"language":"zh","theme":"dark","autostart":false}`); code != http.StatusOK || start.on {
+		t.Fatalf("code %d, autostart %v", code, start.on)
+	}
+	if code, _ := do("POST", `{"language":"</script>","theme":"dark"}`); code != http.StatusBadRequest {
+		t.Fatalf("an unknown language was accepted: %d", code)
+	}
+	st, _ := state.Load(path)
+	page := PanelPage(st.Settings, true)
+	if !strings.Contains(page, `"openSettings":true`) || !strings.Contains(page, `"settings":{"language":"zh","theme":"dark"}`) || strings.Contains(page, "/*S") {
+		t.Fatal("the page does not carry the settings")
+	}
+}
+
+// TestPanelIsTranslated finds texts of the panel that a language misses.
+func TestPanelIsTranslated(t *testing.T) {
+	// A text is the first argument of these functions, or one of the choices
+	// in it.
+	text := `"(?:[^"\\]|\\.)*"`
+	calls := regexp.MustCompile(`\b(?:t|fill|button|say)\((?:[^()"]*\? )?(` + text + `)(?:\s*: (` + text + `))?`)
+	var quoted []string
+	for _, m := range calls.FindAllStringSubmatch(panelJS, -1) {
+		quoted = append(quoted, m[1:]...)
+	}
+	quoted = slices.DeleteFunc(quoted, func(s string) bool { return s == "" })
+	if len(quoted) < 200 {
+		t.Fatalf("found only %d texts in the panel", len(quoted))
+	}
+	for _, q := range quoted {
+		text, err := strconv.Unquote(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for code, known := range words.All {
+			if text != "" && known[text] == "" {
+				t.Errorf("%s: not translated: %q", code, text)
+			}
+		}
 	}
 }
 
@@ -185,7 +251,7 @@ func TestGuideHasPanelCode(t *testing.T) {
 
 func TestPairRejectsInvalidRequest(t *testing.T) {
 	rec := httptest.NewRecorder()
-	testServer().LocalHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/pair", strings.NewReader(`{"pin":"12","name":"TV","role":"tv"}`)))
+	testServer().LocalHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/devices/pair", strings.NewReader(`{"pin":"12","name":"TV","role":"tv"}`)))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("got %d, want 400", rec.Code)
 	}
@@ -217,27 +283,14 @@ func TestLocalSocketEvents(t *testing.T) {
 		}
 		resp.Body.Close()
 	}
-	resp, err := client.Get("http://orrery/v1/events")
+	resp, err := client.Get("http://orrery/v1/sessions")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	var out struct{ Events []Event }
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		t.Fatal(err)
-	}
-	if len(out.Events) != 1 || out.Events[0].Type != "session.start" || out.Events[0].Env["SUNSHINE_CLIENT_WIDTH"] != "3840" {
-		t.Fatalf("unexpected events: %+v", out.Events)
-	}
-}
-
-func TestEventLogKeepsRecent(t *testing.T) {
-	var l eventLog
-	for i := 0; i < keepEvents+5; i++ {
-		l.add(Event{Type: "session.start"})
-	}
-	if len(l.list()) != keepEvents {
-		t.Fatalf("kept %d events", len(l.list()))
+	var got struct{ Sessions []Session }
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil || len(got.Sessions) != 1 || got.Sessions[0].Width != 3840 {
+		t.Fatalf("sessions %+v, err %v", got.Sessions, err)
 	}
 }
 
@@ -260,9 +313,30 @@ func TestRoleRequestValidation(t *testing.T) {
 		`{"name":"TV","role":"tv"}`:   http.StatusServiceUnavailable,
 	} {
 		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/clients/role", strings.NewReader(body)))
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/devices/u/role", strings.NewReader(body)))
 		if rec.Code != want {
 			t.Errorf("%s: got %d, want %d", body, rec.Code, want)
+		}
+	}
+}
+
+func TestPhoneAddress(t *testing.T) {
+	ts := tailnet.Status{BackendState: "Running", IPs: []string{"100.64.0.1", "fd7a:115c:a1e0::1"}}
+	both := map[string]string{"address_family": "both"}
+	cases := []struct {
+		ts   tailnet.Status
+		conf map[string]string
+		want string
+	}{
+		{ts, both, "[fd7a:115c:a1e0::1]"},
+		{ts, map[string]string{"address_family": "both", "port": "48989"}, "[fd7a:115c:a1e0::1]:48989"},
+		{ts, nil, ""},
+		{tailnet.Status{BackendState: "Stopped", IPs: ts.IPs}, both, ""},
+		{tailnet.Status{BackendState: "Running", IPs: []string{"100.64.0.1"}}, both, ""},
+	}
+	for _, c := range cases {
+		if got := phoneAddress(c.ts, engine.Config{Values: c.conf}); got != c.want {
+			t.Errorf("%v %v: got %q, want %q", c.ts.IPs, c.conf, got, c.want)
 		}
 	}
 }

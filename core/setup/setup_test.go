@@ -35,6 +35,7 @@ type fakeMachine struct {
 	gamestreamPort     int
 	autostart          bool
 	adminCert          []byte
+	firewallRule       bool
 }
 
 func (m *fakeMachine) Elevated() bool { return m.elevated }
@@ -46,6 +47,14 @@ func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error
 		m.tailscaleInstalled = true
 	case strings.HasPrefix(filepath.Base(name), "engine-"):
 		m.installEngine()
+	case name == "netsh":
+		if args[2] == "add" {
+			conf, _ := os.ReadFile(filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf"))
+			if strings.Contains(string(conf), "address_family") {
+				m.t.Error("the engine listened on IPv6 before the firewall rule was there")
+			}
+		}
+		m.firewallRule = args[2] == "add"
 	case name == "powershell":
 		os.WriteFile(filepath.Join(m.dir, "Orrery.lnk"), []byte("lnk"), 0o600)
 	case name == "reg" && args[0] == "add":
@@ -79,11 +88,12 @@ func (m *fakeMachine) observe(adminPort int) func(context.Context) (Host, error)
 			DesktopExe:    `C:\Program Files\Orrery\orrery-desktop.exe`,
 			Autostart:     m.autostart,
 			StartMenuLink: filepath.Join(m.dir, "Orrery.lnk"),
+			FirewallRule:  m.firewallRule,
 		}
 		path := filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf")
 		if data, err := os.ReadFile(path); err == nil {
 			values := map[string]string{}
-			for _, k := range []string{"port", "origin_web_ui_allowed"} {
+			for _, k := range []string{"port", "origin_web_ui_allowed", "address_family"} {
 				if v, ok := confGet(data, k); ok {
 					values[k] = v
 				}
@@ -176,7 +186,7 @@ func TestSetupAndUninstall(t *testing.T) {
 
 	h, _ := observe(ctx)
 	conf, _ := os.ReadFile(h.Config.Path)
-	if h.Config.WebUIOrigin() != "pc" || !hasHook(conf, h.Exe) {
+	if h.Config.WebUIOrigin() != "pc" || !h.Config.IPv6() || !m.firewallRule || !hasHook(conf, h.Exe) {
 		t.Fatalf("config after setup:\n%s", conf)
 	}
 	if _, err := os.Stat(h.Config.Path + ".orrery-backup"); err != nil {
@@ -212,8 +222,11 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 	h, _ = observe(ctx)
 	conf, _ = os.ReadFile(h.Config.Path)
-	if strings.Contains(string(conf), "orrery") || strings.Contains(string(conf), "origin_web_ui_allowed") {
+	if strings.Contains(string(conf), "orrery") || strings.Contains(string(conf), "origin_web_ui_allowed") || strings.Contains(string(conf), "address_family") {
 		t.Fatalf("config after uninstall:\n%s", conf)
+	}
+	if m.firewallRule {
+		t.Fatal("uninstall left the firewall rule")
 	}
 	if _, err := os.Stat(h.StatePath); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("uninstall left the state file")
