@@ -1,0 +1,160 @@
+; The Windows installer. It copies Orrery and registers it with Windows, and
+; leaves the rest to Orrery's own install window. Build the programs into
+; dist\bin, then run:
+;
+;   iscc /DVersion=1.2.3 installer\orrery.iss
+
+#ifndef Version
+  #define Version "0.0.0"
+#endif
+#ifndef Bin
+  #define Bin "..\dist\bin"
+#endif
+
+[Setup]
+AppId={{6B1D2E0C-5A0B-4B57-9C0E-0F2B6C1C7D55}
+AppName=Orrery
+AppVersion={#Version}
+AppPublisher=Orrery contributors
+AppPublisherURL=https://github.com/yulunwang/orrery
+AppSupportURL=https://github.com/yulunwang/orrery/issues
+VersionInfoVersion={#Version}
+DefaultDirName={autopf}\Orrery
+DisableWelcomePage=yes
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+DisableFinishedPage=yes
+ShowLanguageDialog=no
+PrivilegesRequired=admin
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.19041
+SetupIconFile=orrery.ico
+UninstallDisplayName=Orrery
+UninstallDisplayIcon={app}\orrery-desktop.exe
+WizardStyle=modern
+Compression=lzma2
+SolidCompression=yes
+CloseApplications=no
+OutputDir=..\dist
+OutputBaseFilename=OrrerySetup
+SetupLogging=yes
+
+; One for each language in core\words. They are for the uninstaller; the
+; install window has its own texts.
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "zh"; MessagesFile: "ChineseSimplified.isl"
+
+[Files]
+Source: "{#Bin}\orrery.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Bin}\orrery-desktop.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+
+[UninstallRun]
+Filename: "{app}\orrery.exe"; Parameters: "uninstall --yes"; Flags: runhidden; RunOnceId: "engine"
+
+[Code]
+const
+  BM_CLICK = $00F5;
+  // The install window's exit codes.
+  InstallDone = 0;
+  InstallAddDevice = 3;
+  InstallOpen = 4;
+
+var
+  // Ended is the exit code of the install window.
+  Ended: Integer;
+  Update: Boolean;
+
+procedure StopOrrery;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im orrery-desktop.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(1000); // until Windows lets go of its file
+end;
+
+function InitializeSetup: Boolean;
+begin
+  // Orrery saves the owner's choices here, so this is an update.
+  Update := FileExists(ExpandConstant('{userappdata}\Orrery\state.json'));
+  Result := True;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopOrrery;
+  Result := '';
+end;
+
+// Orrery has a window of its own, so this one works out of sight. Setup centers
+// it again when it shows it.
+procedure HideWizard;
+begin
+  WizardForm.Left := -10000;
+  WizardForm.Top := -10000;
+end;
+
+procedure InitializeWizard;
+begin
+  WizardForm.Position := poDesigned;
+  HideWizard;
+end;
+
+// Setup always shows one page before it installs, so press its button.
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  HideWizard;
+  if not WizardSilent and ((CurPageID = wpWelcome) or (CurPageID = wpReady)) then
+    PostMessage(WizardForm.NextButton.Handle, BM_CLICK, 0, 0);
+end;
+
+// SetUp sets up streaming in Orrery's install window. A silent installation
+// shows nothing and asks nothing.
+procedure SetUp;
+var
+  Args: String;
+begin
+  if WizardSilent then
+  begin
+    if not Exec(ExpandConstant('{app}\orrery.exe'), 'setup --yes', '', SW_HIDE, ewWaitUntilTerminated, Ended) or (Ended <> 0) then
+      RaiseException('orrery setup failed');
+    Exit;
+  end;
+  Args := 'install';
+  if Update then
+    Args := 'install update';
+  WizardForm.Hide;
+  if not Exec(ExpandConstant('{app}\orrery-desktop.exe'), Args, '', SW_SHOWNORMAL, ewWaitUntilTerminated, Ended) then
+    Ended := 1;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Args: String;
+  Code: Integer;
+begin
+  if CurStep = ssPostInstall then
+    SetUp;
+  if CurStep <> ssDone then
+    Exit;
+  if Update or (Ended = InstallDone) or (Ended = InstallAddDevice) then
+  begin
+    if Ended = InstallAddDevice then
+      Args := 'add'
+    else if Ended = InstallOpen then
+      Args := 'open';
+    ExecAsOriginalUser(ExpandConstant('{app}\orrery-desktop.exe'), Args, '', SW_SHOWNORMAL, ewNoWait, Code);
+  end
+  else
+    // The owner changed their mind, so take the files away again.
+    Exec(ExpandConstant('{uninstallexe}'), '/VERYSILENT', '', SW_HIDE, ewNoWait, Code);
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    StopOrrery;
+end;

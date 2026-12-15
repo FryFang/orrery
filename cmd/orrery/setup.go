@@ -26,6 +26,7 @@ func runUninstall(ctx context.Context, fs *flag.FlagSet, args []string, out outp
 func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, plan setup.Planner, verb string, usage *string) int {
 	dryRun := fs.Bool("dry-run", false, "show what would change without changing anything")
 	yes := fs.Bool("yes", false, "apply every step without asking")
+	progress := fs.Bool("progress", false, "with --yes, print only the ID of each step as it starts and of those left to you, for the installer")
 	if _, err := parse(fs, args); err != nil {
 		return 2
 	}
@@ -56,9 +57,12 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 	}
 
 	in := bufio.NewReader(os.Stdin)
-	opts := setup.Options{Logf: func(format string, a ...any) {
-		if !*out.json {
-			fmt.Fprintf(out.stdout, "==> "+format+"\n", a...)
+	opts := setup.Options{Started: func(s setup.Step) {
+		switch {
+		case *progress:
+			fmt.Fprintln(out.stdout, "step", s.ID)
+		case !*out.json:
+			fmt.Fprintln(out.stdout, "==>", s.Title)
 		}
 	}}
 	if usage != nil && run.Usage == "" && !*yes {
@@ -76,6 +80,12 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 	manual, err := setup.Execute(ctx, run, observe, plan, opts)
 	if err != nil {
 		return out.fail(err)
+	}
+	if *progress {
+		for _, s := range manual {
+			fmt.Fprintln(out.stdout, "manual", s.ID)
+		}
+		return 0
 	}
 	if *out.json {
 		return out.writeJSON(map[string]any{"done": true, "manual": manual})

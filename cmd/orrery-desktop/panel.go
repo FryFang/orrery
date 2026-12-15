@@ -21,10 +21,10 @@ import (
 // panelTitle is the panel window's title.
 const panelTitle = "Orrery"
 
-// runPanel shows the panel window, on its settings page if asked. The page reaches the service only through
-// the bound orreryStart function, which forwards to the local socket, so no
-// port is opened on this machine.
-func runPanel(scale float64, settings bool) error {
+// runPanel shows the panel window on one of its pages. The page reaches the
+// service only through the bound orreryStart function, which forwards to the
+// local socket, so no port is opened on this machine.
+func runPanel(scale float64, page string) error {
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		return err
@@ -79,18 +79,18 @@ func runPanel(scale float64, settings bool) error {
 	}); err != nil {
 		return err
 	}
-	load := func(settings bool) {
+	load := func(page string) {
 		var st state.State
 		if path, err := state.Path(); err == nil {
 			st, _ = state.Load(path)
 		}
-		w.SetHtml(server.PanelPage(st.Settings, settings))
+		w.SetHtml(server.PanelPage(st.Settings, page))
 	}
 	// Bound functions must return before the page they were called from goes.
-	if err := w.Bind("orreryReload", func() { go w.Dispatch(func() { load(true) }) }); err != nil {
+	if err := w.Bind("orreryReload", func() { go w.Dispatch(func() { load("settings") }) }); err != nil {
 		return err
 	}
-	load(settings)
+	load(page)
 	w.Run()
 	return nil
 }

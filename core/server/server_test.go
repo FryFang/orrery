@@ -169,8 +169,8 @@ func TestSettings(t *testing.T) {
 		t.Fatalf("an unknown language was accepted: %d", code)
 	}
 	st, _ := state.Load(path)
-	page := PanelPage(st.Settings, true)
-	if !strings.Contains(page, `"openSettings":true`) || !strings.Contains(page, `"settings":{"language":"zh","theme":"dark"}`) || strings.Contains(page, "/*S") {
+	page := PanelPage(st.Settings, "settings")
+	if !strings.Contains(page, `"page":"settings"`) || !strings.Contains(page, `"settings":{"language":"zh","theme":"dark"}`) || strings.Contains(page, "/*S") {
 		t.Fatal("the page does not carry the settings")
 	}
 }
@@ -182,7 +182,7 @@ func TestPanelIsTranslated(t *testing.T) {
 	text := `"(?:[^"\\]|\\.)*"`
 	calls := regexp.MustCompile(`\b(?:t|fill|button|say)\((?:[^()"]*\? )?(` + text + `)(?:\s*: (` + text + `))?`)
 	var quoted []string
-	for _, m := range calls.FindAllStringSubmatch(panelJS, -1) {
+	for _, m := range calls.FindAllStringSubmatch(panelJS+installJS, -1) {
 		quoted = append(quoted, m[1:]...)
 	}
 	quoted = slices.DeleteFunc(quoted, func(s string) bool { return s == "" })

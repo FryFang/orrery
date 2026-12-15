@@ -26,8 +26,9 @@ import (
 	"github.com/yulunwang/orrery/core/words"
 )
 
-// runTray runs the background service and the tray icon until the user quits.
-func runTray(logger *log.Logger) {
+// runTray runs the background service and the tray icon until the user quits. It
+// also opens the panel if open is "open", or to add a device if it is "add".
+func runTray(logger *log.Logger, open string) {
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {
 		program, err := orreryProgram()
@@ -44,7 +45,7 @@ func runTray(logger *log.Logger) {
 			logger.Printf("service stopped: %v", err)
 		}
 	}()
-	systray.Run(func() { onTrayReady(ctx, logger) }, cancel)
+	systray.Run(func() { onTrayReady(ctx, logger, open) }, cancel)
 }
 
 // orreryProgram is the orrery program beside this one, which runs add-ons.
@@ -53,7 +54,7 @@ func orreryProgram() (string, error) {
 	return filepath.Join(filepath.Dir(exe), "orrery.exe"), err
 }
 
-func onTrayReady(ctx context.Context, logger *log.Logger) {
+func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
 	systray.SetIcon(iconReady)
 	systray.SetTooltip("Orrery")
 	status := systray.AddMenuItem("", "")
@@ -65,7 +66,7 @@ func onTrayReady(ctx context.Context, logger *log.Logger) {
 	quit := systray.AddMenuItem("", "")
 
 	panel := &panelLauncher{logger: logger}
-	systray.SetOnTapped(func() { panel.open(false) })
+	systray.SetOnTapped(func() { panel.open("") })
 
 	show := func(st trayStatus) {
 		set := func(item *systray.MenuItem, title, tooltip string) {
@@ -85,6 +86,12 @@ func onTrayReady(ctx context.Context, logger *log.Logger) {
 		systray.SetTooltip("Orrery: " + words.Translate(st.language, st.title))
 	}
 	show(trayStatus{title: "Starting…", icon: iconReady, language: systemLanguage()})
+	switch opening {
+	case "open":
+		panel.open("")
+	case "add":
+		panel.open("add")
+	}
 
 	go func() {
 		tick := time.NewTicker(5 * time.Second)
@@ -96,9 +103,9 @@ func onTrayReady(ctx context.Context, logger *log.Logger) {
 			case <-ctx.Done():
 				return
 			case <-open.ClickedCh:
-				panel.open(false)
+				panel.open("")
 			case <-settings.ClickedCh:
-				panel.open(true)
+				panel.open("settings")
 			case <-lock.ClickedCh:
 				path := "/v1/lock"
 				if st.locked {
@@ -203,16 +210,16 @@ type panelLauncher struct {
 	ended  chan struct{}
 }
 
-// open shows the panel, or its settings page. An open panel comes to the
-// front; it is opened anew to get to the settings.
-func (p *panelLauncher) open(settings bool) {
+// open shows the panel on a page, or as it is. An open panel comes to the
+// front; it is opened anew to get to a page.
+func (p *panelLauncher) open(page string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.proc != nil {
 		select {
 		case <-p.ended:
 		default:
-			if !settings && bringToFront(p.proc.Pid) {
+			if page == "" && bringToFront(p.proc.Pid) {
 				return
 			}
 			p.proc.Kill()
@@ -224,11 +231,7 @@ func (p *panelLauncher) open(settings bool) {
 		p.logger.Print(err)
 		return
 	}
-	args := []string{"panel"}
-	if settings {
-		args = append(args, "settings")
-	}
-	cmd := exec.Command(exe, args...)
+	cmd := exec.Command(exe, "panel", page)
 	if err := cmd.Start(); err != nil {
 		p.logger.Printf("opening the panel: %v", err)
 		return

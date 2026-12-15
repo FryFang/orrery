@@ -156,8 +156,8 @@ type Run struct {
 type Options struct {
 	// Confirm is asked before each step; returning false cancels.
 	Confirm func(Step) bool
-	// Logf reports progress.
-	Logf func(format string, args ...any)
+	// Started is told each step that begins.
+	Started func(Step)
 }
 
 // Execute applies the planner's pending steps one at a time, observing the
@@ -180,8 +180,8 @@ func Execute(ctx context.Context, r *Run, observe func(context.Context) (Host, e
 		if opts.Confirm != nil && !opts.Confirm(*next) {
 			return nil, ErrCancelled
 		}
-		if opts.Logf != nil {
-			opts.Logf("%s", next.Title)
+		if opts.Started != nil {
+			opts.Started(*next)
 		}
 		if err := next.apply(ctx); err != nil {
 			return nil, fmt.Errorf("%s: %w", next.Title, err)

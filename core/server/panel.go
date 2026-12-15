@@ -22,6 +22,12 @@ var (
 	panelCSS string
 	//go:embed panel.js
 	panelJS string
+	//go:embed install.html
+	installHTML string
+	//go:embed install.css
+	installCSS string
+	//go:embed install.js
+	installJS string
 	//go:embed icon.png
 	iconPNG []byte
 )
@@ -36,13 +42,29 @@ var panelTemplate = strings.NewReplacer(
 // PanelPage is the owner panel as the owner set it up, a self-contained page.
 // Inside the desktop app it reaches the API through the app's
 // window.orreryStart bridge; served over the tailnet it uses same-origin
-// requests. With openSettings it starts on the settings page.
-func PanelPage(settings state.Settings, openSettings bool) string {
-	setup, err := json.Marshal(map[string]any{"settings": settings.WithDefaults(), "openSettings": openSettings, "languages": words.Languages(), "words": words.All})
+// requests. It starts on page: "settings", "add" to add a device, or the list
+// of devices.
+func PanelPage(settings state.Settings, page string) string {
+	return withSetup(panelTemplate, map[string]any{"settings": settings.WithDefaults(), "page": page})
+}
+
+// InstallPage is the window that sets this PC up. engine says that the PC
+// already has a streaming engine; update starts at once and asks nothing. The
+// program around it provides window.orreryInstall, orreryLanguage and
+// orreryFinish, and calls orreryStep and orreryDone.
+func InstallPage(language, version string, engine, update bool) string {
+	page := strings.NewReplacer("/*STYLE*/", tokensCSS+installCSS, "/*SCRIPT*/", installJS).Replace(installHTML)
+	return withSetup(page, map[string]any{"language": language, "version": version, "engine": engine, "update": update})
+}
+
+// withSetup fills in what a page's script starts with, and the languages.
+func withSetup(page string, setup map[string]any) string {
+	setup["languages"], setup["words"] = words.Languages(), words.All
+	data, err := json.Marshal(setup)
 	if err != nil {
 		panic(err) // it holds only text
 	}
-	return strings.Replace(panelTemplate, "/*SETUP*/", string(setup), 1)
+	return strings.Replace(page, "/*SETUP*/", string(data), 1)
 }
 
 const panelCSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -54,7 +76,7 @@ func (s *Server) getPanel(w http.ResponseWriter, _ *http.Request) {
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("Cache-Control", "no-store")
-	io.WriteString(w, PanelPage(s.state().Settings, false))
+	io.WriteString(w, PanelPage(s.state().Settings, ""))
 }
 
 // getIcon serves the icon browsers and phone home screens show for the panel.

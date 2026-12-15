@@ -273,7 +273,7 @@ async function follow(key, start) {
 /* Places in the panel */
 
 // place is where the owner is: a page, and what it is about.
-let place = { page: setup.openSettings ? "settings" : "home" };
+let place = { page: setup.page || "home", step: 1 };
 
 function go(next, replace) {
   place = next;

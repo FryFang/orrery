@@ -16,15 +16,28 @@ var version = "dev"
 func main() {
 	logger := openLog()
 	scale := enableHighDPI()
-	if len(os.Args) > 1 && os.Args[1] == "panel" {
-		if err := runPanel(scale, len(os.Args) > 2 && os.Args[2] == "settings"); err != nil {
-			logger.Print(err)
-			messageBox("Orrery", err.Error())
-			os.Exit(1)
+	arg := func(i int) string {
+		if i < len(os.Args) {
+			return os.Args[i]
 		}
-		return
+		return ""
 	}
-	runTray(logger)
+	var code int
+	var err error
+	switch arg(1) {
+	case "panel":
+		err = runPanel(scale, arg(2))
+	case "install":
+		code, err = runInstall(scale, logger, arg(2) == "update")
+	default:
+		runTray(logger, arg(1))
+	}
+	if err != nil {
+		logger.Print(err)
+		messageBox("Orrery", err.Error())
+		code = 1
+	}
+	os.Exit(code)
 }
 
 // openLog writes to a log file, since the app has no console.

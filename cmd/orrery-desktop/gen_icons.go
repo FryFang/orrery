@@ -1,7 +1,8 @@
 //go:build ignore
 
 // Command gen_icons writes the app icon into the Windows resource objects the
-// Go linker picks up, and as the panel's web icon. Run it with go generate.
+// Go linker picks up, and as the panel's web icon and the installer's icon.
+// Run it with go generate.
 package main
 
 import (
@@ -18,10 +19,29 @@ func main() {
 	for _, size := range sizes {
 		images = append(images, appIcon(size, iconCorner))
 	}
+	write("../../installer/orrery.ico", iconFile(sizes, images))
 	// The relocation types are IMAGE_REL_AMD64_ADDR32NB and
 	// IMAGE_REL_ARM64_ADDR32NB.
 	write("rsrc_windows_amd64.syso", resourceObject(0x8664, 3, sizes, images))
 	write("rsrc_windows_arm64.syso", resourceObject(0xaa64, 2, sizes, images))
+}
+
+// iconFile builds a .ico file of PNG images.
+func iconFile(sizes []int, images [][]byte) []byte {
+	le := binary.LittleEndian
+	ico := le.AppendUint16(nil, 0)
+	ico = le.AppendUint16(ico, 1)
+	ico = le.AppendUint16(ico, uint16(len(images)))
+	offset := 6 + 16*len(images)
+	for i, img := range images {
+		ico = append(ico, byte(sizes[i]), byte(sizes[i]), 0, 0) // 256 wraps to 0, as the format wants
+		ico = le.AppendUint16(ico, 1)
+		ico = le.AppendUint16(ico, 32)
+		ico = le.AppendUint32(ico, uint32(len(img)))
+		ico = le.AppendUint32(ico, uint32(offset))
+		offset += len(img)
+	}
+	return append(ico, bytes.Join(images, nil)...)
 }
 
 func write(name string, data []byte) {
