@@ -28,11 +28,12 @@ const (
 )
 
 // Roles maps each client role to the permissions it is granted at pairing.
+// Moonlight on phones sends taps as mouse input, so mobile includes the mouse.
 var Roles = map[string]Perm{
 	"tv":      PermController | PermList | PermView | PermLaunch,
 	"pc":      PermController | PermMouse | PermKeyboard | PermList | PermView | PermLaunch,
 	"monitor": PermView,
-	"mobile":  PermTouch | PermList | PermView | PermLaunch,
+	"mobile":  PermTouch | PermMouse | PermList | PermView | PermLaunch,
 }
 
 // RolePerm returns the permissions for a role name.
@@ -78,4 +79,15 @@ func (p Perm) String() string {
 		return "none"
 	}
 	return strings.Join(names, ",")
+}
+
+// RoleOf names the role whose permissions equal p, or returns "" when p
+// matches no role.
+func RoleOf(p Perm) string {
+	for _, name := range RoleNames() {
+		if Roles[name] == p {
+			return name
+		}
+	}
+	return ""
 }

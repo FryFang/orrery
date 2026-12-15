@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self'">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Orrery</title>
+<style>
+/*TOKENS*/
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-sans); }
+body { padding: var(--space-8); }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-8); }
+header .title { font-family: var(--font-display); margin: 0; }
+.muted { color: var(--ink-muted); }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-4); align-items: start; }
+section { display: flex; flex-direction: column; gap: var(--space-2); }
+section > h2 { margin: 0 0 var(--space-1); }
+.card { background: var(--surface-raised); border: 1px solid var(--orbit); border-radius: var(--radius-md); padding: var(--space-4); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border: 1px solid currentColor; border-radius: var(--radius-sm); }
+.dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: currentColor; }
+.ok { color: var(--signal-ok); }
+.warn { color: var(--signal-warn); }
+.fail { color: var(--signal-fail); }
+label { display: flex; flex-direction: column; gap: var(--space-1); }
+input, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 6px var(--space-2); }
+button { font: inherit; font-weight: 600; color: var(--on-brass); background: var(--brass); border: 0; border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.list > * + * { border-top: 1px solid var(--orbit); }
+.list > * { padding: var(--space-2) 0; }
+.check { display: grid; grid-template-columns: 48px 1fr; gap: var(--space-2); }
+#message { min-height: 18px; }
+.actions { display: flex; align-items: center; gap: var(--space-2); }
+button.danger { color: var(--signal-fail); background: transparent; border: 1px solid var(--signal-fail); }
+.banner { border-color: var(--signal-fail); color: var(--signal-fail); margin-bottom: var(--space-4); }
+.empty { color: var(--ink-muted); }
+p { margin: 0; }
+a { color: var(--brass); }
+button.quiet { color: var(--ink); background: transparent; border: 1px solid var(--border-strong); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tabs button[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-4); }
+.steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-2); }
+.num { width: 24px; height: 24px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); display: grid; place-items: center; }
+.num.ok { border-color: currentColor; }
+.qr { width: 148px; height: 148px; background: #ffffff; border: 1px solid var(--orbit); border-radius: var(--radius-sm); }
+.address { overflow-wrap: anywhere; user-select: all; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  body { padding: var(--space-4); }
+  header { flex-wrap: wrap; margin-bottom: var(--space-4); }
+  main { grid-template-columns: minmax(0, 1fr); }
+  input, select { font-size: 16px; min-height: 44px; }
+  button { min-height: 44px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 class="title">Orrery</h1>
+    <div class="caption muted" id="host" data-i18n="Connecting to the Orrery service…">Connecting to the Orrery service…</div>
+  </div>
+  <div class="actions">
+    <span class="chip label" id="engine-state"><span class="dot"></span><span>…</span></span>
+    <button type="button" class="body danger" id="lock" data-i18n="Lock now">Lock now</button>
+  </div>
+</header>
+<div class="card body banner" id="locked-banner" role="alert" hidden data-i18n="Locked: every paired device is blocked. Unlock to let them stream again.">Locked: every paired device is blocked. Unlock to let them stream again.</div>
+<div class="card stack" id="remote-note" hidden style="margin-bottom: var(--space-4)">
+  <p class="body" data-i18n="This page manages your PC. To see and use the PC on this device, use the Moonlight app.">This page manages your PC. To see and use the PC on this device, use the Moonlight app.</p>
+  <div><button type="button" class="body" id="show-phone" data-i18n="Show me how">Show me how</button></div>
+</div>
+<main>
+  <div class="stack">
+  <section>
+    <h2 class="heading" data-i18n="Screens">Screens</h2>
+    <div class="stack" id="screens"><div class="card empty body" data-i18n="Loading…">Loading…</div></div>
+  </section>
+  <section id="guide-section">
+    <h2 class="heading" data-i18n="Set up a device">Set up a device</h2>
+    <div class="card stack" style="gap: var(--space-4)">
+      <div class="tabs" id="guide-tabs"></div>
+      <div class="stack" id="guide" style="gap: var(--space-4)"></div>
+    </div>
+  </section>
+  </div>
+  <div class="stack">
+    <section>
+      <h2 class="heading" data-i18n="Pair a screen">Pair a screen</h2>
+      <form class="card stack" id="pair-form">
+        <p class="caption muted" style="margin:0" data-i18n="Start pairing in Moonlight on the screen, then enter the PIN it shows.">Start pairing in Moonlight on the screen, then enter the PIN it shows.</p>
+        <label class="caption"><span data-i18n="PIN">PIN</span><input class="code" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+        <label class="caption"><span data-i18n="Name">Name</span><input class="body" id="name" maxlength="64" placeholder="Living room TV" data-i18n-placeholder="Living room TV" required></label>
+        <label class="caption"><span data-i18n="Role">Role</span><select class="body" id="role"></select></label>
+        <div class="row">
+          <span class="caption" id="message" role="status"></span>
+          <button type="submit" class="body" data-i18n="Pair">Pair</button>
+        </div>
+      </form>
+    </section>
+    <section>
+      <h2 class="heading" data-i18n="Recent sessions">Recent sessions</h2>
+      <div class="card list" id="events"><div class="empty body" data-i18n="No sessions yet.">No sessions yet.</div></div>
+    </section>
+    <section>
+      <h2 class="heading" data-i18n="Health">Health</h2>
+      <div class="card list" id="checks"><div class="empty body" data-i18n="Checking…">Checking…</div></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const zh = {
+  "Connecting to the Orrery service…": "正在连接 Orrery 服务…",
+  "Screens": "屏幕",
+  "Loading…": "加载中…",
+  "Pair a screen": "配对屏幕",
+  "Start pairing in Moonlight on the screen, then enter the PIN it shows.": "在屏幕上的 Moonlight 里开始配对，然后输入它显示的 PIN。",
+  "PIN": "PIN",
+  "Name": "名称",
+  "Role": "角色",
+  "Pair": "配对",
+  "Living room TV": "客厅电视",
+  "Recent sessions": "最近的会话",
+  "No sessions yet.": "还没有会话。",
+  "Health": "健康状况",
+  "Checking…": "检查中…",
+  "Lock now": "立即锁定",
+  "Unlock": "解锁",
+  "Locked: every paired device is blocked. Unlock to let them stream again.": "已锁定：所有已配对设备都已停用。解锁后它们才能再次串流。",
+  "Block every paired device and end its session?": "停用所有已配对设备，并断开正在进行的会话？",
+  "TV": "电视",
+  "PC": "电脑",
+  "Extended screen": "扩展屏",
+  "Phone or tablet": "手机或平板",
+  "Custom permissions": "自定义权限",
+  "No screens are paired yet.": "还没有配对的屏幕。",
+  "Disabled · ": "已停用 · ",
+  "Role for ": "角色：",
+  "This PC": "这台电脑",
+  "not on a tailnet": "未连接 tailnet",
+  "IDLE": "空闲",
+  "STREAMING": "串流中",
+  "ENGINE OFF": "引擎未运行",
+  "LOCKED": "已锁定",
+  "A client": "某台设备",
+  "a session": "一个会话",
+  " started ": " 开始了 ",
+  " ended ": " 结束了 ",
+  "Pairing…": "正在配对…",
+  "Paired ": "已配对 ",
+  "The Orrery service is not running: ": "Orrery 服务没有运行：",
+  "This page manages your PC. To see and use the PC on this device, use the Moonlight app.": "这个网页用来管理电脑。想在这台设备上看到并使用电脑画面，请用 Moonlight 这个 App。",
+  "Show me how": "教我怎么做",
+  "Set up a device": "设置设备",
+  "Another PC": "另一台电脑",
+  "Away from home": "出门在外",
+  "Moonlight turns the TV into a screen for this PC.": "Moonlight 会把电视变成这台电脑的屏幕。",
+  "On the TV, open Google Play and install Moonlight Game Streaming. On Apple TV, get Moonlight from the App Store.": "在电视上打开 Google Play，安装 Moonlight Game Streaming。Apple TV 请在 App Store 里安装 Moonlight。",
+  "Connect the TV to the same home network as this PC, then open Moonlight and choose {host}.": "让电视和这台电脑连在同一个家庭网络，打开 Moonlight，选择 {host}。",
+  "Moonlight shows a 4-digit PIN. Enter it under Pair a screen on this page and choose the role TV.": "Moonlight 会显示 4 位 PIN。在本页的「配对屏幕」里输入它，角色选「电视」。",
+  "Choose Desktop in Moonlight to start.": "在 Moonlight 里选 Desktop，就开始了。",
+  "Moonlight turns the phone or tablet into a screen for this PC. You do not need the Orrery page for that.": "Moonlight 会把手机或平板变成这台电脑的屏幕，这一步用不到 Orrery 网页。",
+  "Install Moonlight on the phone, from the App Store or Google Play.": "在手机上安装 Moonlight，App Store 和 Google Play 都有。",
+  "Connect the phone to the same Wi-Fi as this PC, then open Moonlight and choose {host}.": "让手机和这台电脑连在同一个 Wi-Fi，打开 Moonlight，选择 {host}。",
+  "Moonlight shows a 4-digit PIN. Enter it under Pair a screen on this page. The role Phone or tablet lets you tap to control the PC; Extended screen only shows the picture.": "Moonlight 会显示 4 位 PIN。在本页的「配对屏幕」里输入它。角色选「手机或平板」可以点按控制电脑，选「扩展屏」则只显示画面。",
+  "Use another PC or Mac as a screen for this one, or to control it.": "把另一台电脑（Windows 或 Mac）当作这台的屏幕，或者用它来控制这台。",
+  "Install Moonlight on the other computer.": "在另一台电脑上安装 Moonlight。",
+  "Open Moonlight on the same home network and choose {host}.": "在同一个家庭网络里打开 Moonlight，选择 {host}。",
+  "Moonlight shows a 4-digit PIN. Enter it under Pair a screen on this page and choose a role: Extended screen only shows the picture; PC gives full keyboard and mouse control, so use it only for a computer you trust.": "Moonlight 会显示 4 位 PIN。在本页的「配对屏幕」里输入它，然后选角色：「扩展屏」只显示画面；「电脑」可以用键盘鼠标完全控制这台电脑，只给你信任的电脑用。",
+  "You only need this to stream when you are out, or to open this page on your phone. At home, skip it.": "只有出门在外想串流，或者想用手机打开这个网页时才需要。只在家用可以跳过。",
+  "Turn on": "开启",
+  "Turn off": "关闭",
+  "Install Tailscale on this PC and sign in.": "在这台电脑上安装 Tailscale 并登录。",
+  "Open Tailscale on this PC and sign in.": "在这台电脑上打开 Tailscale 并登录。",
+  "Tailscale is connected on this PC.": "这台电脑的 Tailscale 已连接。",
+  "Open your Tailscale DNS settings, scroll to HTTPS Certificates and choose Enable HTTPS. This PC's name then appears in public certificate logs.": "打开 Tailscale 的 DNS 设置，往下翻到 HTTPS Certificates，点 Enable HTTPS。之后这台电脑的名字会出现在公开的证书日志里。",
+  "Certificates are on.": "证书已开启。",
+  "On the phone, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks.": "在手机上安装 Tailscale，用同一个账号登录：{owner}。它询问时允许添加 VPN。",
+  "Connected devices: ": "已连接的设备：",
+  "offline": "离线",
+  "Open this page on the phone, then use the browser's Add to Home Screen. After that the Orrery icon opens it.": "用手机打开这个网页，再用浏览器菜单里的「添加到主屏幕」。以后点 Orrery 图标就能打开，不用记地址。",
+  "The address appears here once the steps above are done.": "完成上面几步后，这里会显示地址。",
+  "Getting a certificate. The first time can take a few minutes.": "正在申请证书，第一次可能要几分钟。",
+  "To stream when you are out, add this PC in Moonlight by its address:": "出门在外想串流时，在 Moonlight 里手动添加电脑，填这个地址：",
+  "QR code: ": "二维码：",
+  "Set up for home use, which does not need Tailscale.": "已设为只在家使用，不需要 Tailscale。",
+  "Tailscale is not installed.": "没有安装 Tailscale。",
+  "Install it with: winget install --id Tailscale.Tailscale -e": "用这条命令安装：winget install --id Tailscale.Tailscale -e",
+  "Tailscale is installed but not responding.": "Tailscale 已安装，但没有响应。",
+  "Start the Tailscale service, then run orrery doctor again.": "启动 Tailscale 服务后再检查一次。",
+  "Tailscale needs you to sign in.": "Tailscale 需要登录。",
+  "Run: tailscale up": "运行：tailscale up",
+  "Tailscale is {state}.": "Tailscale 状态：{state}。",
+  "Connected to the tailnet as {name} ({addresses}).": "已连接 Tailscale，名字是 {name}（{addresses}）。",
+  "HTTPS certificates are off in your tailnet, so your phone cannot open this panel.": "Tailscale 的 HTTPS 证书没有开启，手机打不开这个面板。",
+  "Turn on HTTPS Certificates at {url}": "在 {url} 开启 HTTPS Certificates",
+  "No streaming engine answered on 127.0.0.1:{port}.": "串流引擎没有响应（127.0.0.1:{port}）。",
+  "Install Vibepollo, or start its service if it is installed.": "安装 Vibepollo；如果已安装，请启动它的服务。",
+  "The streaming engine on {host} is idle (version {version}).": "{host} 的串流引擎空闲中（版本 {version}）。",
+  "The streaming engine on {host} is streaming (version {version}).": "{host} 的串流引擎正在串流（版本 {version}）。",
+  "The virtual display driver is ready.": "虚拟显示器驱动已就绪。",
+  "The virtual display driver is not ready.": "虚拟显示器驱动没有就绪。",
+  "Reinstall the engine with its virtual display driver enabled.": "重新安装引擎，并启用虚拟显示器驱动。",
+  "The engine's settings were not found, so who can open its admin page is unknown.": "没找到引擎的设置文件，无法确认谁能打开它的管理页。",
+  "The engine's settings at {path} could not be read: {error}": "读不了引擎的设置文件 {path}：{error}",
+  "The engine's admin page only accepts this PC.": "引擎的管理页只允许这台电脑访问。",
+  "The engine's admin page is open to the {origin}.": "引擎的管理页对 {origin} 开放。",
+  "Set origin_web_ui_allowed = pc in {path}, then restart the engine.": "在 {path} 里设置 origin_web_ui_allowed = pc，然后重启引擎。",
+  "OK": "正常",
+  "WARN": "注意",
+  "FAIL": "异常",
+  "If the phone cannot open this page, turn Tailscale off and on in its app, then try again. If it still fails, open this address instead:": "手机打不开这个网页时，先在 Tailscale App 里把开关关掉再打开，然后重试。还不行，就改用这个地址：",
+  "On an iPhone, turn on VPN On Demand in the Tailscale app's settings so it connects by itself.": "iPhone 可以在 Tailscale App 的设置里打开 VPN On Demand，让它自动连接。",
+};
+const lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+const t = text => (lang === "zh" && zh[text]) || text;
+document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
+for (const e of document.querySelectorAll("[data-i18n-placeholder]")) e.placeholder = t(e.dataset.i18nPlaceholder);
+const roleNames = { tv: t("TV"), pc: t("PC"), monitor: t("Extended screen"), mobile: t("Phone or tablet") };
+let locked = false;
+let roles = ["mobile", "monitor", "pc", "tv"];
+
+document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+
+const pending = new Map();
+let nextCall = 0;
+
+window.orreryDone = (id, ok, value) => {
+  const p = pending.get(id);
+  if (!p) return;
+  pending.delete(id);
+  if (ok) p.resolve(value); else p.reject(new Error(value));
+};
+
+async function fetchCall(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    body: body || undefined,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    cache: "no-store",
+  });
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+
+function orreryCall(method, path, body) {
+  if (!window.orreryStart) return fetchCall(method, path, body);
+  return new Promise((resolve, reject) => {
+    const id = ++nextCall;
+    pending.set(id, { resolve, reject });
+    window.orreryStart(id, method, path, body).catch(e => { pending.delete(id); reject(e); });
+  });
+}
+
+async function api(method, path, body) {
+  const res = await orreryCall(method, path, body ? JSON.stringify(body) : "");
+  if (res.status >= 400) throw new Error((res.body && res.body.error) || "HTTP " + res.status);
+  return res.body;
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function roleSelect(current) {
+  const s = el("select", "body");
+  if (!current) {
+    const o = el("option", "", t("Custom permissions"));
+    o.value = ""; o.selected = true; o.disabled = true;
+    s.append(o);
+  }
+  for (const r of roles) {
+    const o = el("option", "", roleNames[r] || r);
+    o.value = r; o.selected = r === current;
+    s.append(o);
+  }
+  return s;
+}
+
+const onHost = !!window.orreryStart;
+const guideTabs = [["tv", "TV"], ["phone", "Phone or tablet"], ["pc", "Another PC"], ["away", "Away from home"]];
+let guideTab = onHost ? "tv" : "phone";
+let guide = { links: {}, qr: {} };
+let latest = {};
+let guideKey = "";
+
+function link(key) {
+  const a = el("a", "body", guide.links[key] || "");
+  a.href = guide.links[key] || "#";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.addEventListener("click", ev => {
+    if (!window.orreryOpen) return;
+    ev.preventDefault();
+    window.orreryOpen(key);
+  });
+  return a;
+}
+
+function qrCode(key) {
+  const rows = guide.qr[key];
+  // A phone showing this page cannot scan its own screen.
+  if (!rows || (!onHost && matchMedia("(max-width: 720px)").matches)) return [];
+  const ns = "http://www.w3.org/2000/svg", size = rows.length + 8;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + size + " " + size);
+  svg.setAttribute("class", "qr");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", t("QR code: ") + guide.links[key]);
+  svg.setAttribute("shape-rendering", "crispEdges");
+  const path = document.createElementNS(ns, "path");
+  let d = "";
+  rows.forEach((row, y) => [...row].forEach((m, x) => { if (m === "1") d += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z"; }));
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "#000000");
+  svg.append(path);
+  return [svg];
+}
+
+function steps(items) {
+  const ol = el("ol", "steps");
+  items.forEach(([text, extra, done], i) => {
+    const li = el("li");
+    const body = el("div", "stack");
+    body.append(el("p", "body", text), ...(extra || []));
+    li.append(el("span", "caption num" + (done ? " ok" : ""), done ? "✓" : String(i + 1)), body);
+    ol.append(li);
+  });
+  return ol;
+}
+
+const fill = (text, values) => t(text).replace(/\{(\w+)\}/g, (_, k) => values[k]);
+
+function usageButton(usage, text, cls) {
+  const b = el("button", "body " + cls, t(text));
+  b.type = "button";
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      await api("POST", "/v1/usage", { usage });
+      await refresh();
+    } catch (e) {
+      b.replaceWith(el("p", "body fail", e.message));
+    }
+  });
+  const row = el("div");
+  row.append(b);
+  return row;
+}
+
+function awayGuide() {
+  const intro = el("p", "body muted", t("You only need this to stream when you are out, or to open this page on your phone. At home, skip it."));
+  const remote = latest.remote || {}, tn = latest.tailnet || {};
+  if (remote.state === "off") return [intro, usageButton("anywhere", "Turn on", "")];
+  const connected = remote.state !== "no-tailscale" && remote.state !== "signed-out";
+  const devices = tn.devices || [];
+  const address = (tn.dnsName || "").replace(/\.$/, "");
+  const list = devices.length ? [el("p", "caption muted", t("Connected devices: ") + devices.map(d => d.name + (d.online ? "" : " (" + t("offline") + ")")).join(", "))] : [];
+  let open = [el("p", "caption muted", t("The address appears here once the steps above are done."))];
+  if (remote.state === "ready") open = [onHost ? el("p", "code address", remote.url) : link("panel"), ...qrCode("panel")];
+  if (remote.state === "starting") open = [el("p", "caption muted", t("Getting a certificate. The first time can take a few minutes."))];
+  if (remote.state === "error") open = [el("p", "caption fail", remote.error)];
+  const items = [
+    connected ? ["Tailscale is connected on this PC.", [], true]
+      : remote.state === "signed-out" ? ["Open Tailscale on this PC and sign in.", [], false]
+      : ["Install Tailscale on this PC and sign in.", [link("tailscale")], false],
+    tn.https ? ["Certificates are on.", [], true]
+      : ["Open your Tailscale DNS settings, scroll to HTTPS Certificates and choose Enable HTTPS. This PC's name then appears in public certificate logs.", [link("tailscale-dns")], false],
+  ].map(([text, extra, done]) => [t(text), extra, done]);
+  const phone = devices.some(d => /android|ios/i.test(d.os));
+  items.push([fill("On the phone, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks.", { owner: tn.ownerLogin || "Tailscale" }),
+    phone ? list : [...list, link("tailscale"), ...qrCode("tailscale")], phone]);
+  items.push([t("Open this page on the phone, then use the browser's Add to Home Screen. After that the Orrery icon opens it."), open, false]);
+  if (address) items.push([t("To stream when you are out, add this PC in Moonlight by its address:"), [el("p", "code address", address)], false]);
+  const out = [intro, steps(items)];
+  const ip = (tn.ips || []).find(a => a.includes("."));
+  if (remote.state === "ready" && ip) {
+    const help = el("div", "stack");
+    help.append(
+      el("p", "caption muted", t("If the phone cannot open this page, turn Tailscale off and on in its app, then try again. If it still fails, open this address instead:")),
+      el("p", "code address", "http://" + ip),
+      el("p", "caption muted", t("On an iPhone, turn on VPN On Demand in the Tailscale app's settings so it connects by itself.")));
+    out.push(help);
+  }
+  if (onHost) out.push(usageButton("home", "Turn off", "quiet"));
+  return out;
+}
+
+function deviceGuide(tab) {
+  const host = { host: latest.engine ? latest.engine.hostName : t("This PC") };
+  const start = [t("Choose Desktop in Moonlight to start.")];
+  const guides = {
+    tv: ["Moonlight turns the TV into a screen for this PC.", [
+      [t("On the TV, open Google Play and install Moonlight Game Streaming. On Apple TV, get Moonlight from the App Store.")],
+      [fill("Connect the TV to the same home network as this PC, then open Moonlight and choose {host}.", host)],
+      [t("Moonlight shows a 4-digit PIN. Enter it under Pair a screen on this page and choose the role TV.")],
+      start,
+    ]],
+    phone: ["Moonlight turns the phone or tablet into a screen for this PC. You do not need the Orrery page for that.", [
+      [t("Install Moonlight on the phone, from the App Store or Google Play."), [link("moonlight"), ...qrCode("moonlight")]],
+      [fill("Connect the phone to the same Wi-Fi as this PC, then open Moonlight and choose {host}.", host)],
+      [t("Moonlight shows a 4-digit PIN. Enter it under Pair a screen on this page. The role Phone or tablet lets you tap to control the PC; Extended screen only shows the picture.")],
+      start,
+    ]],
+    pc: ["Use another PC or Mac as a screen for this one, or to control it.", [
+      [t("Install Moonlight on the other computer."), [link("moonlight")]],
+      [fill("Open Moonlight on the same home network and choose {host}.", host)],
+      [t("Moonlight shows a 4-digit PIN. Enter it under Pair a screen on this page and choose a role: Extended screen only shows the picture; PC gives full keyboard and mouse control, so use it only for a computer you trust.")],
+      start,
+    ]],
+  };
+  const [intro, items] = guides[tab];
+  return [el("p", "body muted", t(intro)), steps(items)];
+}
+
+// drawGuide rebuilds the guide only when something it shows has changed, so
+// the periodic refresh does not take focus from its links.
+function drawGuide() {
+  const key = JSON.stringify([guideTab, guide, latest.remote, latest.tailnet, latest.engine && latest.engine.hostName]);
+  if (key === guideKey) return;
+  guideKey = key;
+  document.getElementById("guide-tabs").replaceChildren(...guideTabs.map(([id, name]) => {
+    const b = el("button", "body quiet", t(name));
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(id === guideTab));
+    b.addEventListener("click", () => {
+      guideTab = id;
+      drawGuide();
+      document.querySelector('#guide-tabs [aria-pressed="true"]').focus();
+    });
+    return b;
+  }));
+  document.getElementById("guide").replaceChildren(...(guideTab === "away" ? awayGuide() : deviceGuide(guideTab)));
+}
+
+async function loadGuide() {
+  guide = await api("GET", "/v1/guide");
+  drawGuide();
+}
+
+document.getElementById("remote-note").hidden = onHost;
+document.getElementById("show-phone").addEventListener("click", () => {
+  guideTab = "phone";
+  drawGuide();
+  document.getElementById("guide-section").scrollIntoView({ behavior: "smooth" });
+});
+
+async function loadStatus() {
+  const s = await api("GET", "/v1/status");
+  const url = s.remote && s.remote.url;
+  latest = s;
+  if (url !== guide.links.panel) await loadGuide();
+  drawGuide();
+  const tn = s.tailnet || {};
+  const host = s.engine ? s.engine.hostName : t("This PC");
+  const where = tn.dnsName ? tn.dnsName.replace(/\.$/, "") : t("not on a tailnet");
+  document.getElementById("host").textContent = host + " · " + where;
+  const chip = document.getElementById("engine-state");
+  let text = "ENGINE OFF", cls = "fail";
+  if (s.engine) {
+    const streaming = s.engine.state === "SUNSHINE_SERVER_BUSY";
+    text = streaming ? "STREAMING" : "IDLE";
+    cls = streaming ? "ok" : "";
+  }
+  locked = !!s.locked;
+  if (locked) { text = "LOCKED"; cls = "fail"; }
+  chip.className = "chip label " + cls;
+  chip.lastChild.textContent = t(text);
+  document.getElementById("locked-banner").hidden = !locked;
+  document.getElementById("lock").textContent = t(locked ? "Unlock" : "Lock now");
+}
+
+async function loadScreens() {
+  const box = document.getElementById("screens");
+  let data;
+  try {
+    data = await api("GET", "/v1/clients");
+  } catch (e) {
+    box.replaceChildren(el("div", "card body fail", e.message));
+    return;
+  }
+  roles = data.roles || roles;
+  fillRoleOptions();
+  if (!data.clients.length) {
+    box.replaceChildren(el("div", "card empty body", t("No screens are paired yet.")));
+    return;
+  }
+  box.replaceChildren(...data.clients.map(c => {
+    const card = el("div", "card stack");
+    const top = el("div", "row");
+    const name = el("div", "heading", c.name);
+    const sel = roleSelect(c.role);
+    sel.setAttribute("aria-label", t("Role for ") + c.name);
+    sel.addEventListener("change", async () => {
+      sel.disabled = true;
+      try {
+        await api("POST", "/v1/clients/role", { name: c.name, role: sel.value });
+        await loadScreens();
+      } catch (e) {
+        sel.disabled = false;
+        perms.textContent = e.message;
+        perms.className = "caption fail";
+      }
+    });
+    top.append(name, sel);
+    const perms = el("div", "caption muted", (c.enabled ? "" : t("Disabled · ")) + c.permissions.replaceAll(",", ", "));
+    card.append(top, perms);
+    return card;
+  }));
+}
+
+async function loadEvents() {
+  const data = await api("GET", "/v1/events");
+  const box = document.getElementById("events");
+  const events = (data.events || []).slice(-8).reverse();
+  if (!events.length) {
+    box.replaceChildren(el("div", "empty body", t("No sessions yet.")));
+    return;
+  }
+  box.replaceChildren(...events.map(e => {
+    const env = e.env || {};
+    const who = env.APOLLO_CLIENT_NAME || env.SUNSHINE_CLIENT_NAME || t("A client");
+    const w = env.SUNSHINE_CLIENT_WIDTH, h = env.SUNSHINE_CLIENT_HEIGHT, fps = env.SUNSHINE_CLIENT_FPS;
+    const row = el("div", "stack");
+    row.style.gap = "0";
+    const verb = t(e.type === "session.start" ? " started " : " ended ");
+    row.append(el("div", "body", who + verb + (env.SUNSHINE_APP_NAME || t("a session"))));
+    const detail = [new Date(e.time).toLocaleTimeString()];
+    if (w && h) detail.push(w + " × " + h);
+    if (fps) detail.push(Math.round(parseFloat(fps)) + " fps");
+    row.append(el("div", "caption muted", detail.join(" · ")));
+    return row;
+  }));
+}
+
+async function loadChecks() {
+  const data = await api("GET", "/v1/doctor");
+  const box = document.getElementById("checks");
+  box.replaceChildren(...data.checks.map(c => {
+    const row = el("div", "check");
+    row.append(el("span", "label " + c.level, t(c.level.toUpperCase())));
+    const text = el("div", "stack");
+    text.style.gap = "0";
+    text.append(el("div", "body", fill(c.summaryText, c.args || {})));
+    if (c.fixText) text.append(el("div", "caption muted", fill(c.fixText, c.args || {})));
+    row.append(text);
+    return row;
+  }));
+}
+
+function fillRoleOptions() {
+  const s = document.getElementById("role");
+  const keep = s.value || "tv";
+  s.replaceChildren(...roles.map(r => {
+    const o = el("option", "", roleNames[r] || r);
+    o.value = r; o.selected = r === keep;
+    return o;
+  }));
+}
+
+document.getElementById("pair-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const msg = document.getElementById("message");
+  const btn = ev.target.querySelector("button");
+  btn.disabled = true;
+  msg.className = "caption muted";
+  msg.textContent = t("Pairing…");
+  try {
+    const c = await api("POST", "/v1/pair", {
+      pin: document.getElementById("pin").value.trim(),
+      name: document.getElementById("name").value.trim(),
+      role: document.getElementById("role").value,
+    });
+    msg.className = "caption ok";
+    msg.textContent = t("Paired ") + c.name + (lang === "zh" ? "。" : ".");
+    ev.target.reset();
+    fillRoleOptions();
+    await loadScreens();
+  } catch (e) {
+    msg.className = "caption fail";
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("lock").addEventListener("click", async ev => {
+  if (!locked && !confirm(t("Block every paired device and end its session?"))) return;
+  ev.target.disabled = true;
+  try {
+    await api("POST", locked ? "/v1/unlock" : "/v1/lock");
+  } catch (e) {
+    document.getElementById("host").textContent = e.message;
+  } finally {
+    ev.target.disabled = false;
+    await refresh();
+    await loadScreens();
+  }
+});
+
+async function refresh() {
+  try {
+    await Promise.all([loadStatus(), loadEvents()]);
+  } catch (e) {
+    document.getElementById("host").textContent = t("The Orrery service is not running: ") + e.message;
+  }
+}
+
+fillRoleOptions();
+drawGuide();
+loadGuide().catch(() => {});
+refresh();
+loadScreens();
+loadChecks().catch(() => {});
+setInterval(refresh, 5000);
+setInterval(() => loadChecks().catch(() => {}), 60000);
+</script>
+</body>
+</html>

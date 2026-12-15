@@ -157,3 +157,14 @@ func TestPair(t *testing.T) {
 		t.Fatal("expected an error for an unknown role")
 	}
 }
+
+func TestRoleOf(t *testing.T) {
+	for name, p := range Roles {
+		if RoleOf(p) != name {
+			t.Errorf("RoleOf(%s) = %q", name, RoleOf(p))
+		}
+	}
+	if RoleOf(PermView|PermKeyboard) != "" {
+		t.Error("a custom mask matched a role")
+	}
+}

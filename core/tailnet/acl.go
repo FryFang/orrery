@@ -10,9 +10,12 @@ import (
 // port is deliberately absent.
 var StreamPorts = []string{"tcp:47984", "tcp:47989", "tcp:48010", "udp:47998-48000"}
 
-// PanelPort is the port the Orrery panel listens on at the host's tailnet
-// address.
-const PanelPort = 47900
+// PanelPorts are the ports the Orrery panel tries, in order, at the host's
+// tailnet address. On the first its address needs no port number.
+var PanelPorts = []int{443, 47900}
+
+// RedirectPort sends browsers that ask for plain HTTP to the panel.
+const RedirectPort = 80
 
 // HostAlias is the name the policy snippet gives the streaming host.
 const HostAlias = "orrery-host"
@@ -46,7 +49,11 @@ func HostPolicy(hostIP string, owners []string) (Policy, error) {
 		}},
 	}
 	if len(owners) > 0 {
-		p.Grants = append(p.Grants, Grant{Src: owners, Dst: []string{HostAlias}, IP: []string{fmt.Sprintf("tcp:%d", PanelPort)}})
+		var ports []string
+		for _, port := range append([]int{RedirectPort}, PanelPorts...) {
+			ports = append(ports, fmt.Sprintf("tcp:%d", port))
+		}
+		p.Grants = append(p.Grants, Grant{Src: owners, Dst: []string{HostAlias}, IP: ports})
 	}
 	return p, nil
 }

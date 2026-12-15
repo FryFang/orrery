@@ -22,16 +22,34 @@ type Engine struct {
 	CertSHA256 string `json:"certSha256"`
 	// Token is the API token encrypted with the secret package.
 	Token []byte `json:"token,omitempty"`
+	// ScopesVersion is the engine.ScopesVersion the token was minted for.
+	ScopesVersion int `json:"scopesVersion,omitempty"`
 	// AdminUser and AdminPassword are the engine admin account Orrery
 	// created; the password is encrypted with the secret package.
 	AdminUser     string `json:"adminUser"`
 	AdminPassword []byte `json:"adminPassword"`
 }
 
+// Usage is where the owner streams from, which decides what setup installs.
+type Usage string
+
+const (
+	// UsageHome is streaming on the home network only. It needs no Tailscale.
+	UsageHome Usage = "home"
+	// UsageAnywhere adds streaming and managing this host away from home.
+	UsageAnywhere Usage = "anywhere"
+)
+
+// Valid reports whether u is a known usage.
+func (u Usage) Valid() bool { return u == UsageHome || u == UsageAnywhere }
+
 // State is the contents of the state file.
 type State struct {
-	SchemaVersion int     `json:"schemaVersion"`
-	Engine        *Engine `json:"engine,omitempty"`
+	SchemaVersion int `json:"schemaVersion"`
+	// Usage is empty until the owner chooses; the host then works as for
+	// UsageAnywhere if it has Tailscale.
+	Usage  Usage   `json:"usage,omitempty"`
+	Engine *Engine `json:"engine,omitempty"`
 	// Owners are tailnet login names allowed to use the panel remotely, in
 	// addition to the user this host is signed in to Tailscale as.
 	Owners []string `json:"owners,omitempty"`
@@ -39,6 +57,9 @@ type State struct {
 	// setup changed it, so uninstall can restore it. An empty string means
 	// the key was unset.
 	PreviousWebUIOrigin *string `json:"previousWebUIOrigin,omitempty"`
+	// Locked lists the clients that lock disabled, so unlock re-enables
+	// exactly those.
+	Locked []string `json:"locked,omitempty"`
 }
 
 // Path returns the state file location in the user's config directory.

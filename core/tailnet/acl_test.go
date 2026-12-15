@@ -19,7 +19,7 @@ func TestStreamingPolicy(t *testing.T) {
 	if err := json.Unmarshal(data, &back); err != nil {
 		t.Fatal(err)
 	}
-	if back.Hosts[HostAlias] != "100.64.0.1" || len(back.Grants) != 2 || back.Grants[1].Src[0] != "owner@example.com" || back.Grants[1].IP[0] != "tcp:47900" {
+	if back.Hosts[HostAlias] != "100.64.0.1" || len(back.Grants) != 2 || back.Grants[1].Src[0] != "owner@example.com" || strings.Join(back.Grants[1].IP, " ") != "tcp:80 tcp:443 tcp:47900" {
 		t.Fatalf("unexpected policy: %s", data)
 	}
 	if strings.Contains(string(data), "47990") {

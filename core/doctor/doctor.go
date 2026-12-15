@@ -4,10 +4,11 @@ package doctor
 import (
 	"context"
 	"errors"
-	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
 )
 
@@ -26,6 +27,27 @@ type Check struct {
 	Level   Level  `json:"level"`
 	Summary string `json:"summary"`
 	Fix     string `json:"fix,omitempty"`
+	// SummaryText and FixText are the texts before {name} placeholders are
+	// filled from Args, so that a UI can translate them.
+	SummaryText string            `json:"summaryText"`
+	FixText     string            `json:"fixText,omitempty"`
+	Args        map[string]string `json:"args,omitempty"`
+}
+
+// newCheck fills summary and fix from args, which are name and value pairs.
+func newCheck(id string, level Level, summary, fix string, args ...string) Check {
+	c := Check{ID: id, Level: level, SummaryText: summary, FixText: fix}
+	var pairs []string
+	for i := 0; i+1 < len(args); i += 2 {
+		if c.Args == nil {
+			c.Args = map[string]string{}
+		}
+		c.Args[args[i]] = args[i+1]
+		pairs = append(pairs, "{"+args[i]+"}", args[i+1])
+	}
+	r := strings.NewReplacer(pairs...)
+	c.Summary, c.Fix = r.Replace(summary), r.Replace(fix)
+	return c
 }
 
 // Input is everything the checks look at. Each probe's error is kept next to
@@ -38,6 +60,7 @@ type Input struct {
 	EnginePort int
 	Config     engine.Config
 	ConfigErr  error
+	Usage      state.Usage
 }
 
 // Evaluate runs every check in a stable order.
@@ -59,53 +82,46 @@ func Failed(checks []Check) bool {
 
 func tailnetChecks(in Input) []Check {
 	s := in.Tailnet
-	if !s.Installed {
-		return []Check{{
-			ID: "tailscale.installed", Level: Fail,
-			Summary: "Tailscale is not installed.",
-			Fix:     "Install it with: winget install --id Tailscale.Tailscale -e",
-		}}
-	}
-	c := Check{ID: "tailscale.connected"}
+	const connected = "tailscale.connected"
 	switch {
+	case in.Usage == state.UsageHome:
+		return []Check{newCheck("usage.home", OK, "Set up for home use, which does not need Tailscale.", "")}
+	case !s.Installed:
+		return []Check{newCheck("tailscale.installed", Fail, "Tailscale is not installed.",
+			"Install it with: winget install --id Tailscale.Tailscale -e")}
 	case in.TailnetErr != nil:
-		c.Level, c.Summary = Fail, "Tailscale is installed but not responding."
-		c.Fix = "Start the Tailscale service, then run orrery doctor again."
-	case s.Running():
-		c.Level = OK
-		c.Summary = fmt.Sprintf("Connected to the tailnet as %s (%s).", strings.TrimSuffix(s.DNSName, "."), strings.Join(s.IPs, ", "))
+		return []Check{newCheck(connected, Fail, "Tailscale is installed but not responding.",
+			"Start the Tailscale service, then run orrery doctor again.")}
 	case s.BackendState == "NeedsLogin":
-		c.Level, c.Summary = Fail, "Tailscale needs you to sign in."
-		c.Fix = "Run: tailscale up"
-	default:
-		c.Level, c.Summary = Warn, fmt.Sprintf("Tailscale is %s.", s.BackendState)
-		c.Fix = "Run: tailscale up"
+		return []Check{newCheck(connected, Fail, "Tailscale needs you to sign in.", "Run: tailscale up")}
+	case !s.Running():
+		return []Check{newCheck(connected, Warn, "Tailscale is {state}.", "Run: tailscale up", "state", s.BackendState)}
 	}
-	return []Check{c}
+	checks := []Check{newCheck(connected, OK, "Connected to the tailnet as {name} ({addresses}).", "",
+		"name", strings.TrimSuffix(s.DNSName, "."), "addresses", strings.Join(s.IPs, ", "))}
+	if !s.HTTPS {
+		checks = append(checks, newCheck("tailscale.https", Warn,
+			"HTTPS certificates are off in your tailnet, so your phone cannot open this panel.",
+			"Turn on HTTPS Certificates at {url}", "url", tailnet.DNSSettingsURL))
+	}
+	return checks
 }
 
 func engineChecks(in Input) []Check {
 	var checks []Check
 	if in.EngineErr != nil {
-		checks = append(checks, Check{
-			ID: "engine.reachable", Level: Fail,
-			Summary: fmt.Sprintf("No streaming engine answered on 127.0.0.1:%d.", in.EnginePort),
-			Fix:     "Install Vibepollo, or start its service if it is installed.",
-		})
+		checks = append(checks, newCheck("engine.reachable", Fail, "No streaming engine answered on 127.0.0.1:{port}.",
+			"Install Vibepollo, or start its service if it is installed.", "port", strconv.Itoa(in.EnginePort)))
 	} else {
-		state := "idle"
+		summary := "The streaming engine on {host} is idle (version {version})."
 		if in.Engine.Streaming() {
-			state = "streaming"
+			summary = "The streaming engine on {host} is streaming (version {version})."
 		}
-		checks = append(checks, Check{
-			ID: "engine.reachable", Level: OK,
-			Summary: fmt.Sprintf("Engine on %s is %s (version %s).", in.Engine.HostName, state, in.Engine.AppVersion),
-		})
+		checks = append(checks, newCheck("engine.reachable", OK, summary, "", "host", in.Engine.HostName, "version", in.Engine.AppVersion))
 		if ready := in.Engine.VirtualDisplayDriverReady; ready != nil {
-			c := Check{ID: "engine.virtual-display", Level: OK, Summary: "Virtual display driver is ready."}
+			c := newCheck("engine.virtual-display", OK, "The virtual display driver is ready.", "")
 			if !*ready {
-				c.Level, c.Summary = Warn, "Virtual display driver is not ready."
-				c.Fix = "Reinstall the engine with its virtual display driver enabled."
+				c = newCheck(c.ID, Warn, "The virtual display driver is not ready.", "Reinstall the engine with its virtual display driver enabled.")
 			}
 			checks = append(checks, c)
 		}
@@ -114,20 +130,19 @@ func engineChecks(in Input) []Check {
 }
 
 func webUICheck(in Input) Check {
-	c := Check{ID: "engine.admin-page"}
+	const id = "engine.admin-page"
 	switch {
 	case errors.Is(in.ConfigErr, engine.ErrNoConfig):
-		c.Level, c.Summary = Warn, "Engine config not found, so admin page exposure cannot be checked."
+		return newCheck(id, Warn, "The engine's settings were not found, so who can open its admin page is unknown.", "")
 	case in.ConfigErr != nil:
-		c.Level, c.Summary = Warn, fmt.Sprintf("Engine config at %s could not be read: %v", in.Config.Path, in.ConfigErr)
+		return newCheck(id, Warn, "The engine's settings at {path} could not be read: {error}", "", "path", in.Config.Path, "error", in.ConfigErr.Error())
 	case in.Config.WebUIOrigin() == "pc":
-		c.Level, c.Summary = OK, "Engine admin page only accepts this PC."
+		return newCheck(id, OK, "The engine's admin page only accepts this PC.", "")
 	default:
-		c.Level = Fail
-		c.Summary = fmt.Sprintf("Engine admin page is open to the %s.", strings.ToUpper(in.Config.WebUIOrigin()))
-		c.Fix = fmt.Sprintf("Set origin_web_ui_allowed = pc in %s, then restart the engine.", in.Config.Path)
+		return newCheck(id, Fail, "The engine's admin page is open to the {origin}.",
+			"Set origin_web_ui_allowed = pc in {path}, then restart the engine.",
+			"origin", strings.ToUpper(in.Config.WebUIOrigin()), "path", in.Config.Path)
 	}
-	return c
 }
 
 // Gather probes this host for everything the checks look at.
@@ -137,5 +152,9 @@ func Gather(ctx context.Context) Input {
 	in.Config, in.ConfigErr = engine.FindConfig()
 	in.EnginePort = in.Config.Port()
 	in.Engine, in.EngineErr = engine.Probe(ctx, in.EnginePort)
+	if path, err := state.Path(); err == nil {
+		st, _ := state.Load(path)
+		in.Usage = st.Usage
+	}
 	return in
 }

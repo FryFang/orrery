@@ -7,7 +7,8 @@ func TestParseStatusRunning(t *testing.T) {
 		"BackendState": "Running",
 		"Self": {"HostName": "gaming-pc", "DNSName": "gaming-pc.example.ts.net.", "TailscaleIPs": ["100.64.0.1", "fd7a:115c:a1e0::1"], "UserID": 42},
 		"User": {"42": {"LoginName": "owner@example.com"}},
-		"Peer": {"nodekey:a": {}, "nodekey:b": {}}
+		"CertDomains": ["gaming-pc.example.ts.net"],
+		"Peer": {"nodekey:a": {"HostName": "localhost", "DNSName": "phone.example.ts.net.", "OS": "iOS", "Online": true, "UserID": 42}, "nodekey:b": {"DNSName": "guest.example.ts.net.", "UserID": 7}}
 	}`)
 	s, err := parseStatus(data)
 	if err != nil {
@@ -15,6 +16,9 @@ func TestParseStatusRunning(t *testing.T) {
 	}
 	if !s.Installed || !s.Running() || s.HostName != "gaming-pc" || len(s.IPs) != 2 || s.Peers != 2 || s.OwnerLogin != "owner@example.com" {
 		t.Fatalf("unexpected status: %+v", s)
+	}
+	if !s.HTTPS || len(s.Devices) != 1 || s.Devices[0] != (Device{Name: "phone", OS: "iOS", Online: true}) {
+		t.Fatalf("https=%v devices=%+v, want only the owner's phone", s.HTTPS, s.Devices)
 	}
 }
 

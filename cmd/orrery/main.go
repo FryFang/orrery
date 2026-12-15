@@ -22,9 +22,11 @@ Commands:
   pair <PIN> --name N [--role R] Finish pairing a Moonlight client and set its permissions
   clients                       List paired clients and their permissions
   role <client> <role>          Replace a paired client's permissions with a role's
+  lock                          Block every client and end their sessions
+  unlock                        Re-enable the clients lock blocked
   acl                           Print a Tailscale policy for the streaming ports and the panel
-  setup [--dry-run] [--yes]     Install and configure Tailscale and the engine for Orrery
-  uninstall [--dry-run] [--yes] Undo setup's changes to the engine
+  setup [--for home|anywhere]   Install and configure what this PC needs; --dry-run only shows it
+  uninstall                     Undo setup's changes to the engine
   serve                         Run the background service (local API and tailnet panel)
   hook <session-start|session-end>  Report a session event (called by the engine)
   version                       Print the Orrery version
@@ -42,6 +44,8 @@ var commands = map[string]command{
 	"pair":      runPair,
 	"clients":   runClients,
 	"role":      runRole,
+	"lock":      runLock,
+	"unlock":    runUnlock,
 	"acl":       runACL,
 	"setup":     runSetup,
 	"uninstall": runUninstall,

@@ -15,7 +15,13 @@ const module = "github.com/yulunwang/orrery"
 
 // allowedModules lists every third-party module the repository may depend
 // on. Adding one requires a reason in the pull request.
-var allowedModules = []string{}
+var allowedModules = []string{
+	"fyne.io/systray",              // tray icon for the desktop app
+	"github.com/jchv/go-webview2",  // WebView2 window for the desktop app
+	"github.com/jchv/go-winloader", // required by go-webview2
+	"github.com/godbus/dbus/v5",    // required by systray on Linux; not built for Windows
+	"golang.org/x/sys",             // required by both desktop libraries
+}
 
 // TestCoreImports keeps core free of third-party code and of the rest of the
 // repository: core may import the standard library, golang.org/x and other
@@ -71,6 +77,20 @@ func TestModuleAllowlist(t *testing.T) {
 		name, _, _ := strings.Cut(line, " ")
 		if !allowed[name] {
 			t.Errorf("module %s is not in allowedModules", name)
+		}
+	}
+}
+
+// TestCLIHasNoThirdPartyCode keeps the orrery command free of third-party
+// modules; only the desktop app uses them.
+func TestCLIHasNoThirdPartyCode(t *testing.T) {
+	out, err := exec.Command("go", "list", "-deps", "-f", "{{with .Module}}{{.Path}}{{end}}", "../cmd/orrery").Output()
+	if err != nil {
+		t.Fatalf("go list: %v", err)
+	}
+	for _, m := range strings.Fields(string(out)) {
+		if m != module && !strings.HasPrefix(m, "golang.org/x/") {
+			t.Errorf("orrery depends on %s", m)
 		}
 	}
 }

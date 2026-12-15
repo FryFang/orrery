@@ -1,0 +1,82 @@
+package server
+
+import (
+	"context"
+	"log"
+
+	"github.com/yulunwang/orrery/core/doctor"
+	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/core/tailnet"
+)
+
+// RunHost serves the local API and, when the owner also uses this host away
+// from home, the tailnet panel, until ctx is cancelled. It returns
+// ErrAlreadyRunning when another Orrery service owns the local socket.
+func RunHost(ctx context.Context, logger *log.Logger) error {
+	sock, err := SocketPath()
+	if err != nil {
+		return err
+	}
+	ln, err := ListenLocal(sock)
+	if err != nil {
+		return err
+	}
+	remote := newRemotePanel(logger)
+	remote.srv = &Server{
+		Gather:       doctor.Gather,
+		Admin:        openAdmin,
+		Whois:        tailnet.Whois,
+		Owners:       func() []string { return Owners(loadState(), remote.tailnet()) },
+		StatePath:    state.Path,
+		Remote:       remote.Status,
+		UsageChanged: remote.Wake,
+	}
+	logger.Printf("local API on %s", sock)
+
+	ctx, stop := context.WithCancel(ctx)
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		remote.run(ctx)
+	}()
+	err = Serve(ctx, ln, remote.srv.LocalHandler())
+	stop()
+	<-stopped
+	return err
+}
+
+// usage is where the owner streams. An unreadable state file counts as home
+// use, which keeps the tailnet panel closed.
+func usage() state.Usage {
+	path, err := state.Path()
+	if err != nil {
+		return state.UsageHome
+	}
+	st, err := state.Load(path)
+	if err != nil {
+		return state.UsageHome
+	}
+	return st.Usage
+}
+
+func loadState() state.State {
+	path, err := state.Path()
+	if err != nil {
+		return state.State{}
+	}
+	st, _ := state.Load(path)
+	return st
+}
+
+func openAdmin() (*engine.Admin, error) {
+	path, err := state.Path()
+	if err != nil {
+		return nil, err
+	}
+	st, err := state.Load(path)
+	if err != nil {
+		return nil, err
+	}
+	return st.EngineAdmin()
+}

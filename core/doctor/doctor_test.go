@@ -2,16 +2,18 @@ package doctor
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
 )
 
 func healthy() Input {
 	ready := true
 	return Input{
-		Tailnet:    tailnet.Status{Installed: true, BackendState: "Running", DNSName: "pc.example.ts.net.", IPs: []string{"100.64.0.1"}},
+		Tailnet:    tailnet.Status{Installed: true, BackendState: "Running", DNSName: "pc.example.ts.net.", IPs: []string{"100.64.0.1"}, HTTPS: true},
 		Engine:     engine.ServerInfo{HostName: "PC", AppVersion: "1", State: "SUNSHINE_SERVER_FREE", VirtualDisplayDriverReady: &ready},
 		EnginePort: engine.DefaultPort,
 		Config:     engine.Config{Path: "sunshine.conf", Values: map[string]string{"origin_web_ui_allowed": "pc"}},
@@ -44,6 +46,33 @@ func TestAdminPageOpenToLANFails(t *testing.T) {
 	c := levels(Evaluate(in))
 	if c["engine.admin-page"] != Fail {
 		t.Fatalf("expected admin page check to fail, got %v", c)
+	}
+}
+
+func TestHomeUseNeedsNoTailscale(t *testing.T) {
+	in := healthy()
+	in.Tailnet, in.Usage = tailnet.Status{}, state.UsageHome
+	if checks := Evaluate(in); Failed(checks) {
+		t.Fatalf("home use without Tailscale failed: %+v", checks)
+	}
+}
+
+func TestMissingCertificatesWarn(t *testing.T) {
+	in := healthy()
+	in.Tailnet.HTTPS = false
+	if c := levels(Evaluate(in)); c["tailscale.https"] != Warn || c["tailscale.connected"] != OK {
+		t.Fatalf("unexpected levels: %v", c)
+	}
+}
+
+func TestTextsAreFilled(t *testing.T) {
+	in := healthy()
+	in.Config.Values = map[string]string{}
+	in.Tailnet.HTTPS = false
+	for _, c := range Evaluate(in) {
+		if c.Summary == "" || strings.ContainsAny(c.Summary+c.Fix, "{}") {
+			t.Errorf("%s: unfilled text %q / %q", c.ID, c.Summary, c.Fix)
+		}
 	}
 }
 

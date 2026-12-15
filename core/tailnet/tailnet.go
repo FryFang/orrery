@@ -12,7 +12,15 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
+	"strings"
+)
+
+// Pages the owner visits to finish setting up Tailscale.
+const (
+	DownloadURL    = "https://tailscale.com/download"
+	DNSSettingsURL = "https://login.tailscale.com/admin/dns"
 )
 
 // Status is the subset of the local node's state that Orrery uses.
@@ -26,6 +34,17 @@ type Status struct {
 	// tagged nodes, which have no user.
 	OwnerLogin string `json:"ownerLogin,omitempty"`
 	Peers      int    `json:"peers"`
+	// HTTPS reports whether the tailnet can issue this node a certificate.
+	HTTPS bool `json:"https"`
+	// Devices are the owner's other devices on the tailnet.
+	Devices []Device `json:"devices,omitempty"`
+}
+
+// Device is another tailnet device signed in as this node's owner.
+type Device struct {
+	Name   string `json:"name"`
+	OS     string `json:"os"`
+	Online bool   `json:"online"`
 }
 
 // Running reports whether the node is logged in and connected.
@@ -38,7 +57,7 @@ func Query(ctx context.Context) (Status, error) {
 	if !ok {
 		return Status{}, nil
 	}
-	out, err := exec.CommandContext(ctx, bin, "status", "--json").Output()
+	out, err := command(ctx, bin, "status", "--json").Output()
 	if err != nil && len(out) == 0 {
 		return Status{Installed: true}, fmt.Errorf("tailscale status: %w", err)
 	}
@@ -55,19 +74,35 @@ func parseStatus(data []byte) (Status, error) {
 			UserID       int64
 			Tags         []string
 		}
-		Peer map[string]json.RawMessage
-		User map[string]struct{ LoginName string }
+		Peer map[string]struct {
+			DNSName string
+			OS      string
+			Online  bool
+			UserID  int64
+			Tags    []string
+		}
+		User        map[string]struct{ LoginName string }
+		CertDomains []string
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return Status{Installed: true}, fmt.Errorf("tailscale status: %w", err)
 	}
-	s := Status{Installed: true, BackendState: raw.BackendState, Peers: len(raw.Peer)}
+	s := Status{Installed: true, BackendState: raw.BackendState, Peers: len(raw.Peer), HTTPS: len(raw.CertDomains) > 0}
 	if raw.Self != nil {
 		s.HostName = raw.Self.HostName
 		s.DNSName = raw.Self.DNSName
 		s.IPs = raw.Self.TailscaleIPs
 		if len(raw.Self.Tags) == 0 {
 			s.OwnerLogin = raw.User[strconv.FormatInt(raw.Self.UserID, 10)].LoginName
+			for _, p := range raw.Peer {
+				if p.UserID == raw.Self.UserID && len(p.Tags) == 0 {
+					// iPhones report "localhost" as their host name, so use the
+					// name they have on the tailnet.
+					name, _, _ := strings.Cut(p.DNSName, ".")
+					s.Devices = append(s.Devices, Device{Name: name, OS: p.OS, Online: p.Online})
+				}
+			}
+			slices.SortFunc(s.Devices, func(a, b Device) int { return strings.Compare(a.Name, b.Name) })
 		}
 	}
 	return s, nil

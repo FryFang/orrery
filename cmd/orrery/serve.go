@@ -3,21 +3,16 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"encoding/json"
-	"errors"
 	"flag"
 	"fmt"
 	"log"
-	"net"
 	"net/http"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/yulunwang/orrery/core/doctor"
 	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
@@ -38,92 +33,10 @@ func runServe(ctx context.Context, fs *flag.FlagSet, args []string, out output) 
 	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
 	defer stop()
-	logger := log.New(out.stderr, "orrery: ", log.LstdFlags)
-
-	sock, err := server.SocketPath()
-	if err != nil {
+	if err := server.RunHost(ctx, log.New(out.stderr, "orrery: ", log.LstdFlags)); err != nil {
 		return out.fail(err)
-	}
-	ln, err := server.ListenLocal(sock)
-	if err != nil {
-		return out.fail(err)
-	}
-
-	ts, tsErr := tailnet.Query(ctx)
-	srv := &server.Server{
-		Gather: doctor.Gather,
-		Admin:  hostAdmin,
-		Whois:  tailnet.Whois,
-		Owners: func() []string { return owners(ts) },
-	}
-
-	errs := make(chan error, 2)
-	go func() { errs <- server.Serve(ctx, ln, srv.LocalHandler()) }()
-	logger.Printf("local API on %s", sock)
-
-	remote := 1
-	if err := serveTailnet(ctx, srv, ts, tsErr, errs, logger); err != nil {
-		logger.Printf("tailnet panel disabled: %v", err)
-		remote = 0
-	}
-	for range 1 + remote {
-		if err := <-errs; err != nil {
-			return out.fail(err)
-		}
 	}
 	return 0
-}
-
-// serveTailnet starts the owner-only panel API on this host's tailnet
-// address with a certificate issued by Tailscale.
-func serveTailnet(ctx context.Context, srv *server.Server, ts tailnet.Status, tsErr error, errs chan<- error, logger *log.Logger) error {
-	if tsErr != nil {
-		return tsErr
-	}
-	if !ts.Running() {
-		return errors.New("this host is not connected to a tailnet")
-	}
-	ip, ok := ts.IPv4()
-	dns := strings.TrimSuffix(ts.DNSName, ".")
-	if !ok || dns == "" {
-		return errors.New("this host has no tailnet address or DNS name")
-	}
-	cacheDir, err := os.UserCacheDir()
-	if err != nil {
-		return err
-	}
-	certFile, keyFile, err := tailnet.Cert(ctx, dns, filepath.Join(cacheDir, "Orrery", "tls"))
-	if err != nil {
-		return fmt.Errorf("%w (enable HTTPS certificates in the Tailscale admin console)", err)
-	}
-	certs := &server.CertFiles{CertFile: certFile, KeyFile: keyFile}
-	go renewCert(ctx, dns, filepath.Dir(certFile), logger)
-
-	addr := net.JoinHostPort(ip, fmt.Sprint(tailnet.PanelPort))
-	tcp, err := net.Listen("tcp", addr)
-	if err != nil {
-		return err
-	}
-	ln := tls.NewListener(tcp, &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: certs.GetCertificate})
-	hosts := []string{strings.ToLower(dns), strings.ToLower(net.JoinHostPort(dns, fmt.Sprint(tailnet.PanelPort))), addr}
-	go func() { errs <- server.Serve(ctx, ln, srv.RemoteHandler(hosts)) }()
-	logger.Printf("panel on https://%s:%d", dns, tailnet.PanelPort)
-	return nil
-}
-
-func renewCert(ctx context.Context, dns, dir string, logger *log.Logger) {
-	t := time.NewTicker(24 * time.Hour)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			if _, _, err := tailnet.Cert(ctx, dns, dir); err != nil {
-				logger.Printf("renewing the tailnet certificate: %v", err)
-			}
-		}
-	}
 }
 
 // runHook reports a session event from the engine's prep command to the

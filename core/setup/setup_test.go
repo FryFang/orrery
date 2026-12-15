@@ -33,6 +33,7 @@ type fakeMachine struct {
 	password           string
 	calls              []string
 	gamestreamPort     int
+	autostart          bool
 	adminCert          []byte
 }
 
@@ -45,6 +46,12 @@ func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error
 		m.tailscaleInstalled = true
 	case strings.HasPrefix(filepath.Base(name), "engine-"):
 		m.installEngine()
+	case name == "powershell":
+		os.WriteFile(filepath.Join(m.dir, "Orrery.lnk"), []byte("lnk"), 0o600)
+	case name == "reg" && args[0] == "add":
+		m.autostart = true
+	case name == "reg" && args[0] == "delete":
+		m.autostart = false
 	case filepath.Base(name) == "sunshine.exe" && len(args) == 3 && args[0] == "--creds":
 		m.password = args[2]
 	}
@@ -64,11 +71,14 @@ func (m *fakeMachine) installEngine() {
 func (m *fakeMachine) observe(adminPort int) func(context.Context) (Host, error) {
 	return func(context.Context) (Host, error) {
 		h := Host{
-			Tailnet:   tailnet.Status{Installed: m.tailscaleInstalled},
-			AdminPort: adminPort,
-			Service:   "VibepolloService",
-			Exe:       `C:\Program Files\Orrery\orrery.exe`,
-			StatePath: filepath.Join(m.dir, "state.json"),
+			Tailnet:       tailnet.Status{Installed: m.tailscaleInstalled},
+			AdminPort:     adminPort,
+			Service:       "VibepolloService",
+			Exe:           `C:\Program Files\Orrery\orrery.exe`,
+			StatePath:     filepath.Join(m.dir, "state.json"),
+			DesktopExe:    `C:\Program Files\Orrery\orrery-desktop.exe`,
+			Autostart:     m.autostart,
+			StartMenuLink: filepath.Join(m.dir, "Orrery.lnk"),
 		}
 		path := filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf")
 		if data, err := os.ReadFile(path); err == nil {
@@ -93,6 +103,34 @@ func portOf(t *testing.T, srv *httptest.Server) int {
 		t.Fatal(err)
 	}
 	return port
+}
+
+func TestUsageDecidesTailscale(t *testing.T) {
+	ids := func(h Host, usage state.Usage) string {
+		var out []string
+		for _, s := range SetupPlan(h, &Run{Usage: usage}) {
+			out = append(out, s.ID)
+		}
+		return strings.Join(out, " ")
+	}
+	saved := Host{State: state.State{Usage: state.UsageAnywhere}}
+	cases := []struct {
+		name  string
+		host  Host
+		usage state.Usage
+		want  bool
+	}{
+		{"fresh host defaults to home", Host{}, "", false},
+		{"Tailscale already there", Host{Tailnet: tailnet.Status{Installed: true}}, "", true},
+		{"saved choice", saved, "", true},
+		{"this run overrides the saved choice", saved, state.UsageHome, false},
+		{"anywhere", Host{}, state.UsageAnywhere, true},
+	}
+	for _, c := range cases {
+		if got := ids(c.host, c.usage); strings.Contains(got, "tailscale") != c.want {
+			t.Errorf("%s: steps %s", c.name, got)
+		}
+	}
 }
 
 func TestSetupAndUninstall(t *testing.T) {
@@ -128,7 +166,7 @@ func TestSetupAndUninstall(t *testing.T) {
 
 	ctx := context.Background()
 	observe := m.observe(portOf(t, admin))
-	manual, err := Execute(ctx, &Run{Sys: m}, observe, SetupPlan, Options{})
+	manual, err := Execute(ctx, &Run{Sys: m, Usage: state.UsageAnywhere}, observe, SetupPlan, Options{})
 	if err != nil {
 		t.Fatalf("setup: %v (calls %q)", err, m.calls)
 	}
@@ -143,6 +181,12 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 	if _, err := os.Stat(h.Config.Path + ".orrery-backup"); err != nil {
 		t.Fatal("setup did not back up the original config")
+	}
+	if !m.autostart {
+		t.Fatal("setup did not register the desktop app to start at sign-in")
+	}
+	if !fileExists(filepath.Join(m.dir, "Orrery.lnk")) {
+		t.Fatal("setup did not add the Start menu shortcut")
 	}
 	sumCert := sha256.Sum256(m.adminCert)
 	if h.State.Engine == nil || h.State.Engine.CertSHA256 != hex.EncodeToString(sumCert[:]) || len(h.State.Engine.Token) == 0 {
@@ -173,6 +217,12 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 	if _, err := os.Stat(h.StatePath); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("uninstall left the state file")
+	}
+	if m.autostart {
+		t.Fatal("uninstall left the desktop app starting at sign-in")
+	}
+	if fileExists(filepath.Join(m.dir, "Orrery.lnk")) {
+		t.Fatal("uninstall left the Start menu shortcut")
 	}
 }
 
@@ -219,5 +269,12 @@ func TestInTempDir(t *testing.T) {
 	}
 	if inTempDir(filepath.Join(filepath.Dir(os.TempDir()), "elsewhere", "orrery.exe")) {
 		t.Error("a file outside the temp dir was flagged")
+	}
+}
+
+func TestShortcutScriptQuotesPaths(t *testing.T) {
+	got := shortcutScript(`C:\Users\o'brien\Orrery.lnk`, `C:\Program Files\Orrery\orrery-desktop.exe`)
+	if !strings.Contains(got, `'C:\Users\o''brien\Orrery.lnk'`) || !strings.Contains(got, `'C:\Program Files\Orrery\orrery-desktop.exe'`) {
+		t.Fatalf("unexpected script: %s", got)
 	}
 }

@@ -26,7 +26,12 @@ var OrreryScopes = []Scope{
 	{Path: "/api/clients/list", Methods: []string{"GET"}},
 	{Path: "/api/clients/update", Methods: []string{"POST"}},
 	{Path: "/api/clients/unpair", Methods: []string{"POST"}},
+	{Path: "/api/clients/disconnect", Methods: []string{"POST"}},
 }
+
+// ScopesVersion changes whenever OrreryScopes does, so setup knows to mint a
+// new token.
+const ScopesVersion = 2
 
 // ErrCertMismatch means the admin endpoint presented a certificate other than
 // the pinned one.
@@ -151,6 +156,28 @@ func (a *Admin) SetPerm(ctx context.Context, uuid string, perm Perm) error {
 		return nil
 	}
 	return fmt.Errorf("no paired client with uuid %s", uuid)
+}
+
+// SetEnabled allows or blocks a client without touching its other settings.
+func (a *Admin) SetEnabled(ctx context.Context, uuid string, enabled bool) error {
+	var out struct {
+		Status bool `json:"status"`
+	}
+	if err := a.call(ctx, http.MethodPost, "/api/clients/update", map[string]any{"uuid": uuid, "enabled": enabled}, &out); err != nil {
+		return err
+	}
+	if !out.Status {
+		return fmt.Errorf("engine refused to change client %s", uuid)
+	}
+	return nil
+}
+
+// Disconnect ends a client's active session.
+func (a *Admin) Disconnect(ctx context.Context, uuid string) error {
+	var out struct {
+		Status bool `json:"status"`
+	}
+	return a.call(ctx, http.MethodPost, "/api/clients/disconnect", map[string]string{"uuid": uuid}, &out)
 }
 
 func (a *Admin) call(ctx context.Context, method, path string, in, out any) error {

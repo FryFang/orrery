@@ -1,0 +1,82 @@
+/* Orrery — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --surface: #0e1116;
+  --surface-raised: #161b22;
+  --orbit: #2a313b;
+  --border-strong: #66717f;
+  --ink: #ece6d8;
+  --ink-muted: #a39f95;
+  --brass: #d4a54a;
+  --on-brass: #1b1408;
+  --signal-ok: #5fb3d9;
+  --signal-warn: #e9d98b;
+  --signal-fail: #f08a4b;
+}
+[data-theme="light"] {
+  --surface: #f6f3ec;
+  --surface-raised: #ffffff;
+  --orbit: #d9d3c6;
+  --border-strong: #8c8578;
+  --ink: #1b1f24;
+  --ink-muted: #5b5f66;
+  --brass: #8a6116;
+  --on-brass: #ffffff;
+  --signal-ok: #1f6e94;
+  --signal-warn: #7a6a12;
+  --signal-fail: #b04a0c;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-full: 9999px;
+  --font-display: "Fraunces", "Noto Serif SC", Georgia, serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 600;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}

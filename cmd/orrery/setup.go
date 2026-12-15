@@ -11,17 +11,19 @@ import (
 	"strings"
 
 	"github.com/yulunwang/orrery/core/setup"
+	"github.com/yulunwang/orrery/core/state"
 )
 
 func runSetup(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
-	return runPlan(ctx, fs, args, out, setup.SetupPlan, "Setup")
+	usage := fs.String("for", "", "where you stream: home, or anywhere (also installs Tailscale)")
+	return runPlan(ctx, fs, args, out, setup.SetupPlan, "Setup", usage)
 }
 
 func runUninstall(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
-	return runPlan(ctx, fs, args, out, setup.UninstallPlan, "Uninstall")
+	return runPlan(ctx, fs, args, out, setup.UninstallPlan, "Uninstall", nil)
 }
 
-func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, plan setup.Planner, verb string) int {
+func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, plan setup.Planner, verb string, usage *string) int {
 	dryRun := fs.Bool("dry-run", false, "show what would change without changing anything")
 	yes := fs.Bool("yes", false, "apply every step without asking")
 	if _, err := parse(fs, args); err != nil {
@@ -30,6 +32,12 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 	sys := setup.OS{}
 	observe := func(ctx context.Context) (setup.Host, error) { return setup.Observe(ctx, sys) }
 	run := &setup.Run{Sys: sys}
+	if usage != nil && *usage != "" {
+		run.Usage = state.Usage(*usage)
+		if !run.Usage.Valid() {
+			return out.fail(fmt.Errorf("--for must be home or anywhere, not %q", *usage))
+		}
+	}
 
 	if *dryRun {
 		h, err := observe(ctx)
@@ -53,6 +61,15 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 			fmt.Fprintf(out.stdout, "==> "+format+"\n", a...)
 		}
 	}}
+	if usage != nil && run.Usage == "" && !*yes {
+		h, err := observe(ctx)
+		if err != nil {
+			return out.fail(err)
+		}
+		if h.State.Usage == "" {
+			run.Usage = askUsage(out.stdout, in)
+		}
+	}
 	if !*yes {
 		opts.Confirm = func(s setup.Step) bool { return confirm(out.stdout, in, s) }
 	}
@@ -67,7 +84,24 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 	for _, s := range manual {
 		fmt.Fprintf(out.stdout, "Still to do yourself: %s. %s\n", s.Title, s.Detail)
 	}
+	if usage != nil {
+		fmt.Fprintln(out.stdout, "Next, open Orrery from the Start menu: \"Set up a device\" walks you through your TV, phone and other PCs.")
+	}
 	return 0
+}
+
+// askUsage asks where the owner streams. Anything but a clear second choice
+// means home, which installs less.
+func askUsage(w io.Writer, in *bufio.Reader) state.Usage {
+	fmt.Fprint(w, "Where will you stream?\n"+
+		"  1. At home only. Your screens need nothing but Moonlight.\n"+
+		"  2. At home and away. Also installs Tailscale, which you sign in to on this PC and on your phone.\n"+
+		"You can change this later in Orrery. Choose 1 or 2 [1]: ")
+	line, _ := in.ReadString('\n')
+	if strings.TrimSpace(line) == "2" {
+		return state.UsageAnywhere
+	}
+	return state.UsageHome
 }
 
 func printSteps(w io.Writer, steps []setup.Step) {

@@ -14,6 +14,19 @@ builds:
     goos: [windows, darwin, linux]
     goarch: [amd64, arm64]
 
+  - id: orrery-desktop
+    main: ./cmd/orrery-desktop
+    binary: orrery-desktop
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -H windowsgui
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    goos: [windows]
+    goarch: [amd64, arm64]
+
 archives:
   - formats: [tar.gz]
     format_overrides:

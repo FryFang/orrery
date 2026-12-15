@@ -1,6 +1,6 @@
-// Package setup brings a Windows host to the state Orrery expects (Tailscale
-// and the engine installed, the engine locked down and reachable by Orrery)
-// and can undo its changes.
+// Package setup brings a Windows host to the state Orrery expects (the engine
+// installed, locked down and reachable by Orrery, plus Tailscale when the owner
+// also streams away from home) and can undo its changes.
 package setup
 
 import (
@@ -21,6 +21,12 @@ import (
 	"github.com/yulunwang/orrery/core/secret"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
+)
+
+// runKey and runValue start the desktop app when the user signs in.
+const (
+	runKey   = `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+	runValue = "Orrery"
 )
 
 // AdminUser is the engine admin account setup creates for Orrery.
@@ -45,6 +51,12 @@ type Host struct {
 	Exe       string
 	StatePath string
 	State     state.State
+	// DesktopExe is orrery-desktop.exe beside Exe, or empty when it is not
+	// installed; Autostart reports whether it starts at sign-in.
+	DesktopExe string
+	Autostart  bool
+	// StartMenuLink is where the Start menu shortcut to the desktop app goes.
+	StartMenuLink string
 }
 
 func (h Host) engineInstalled() bool { return h.Config.Path != "" }
@@ -73,6 +85,13 @@ func Observe(ctx context.Context, sys System) (Host, error) {
 	if h.Exe, err = os.Executable(); err != nil {
 		return h, err
 	}
+	if desktop := filepath.Join(filepath.Dir(h.Exe), "orrery-desktop.exe"); fileExists(desktop) {
+		h.DesktopExe = desktop
+		h.Autostart = sys.Exec(ctx, "reg", "query", runKey, "/v", runValue) == nil
+		if dir, err := os.UserConfigDir(); err == nil {
+			h.StartMenuLink = filepath.Join(dir, "Microsoft", "Windows", "Start Menu", "Programs", "Orrery.lnk")
+		}
+	}
 	if h.StatePath, err = state.Path(); err != nil {
 		return h, err
 	}
@@ -96,7 +115,9 @@ type Planner func(Host, *Run) []Step
 
 // Run carries what one setup or uninstall run has done so far.
 type Run struct {
-	Sys            System
+	Sys System
+	// Usage is the owner's choice for this run; empty keeps the saved one.
+	Usage          state.Usage
 	restartPending bool
 	retriedRestart bool
 }
@@ -158,8 +179,24 @@ func manualSteps(steps []Step) []Step {
 	return out
 }
 
-// SetupPlan lists the steps that make this host ready for Orrery.
-func SetupPlan(h Host, r *Run) []Step {
+// usage is the choice setup works towards: this run's, else the saved one,
+// else the one that installs nothing extra.
+func (r *Run) usage(h Host) state.Usage {
+	switch {
+	case r.Usage != "":
+		return r.Usage
+	case h.State.Usage != "":
+		return h.State.Usage
+	case h.Tailnet.Installed:
+		return state.UsageAnywhere
+	default:
+		return state.UsageHome
+	}
+}
+
+// tailscaleSteps lists what streaming and managing the host away from home
+// needs.
+func tailscaleSteps(h Host, r *Run) []Step {
 	steps := []Step{{
 		ID: "tailscale.install", Title: "Install Tailscale with winget",
 		Done: h.Tailnet.Installed,
@@ -171,7 +208,36 @@ func SetupPlan(h Host, r *Run) []Step {
 		ID: "tailscale.signin", Title: "Sign in to Tailscale",
 		Done: h.Tailnet.Running(), Manual: true,
 		Detail: "Run: tailscale up, then finish signing in in the browser.",
-	}, {
+	}}
+	if h.Tailnet.Running() {
+		steps = append(steps, Step{
+			ID: "tailscale.https", Title: "Turn on HTTPS certificates in Tailscale",
+			Done: h.Tailnet.HTTPS, Manual: true,
+			Detail: "Open " + tailnet.DNSSettingsURL + " and choose Enable HTTPS. This host's name then appears in public certificate logs.",
+		})
+	}
+	return steps
+}
+
+// SetupPlan lists the steps that make this host ready for Orrery.
+func SetupPlan(h Host, r *Run) []Step {
+	usage := r.usage(h)
+	title := "Set up for streaming at home"
+	if usage == state.UsageAnywhere {
+		title = "Set up for streaming at home and away"
+	}
+	steps := []Step{{
+		ID: "usage", Title: title,
+		Done: h.State.Usage == usage,
+		apply: func(context.Context) error {
+			h.State.Usage = usage
+			return state.Save(h.StatePath, h.State)
+		},
+	}}
+	if usage == state.UsageAnywhere {
+		steps = append(steps, tailscaleSteps(h, r)...)
+	}
+	steps = append(steps, Step{
 		ID: "engine.install", Title: engineInstallTitle(h),
 		Done:     h.engineInstalled(),
 		Detail:   fmt.Sprintf("Downloads %s and checks its SHA-256 before running it silently.", EngineRelease.URL),
@@ -184,7 +250,7 @@ func SetupPlan(h Host, r *Run) []Step {
 			defer os.Remove(installer)
 			return r.Sys.Exec(ctx, installer, "/qn", "/norestart")
 		},
-	}}
+	})
 	if !h.engineInstalled() {
 		return steps
 	}
@@ -264,7 +330,7 @@ func SetupPlan(h Host, r *Run) []Step {
 		},
 	}, Step{
 		ID: "engine.token", Title: "Pin the engine certificate and create Orrery's API token",
-		Done:     h.State.Engine != nil && len(h.State.Engine.Token) > 0 && h.State.Engine.CertSHA256 != "",
+		Done:     h.State.Engine != nil && len(h.State.Engine.Token) > 0 && h.State.Engine.CertSHA256 != "" && h.State.Engine.ScopesVersion == engine.ScopesVersion,
 		elevated: true,
 		apply: func(ctx context.Context) error {
 			if h.State.Engine == nil {
@@ -294,9 +360,28 @@ func SetupPlan(h Host, r *Run) []Step {
 			}
 			h.State.Engine.CertSHA256 = hex.EncodeToString(fp[:])
 			h.State.Engine.Token = sealed
+			h.State.Engine.ScopesVersion = engine.ScopesVersion
 			return state.Save(h.StatePath, h.State)
 		},
 	})
+	if h.DesktopExe != "" && h.StartMenuLink != "" {
+		steps = append(steps, Step{
+			ID: "desktop.shortcut", Title: "Add Orrery to the Start menu",
+			Done: fileExists(h.StartMenuLink),
+			apply: func(ctx context.Context) error {
+				return r.Sys.Exec(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", shortcutScript(h.StartMenuLink, h.DesktopExe))
+			},
+		})
+	}
+	if h.DesktopExe != "" {
+		steps = append(steps, Step{
+			ID: "desktop.autostart", Title: "Start the Orrery desktop app when you sign in",
+			Done: h.Autostart,
+			apply: func(ctx context.Context) error {
+				return r.Sys.Exec(ctx, "reg", "add", runKey, "/v", runValue, "/t", "REG_SZ", "/d", `"`+h.DesktopExe+`"`, "/f")
+			},
+		})
+	}
 	return steps
 }
 
@@ -342,6 +427,21 @@ func UninstallPlan(h Host, r *Run) []Step {
 			},
 		})
 	}
+	if h.StartMenuLink != "" && fileExists(h.StartMenuLink) {
+		link := h.StartMenuLink
+		steps = append(steps, Step{
+			ID: "desktop.shortcut", Title: "Remove Orrery from the Start menu",
+			apply: func(context.Context) error { return os.Remove(link) },
+		})
+	}
+	if h.Autostart {
+		steps = append(steps, Step{
+			ID: "desktop.autostart", Title: "Stop starting the desktop app at sign-in",
+			apply: func(ctx context.Context) error {
+				return r.Sys.Exec(ctx, "reg", "delete", runKey, "/v", runValue, "/f")
+			},
+		})
+	}
 	_, statErr := os.Stat(h.StatePath)
 	steps = append(steps, Step{
 		ID: "state.remove", Title: "Delete Orrery's saved engine access",
@@ -364,6 +464,18 @@ func engineInstallTitle(h Host) string {
 		return "Streaming engine is installed"
 	}
 	return "Install Vibepollo " + EngineRelease.Version
+}
+
+// shortcutScript creates a Windows shortcut at link that starts target. Paths
+// are single-quoted, which PowerShell reads literally apart from doubled quotes.
+func shortcutScript(link, target string) string {
+	q := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+	return "$s = (New-Object -ComObject WScript.Shell).CreateShortcut(" + q(link) + "); $s.TargetPath = " + q(target) + "; $s.Description = 'Orrery'; $s.Save()"
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
 
 func hasHookAny(conf []byte) bool {

@@ -8,6 +8,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/state"
 )
 
@@ -119,4 +120,45 @@ func runRole(ctx context.Context, fs *flag.FlagSet, args []string, out output) i
 		return 0
 	}
 	return out.fail(fmt.Errorf("no paired client named %q", pos[0]))
+}
+
+func runLock(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
+	return runLockChange(ctx, fs, args, out, server.Lock, "Blocked")
+}
+
+func runUnlock(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
+	return runLockChange(ctx, fs, args, out, server.Unlock, "Re-enabled")
+}
+
+func runLockChange(ctx context.Context, fs *flag.FlagSet, args []string, out output, change func(context.Context, *engine.Admin, string) (server.LockResult, error), verb string) int {
+	if _, err := parse(fs, args); err != nil {
+		return 2
+	}
+	admin, err := hostAdmin()
+	if err != nil {
+		return out.fail(err)
+	}
+	path, err := state.Path()
+	if err != nil {
+		return out.fail(err)
+	}
+	res, err := change(ctx, admin, path)
+	if err != nil {
+		return out.fail(err)
+	}
+	if *out.json {
+		return out.writeJSON(res)
+	}
+	if len(res.Clients) == 0 {
+		fmt.Fprintln(out.stdout, "No clients changed.")
+	} else {
+		fmt.Fprintf(out.stdout, "%s: %s\n", verb, strings.Join(res.Clients, ", "))
+	}
+	for _, p := range res.Problems {
+		fmt.Fprintln(out.stderr, "problem:", p)
+	}
+	if len(res.Problems) > 0 {
+		return 1
+	}
+	return 0
 }

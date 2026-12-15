@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -37,7 +38,10 @@ func testServer() *Server {
 			}
 			return id, nil
 		},
-		Owners: func() []string { return []string{"owner@example.com"} },
+		Owners:       func() []string { return []string{"owner@example.com"} },
+		StatePath:    func() (string, error) { return filepath.Join(os.TempDir(), "orrery-test-missing-state.json"), nil },
+		Remote:       func() RemoteStatus { return RemoteStatus{State: RemoteReady, URL: "https://host.example.ts.net:47900"} },
+		UsageChanged: func() {},
 	}
 }
 
@@ -76,14 +80,106 @@ func TestRemoteAccess(t *testing.T) {
 	}
 }
 
-func TestRemoteHandlerHasNoEventIngestion(t *testing.T) {
+func TestRemotePanelPage(t *testing.T) {
 	h := testServer().RemoteHandler([]string{"host"})
-	req := httptest.NewRequest(http.MethodPost, "/v1/events", strings.NewReader(`{"type":"session.start"}`))
-	req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
+	for remote, want := range map[string]int{"100.64.0.2:1000": http.StatusOK, "100.64.0.3:1000": http.StatusForbidden} {
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Host, req.RemoteAddr = "host", remote
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Fatalf("%s: got %d, want %d", remote, rec.Code, want)
+		}
+		if want == http.StatusOK {
+			if !strings.Contains(rec.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+				t.Errorf("panel served without its CSP header")
+			}
+			if strings.Contains(rec.Body.String(), "/*TOKENS*/") || !strings.Contains(rec.Body.String(), "<html") {
+				t.Errorf("panel page not assembled")
+			}
+		}
+	}
+}
+
+func TestLocalOnlyRoutes(t *testing.T) {
+	h := testServer().RemoteHandler([]string{"host"})
+	for path, want := range map[string]int{"/v1/events": http.StatusMethodNotAllowed, "/v1/usage": http.StatusNotFound} {
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{}`))
+		req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Errorf("%s over the tailnet: got %d, want %d", path, rec.Code, want)
+		}
+	}
+}
+
+func TestUsage(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.json")
+	if err := state.Save(path, state.State{Locked: []string{"uuid"}}); err != nil {
+		t.Fatal(err)
+	}
+	woken := 0
+	s := testServer()
+	s.StatePath = func() (string, error) { return path, nil }
+	s.UsageChanged = func() { woken++ }
+	for body, want := range map[string]int{`{"usage":"home"}`: http.StatusOK, `{"usage":"moon"}`: http.StatusBadRequest, `nope`: http.StatusBadRequest} {
+		rec := httptest.NewRecorder()
+		s.LocalHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/usage", strings.NewReader(body)))
+		if rec.Code != want {
+			t.Errorf("%s: got %d, want %d", body, rec.Code, want)
+		}
+	}
+	st, err := state.Load(path)
+	if err != nil || st.Usage != state.UsageHome || len(st.Locked) != 1 || woken != 1 {
+		t.Fatalf("state=%+v err=%v woken=%d", st, err, woken)
+	}
+}
+
+func TestRedirectIgnoresTheRequest(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "http://evil.example//evil.example/x", nil)
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
-	if rec.Code != http.StatusMethodNotAllowed {
-		t.Fatalf("got %d, want 405", rec.Code)
+	redirectTo(panelURL("host.example.ts.net", 443)).ServeHTTP(rec, req)
+	if got := rec.Header().Get("Location"); rec.Code != http.StatusFound || got != "https://host.example.ts.net" {
+		t.Fatalf("got %d to %q", rec.Code, got)
+	}
+}
+
+func TestRemoteState(t *testing.T) {
+	ready := tailnet.Status{Installed: true, BackendState: "Running", HTTPS: true}
+	noHTTPS, signedOut := ready, ready
+	noHTTPS.HTTPS, signedOut.BackendState = false, "NeedsLogin"
+	cases := []struct {
+		usage state.Usage
+		ts    tailnet.Status
+		want  RemoteState
+	}{
+		{state.UsageHome, ready, RemoteOff},
+		{"", ready, RemoteStarting},
+		{state.UsageAnywhere, ready, RemoteStarting},
+		{state.UsageAnywhere, noHTTPS, RemoteNoHTTPS},
+		{state.UsageAnywhere, signedOut, RemoteSignedOut},
+		{state.UsageAnywhere, tailnet.Status{}, RemoteNoTailscale},
+	}
+	for _, c := range cases {
+		if got := remoteState(c.usage, c.ts, nil); got != c.want {
+			t.Errorf("usage %q, %+v: got %s, want %s", c.usage, c.ts, got, c.want)
+		}
+	}
+}
+
+func TestGuideHasPanelCode(t *testing.T) {
+	rec := httptest.NewRecorder()
+	testServer().LocalHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/guide", nil))
+	var got struct {
+		Links map[string]string
+		QR    map[string][]string
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Links["panel"] != "https://host.example.ts.net:47900" || len(got.QR["panel"]) == 0 || len(got.QR["tailscale"]) == 0 {
+		t.Fatalf("unexpected guide: %+v", got)
 	}
 }
 
@@ -153,5 +249,20 @@ func TestOwners(t *testing.T) {
 	got = Owners(state.State{}, tailnet.Status{OwnerLogin: "c@example.com"})
 	if !reflect.DeepEqual(got, []string{"c@example.com"}) {
 		t.Fatalf("got %v", got)
+	}
+}
+
+func TestRoleRequestValidation(t *testing.T) {
+	h := testServer().LocalHandler()
+	for body, want := range map[string]int{
+		`{"name":"TV","role":"root"}`: http.StatusBadRequest,
+		`not json`:                    http.StatusBadRequest,
+		`{"name":"TV","role":"tv"}`:   http.StatusServiceUnavailable,
+	} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/clients/role", strings.NewReader(body)))
+		if rec.Code != want {
+			t.Errorf("%s: got %d, want %d", body, rec.Code, want)
+		}
 	}
 }

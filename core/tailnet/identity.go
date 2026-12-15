@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 )
 
@@ -28,7 +27,7 @@ func Whois(ctx context.Context, remoteAddr string) (Identity, error) {
 	if !ok {
 		return Identity{}, ErrNotInstalled
 	}
-	out, err := exec.CommandContext(ctx, bin, "whois", "--json", remoteAddr).Output()
+	out, err := command(ctx, bin, "whois", "--json", remoteAddr).Output()
 	if err != nil {
 		return Identity{}, fmt.Errorf("tailscale whois %s: %w", remoteAddr, err)
 	}
@@ -71,7 +70,7 @@ func Cert(ctx context.Context, dnsName, dir string) (certFile, keyFile string, e
 	}
 	certFile = filepath.Join(dir, dnsName+".crt")
 	keyFile = filepath.Join(dir, dnsName+".key")
-	cmd := exec.CommandContext(ctx, bin, "cert", "--cert-file", certFile, "--key-file", keyFile, dnsName)
+	cmd := command(ctx, bin, "cert", "--cert-file", certFile, "--key-file", keyFile, dnsName)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return "", "", fmt.Errorf("tailscale cert: %w: %s", err, out)
 	}
