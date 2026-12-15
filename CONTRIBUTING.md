@@ -1,0 +1,61 @@
+# Contributing to Orrery
+
+Thank you for helping. This is where each kind of contribution starts:
+
+| Contribution | Start here |
+| --- | --- |
+| Bugs and ideas | [Open an issue](https://github.com/yulunwang/orrery/issues) |
+| Vulnerabilities | [Security](SECURITY.md) |
+| Add-ons | Pull request |
+| Translations | Pull request |
+| Changes to the core | [Open an issue](https://github.com/yulunwang/orrery/issues) to discuss them. The maintainers implement them. |
+
+Code, comments, commits and issues are in English.
+
+## Add-ons
+
+An add-on lives in `addons/<platform>/<feature>` and follows the
+[add-on protocol](sdk/PROTOCOL.md). The [SDK](sdk) has helpers for Go.
+
+- Mark commands that change a device with `"writes": true`, and offer a way to
+  undo them.
+- Keep add-ons general: no names, addresses or serial numbers of real devices,
+  also in tests.
+- Test without a device.
+
+## Translations
+
+A language is one file in [`core/words`](core/words), which maps each English
+text to its translation, and one README in [`docs/readme`](docs/readme).
+
+To correct a text, change the part after the colon. Keep placeholders such as
+`{name}` as they are.
+
+To add a language:
+
+1. Copy `core/words/de.json` to `<code>.json` and translate it. `"language"` is
+   the language's name for itself.
+2. Add it to `[Languages]` in [`installer/orrery.iss`](installer/orrery.iss).
+3. Run `go test ./core/...`, which lists every text that is missing.
+4. Translate the README, and add the language to the row of links in each one.
+
+Write for someone at home, not for a technician: short sentences and everyday
+words.
+
+## Building
+
+Orrery needs the version of [Go](https://go.dev) that `go.mod` names.
+
+```
+go test ./...
+go build -o dist/bin/orrery.exe ./cmd/orrery
+go build -ldflags "-H windowsgui" -o dist/bin/orrery-desktop.exe ./cmd/orrery-desktop
+```
+
+[Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 builds the installer:
+
+```
+iscc installer\orrery.iss
+```
+
+`core` depends on Go's standard library only, which a test enforces.

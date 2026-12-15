@@ -1,0 +1,82 @@
+# Security
+
+A PC that streams holds everything its owner does on it. Orrery is designed so
+that only the owner's devices reach it, each with no more access than it needs.
+
+## Reporting a vulnerability
+
+Report vulnerabilities in private through
+[GitHub Security Advisories](https://github.com/yulunwang/orrery/security/advisories/new),
+with the impact and the steps to reproduce it. Fixes are released for the latest
+version.
+
+## Network exposure
+
+| Component | Reachable from |
+| --- | --- |
+| Orrery's local API | A socket in the user's folder. It has no port, so web pages and other computers cannot reach it. |
+| Orrery's page on a phone | The owner's tailnet, over HTTPS, when it is turned on. Orrery verifies the caller's identity with Tailscale and never relies on request headers. |
+| The streaming engine | The home network and the tailnet, for paired devices. A firewall rule blocks IPv6 addresses from the internet. |
+| The engine's settings page | The PC itself. |
+
+Orrery does not need port forwarding. Away from home, devices connect through
+Tailscale.
+
+## Permissions
+
+Pairing needs a code that the device shows. Each device then has one of these
+roles:
+
+| Role | Watch and open apps | Gamepad | Touch and mouse | Keyboard |
+| --- | :-: | :-: | :-: | :-: |
+| See and use a gamepad | ✓ | ✓ | | |
+| See and tap | ✓ | | ✓ | |
+| Only see | ✓ | | | |
+| Full control | ✓ | ✓ | ✓ | ✓ |
+
+No role grants access to the clipboard, file transfer or server commands.
+**Disconnect all and lock** ends every session at once and keeps all devices out
+until the owner unlocks the PC.
+
+## Credentials and data
+
+- The engine's login and Orrery's access token are encrypted with the Windows
+  Data Protection API. The token covers only the calls that Orrery makes.
+- The connection to the engine uses HTTPS with a pinned certificate.
+- Session history and the audit log of add-ons stay on the PC. Orrery has no
+  telemetry.
+
+## Supply chain
+
+- Vibepollo is downloaded from its GitHub releases and installed only if its
+  SHA-256 matches the one built into Orrery.
+- Tailscale and adb are installed with winget, at the owner's request.
+- Releases are built by GitHub Actions from the tagged source, with build
+  provenance.
+
+### Verify a download
+
+With the [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify OrrerySetup.exe --repo yulunwang/orrery
+```
+
+## Add-ons
+
+Only the add-ons that ship with Orrery run, and only on devices that the owner
+allows them for. A command that changes a device waits for the owner's approval,
+shows exactly what it will do, and expires after 30 minutes. Add-ons run with
+the rights of the Windows user.
+
+## Scope
+
+These are outside of what Orrery can enforce:
+
+- Programs that run as the same Windows user have that user's access.
+- The tailnet is as secure as its accounts. Use two-factor authentication.
+- A paired device keeps its role until it is removed. If one is lost, remove it
+  or lock the PC.
+- Add-ons for Android TV use USB debugging, which the TV offers to its network
+  and confirms with a prompt. Turn it off when no add-on needs it.
+- The streaming engine is maintained by the Vibepollo project.
