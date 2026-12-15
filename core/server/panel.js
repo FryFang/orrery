@@ -4,12 +4,14 @@
 // that or the owner's place in it changes.
 
 const onHost = !!window.orreryStart;
+// match returns the language for a locale, as words.Match does.
+const match = l => /^zh-(hant|tw|hk|mo)\b/i.test(l) ? "zh-tw" : l.toLowerCase().split("-")[0];
 // The system's languages come in order of preference. English needs no words.
 const lang = setup.settings.language !== "auto" ? setup.settings.language
-  : (navigator.languages || []).map(l => l.toLowerCase().split("-")[0]).find(l => l === "en" || setup.words[l]) || "en";
+  : (navigator.languages || []).map(match).find(l => l === "en" || setup.words[l]) || "en";
 const words = setup.words[lang] || {};
 // Dates and times follow the region too, where the system gives one.
-const locale = (navigator.languages || []).find(l => l.toLowerCase().split("-")[0] === lang) || lang;
+const locale = (navigator.languages || []).find(l => match(l) === lang) || lang;
 document.documentElement.lang = lang;
 document.documentElement.dataset.theme = setup.settings.theme !== "auto" ? setup.settings.theme
   : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";

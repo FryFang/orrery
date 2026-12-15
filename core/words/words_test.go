@@ -38,7 +38,7 @@ func TestLanguagesAreComplete(t *testing.T) {
 }
 
 func TestMatch(t *testing.T) {
-	for locale, want := range map[string]string{"zh-CN": "zh", "zh_Hant_TW": "zh", "ZH": "zh", "en-GB": "en", "tlh": "en", "": "en"} {
+	for locale, want := range map[string]string{"zh-CN": "zh", "zh-Hans-HK": "zh", "zh_Hant_TW": "zh-tw", "zh-HK": "zh-tw", "ZH": "zh", "zh-SG": "zh", "pt-PT": "pt", "de-AT": "de", "en-GB": "en", "tlh": "en", "": "en"} {
 		if got := Match(locale); got != want {
 			t.Errorf("%q: got %q, want %q", locale, got, want)
 		}

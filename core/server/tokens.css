@@ -80,3 +80,8 @@
   line-height: 20px;
   font-weight: 400;
 }
+
+/* The fonts above have Chinese characters in their simplified forms. */
+:root:lang(zh-tw) { --font-display: "Fraunces", "Noto Serif TC", "PMingLiU", Georgia, serif; --font-sans: "IBM Plex Sans", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif; }
+:root:lang(ja) { --font-display: "Fraunces", "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif; --font-sans: "IBM Plex Sans", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+:root:lang(ko) { --font-display: "Fraunces", "Noto Serif KR", "Batang", "AppleMyungjo", Georgia, serif; --font-sans: "IBM Plex Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }

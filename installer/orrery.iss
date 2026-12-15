@@ -45,7 +45,14 @@ SetupLogging=yes
 ; install window has its own texts.
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "zh"; MessagesFile: "ChineseSimplified.isl"
+Name: "zh_tw"; MessagesFile: "ChineseTraditional.isl"
 
 [Files]
 Source: "{#Bin}\orrery.exe"; DestDir: "{app}"; Flags: ignoreversion

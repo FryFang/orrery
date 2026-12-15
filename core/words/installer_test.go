@@ -14,7 +14,9 @@ func TestInstallerHasEveryLanguage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, l := range Languages() {
-		if !strings.Contains(string(script), `Name: "`+l.Code+`"; MessagesFile:`) {
+		// Inno Setup allows no hyphen in a name.
+		name := strings.ReplaceAll(l.Code, "-", "_")
+		if !strings.Contains(string(script), `Name: "`+name+`"; MessagesFile:`) {
 			t.Errorf("installer/orrery.iss has no entry for %q", l.Code)
 		}
 	}

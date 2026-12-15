@@ -7,6 +7,7 @@ import (
 	"embed"
 	"encoding/json"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -64,9 +65,16 @@ func Known(code string) bool {
 	return ok || code == English
 }
 
+// traditional matches the Chinese locales that use traditional characters.
+var traditional = regexp.MustCompile(`^zh-(hant|tw|hk|mo)\b`)
+
 // Match returns the language that fits a locale such as "zh-CN", or English.
+// The panel does the same for its browser.
 func Match(locale string) string {
 	locale = strings.ToLower(strings.ReplaceAll(locale, "_", "-"))
+	if traditional.MatchString(locale) {
+		return "zh-tw"
+	}
 	for locale != "" {
 		if _, ok := All[locale]; ok {
 			return locale
