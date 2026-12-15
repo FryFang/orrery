@@ -135,8 +135,8 @@ func TestRolesNeverGrantDangerousPermsToScreens(t *testing.T) {
 	if Roles["tv"]&(PermKeyboard|PermMouse) != 0 {
 		t.Error("tv role must not grant keyboard or mouse")
 	}
-	if Roles["monitor"] != PermView {
-		t.Error("monitor role must be view-only")
+	if Roles["monitor"]&(PermKeyboard|PermMouse|PermTouch|PermController) != 0 {
+		t.Error("monitor role must not control the PC")
 	}
 }
 
@@ -185,5 +185,13 @@ func TestRoleOf(t *testing.T) {
 	}
 	if RoleOf(PermView|PermKeyboard) != "" {
 		t.Error("a custom mask matched a role")
+	}
+}
+
+func TestEveryRoleCanOpenTheDesktop(t *testing.T) {
+	for name, p := range Roles {
+		if need := PermList | PermView | PermLaunch; p&need != need {
+			t.Errorf("%s cannot start a stream", name)
+		}
 	}
 }

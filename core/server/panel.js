@@ -322,7 +322,7 @@ const hero = (title, text, ...actions) => el("div", "hero",
 const roles = {
   tv: [say("See and use a gamepad"), say("For a TV. No keyboard or mouse.")],
   mobile: [say("See and tap"), say("For a phone or tablet. Tapping works the PC.")],
-  monitor: [say("Only see"), say("An extra screen. It cannot do anything on the PC.")],
+  monitor: [say("Only see"), say("An extra screen. It cannot control the PC.")],
   pc: [say("Full control"), say("Keyboard and mouse, for anything. Only for a computer you trust.")],
 };
 

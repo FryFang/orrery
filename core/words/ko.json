@@ -15,7 +15,7 @@
   "See and tap": "화면과 터치",
   "For a phone or tablet. Tapping works the PC.": "휴대폰이나 태블릿용입니다. 터치로 PC를 조작합니다.",
   "Only see": "화면만",
-  "An extra screen. It cannot do anything on the PC.": "추가 화면으로 씁니다. PC를 조작할 수 없습니다.",
+  "An extra screen. It cannot control the PC.": "추가 화면으로 씁니다. PC를 조작할 수 없습니다.",
   "Full control": "전체 제어",
   "Keyboard and mouse, for anything. Only for a computer you trust.": "키보드와 마우스로 무엇이든 할 수 있습니다. 믿을 수 있는 컴퓨터에만 허용하세요.",
   "This PC": "이 PC",

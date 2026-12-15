@@ -29,10 +29,11 @@ const (
 
 // Roles maps each client role to the permissions it is granted at pairing.
 // Moonlight on phones sends taps as mouse input, so mobile includes the mouse.
+// Every role can launch, because a device needs that to open the desktop.
 var Roles = map[string]Perm{
 	"tv":      PermController | PermList | PermView | PermLaunch,
 	"pc":      PermController | PermMouse | PermKeyboard | PermList | PermView | PermLaunch,
-	"monitor": PermView,
+	"monitor": PermList | PermView | PermLaunch,
 	"mobile":  PermTouch | PermMouse | PermList | PermView | PermLaunch,
 }
 
