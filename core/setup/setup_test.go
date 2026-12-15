@@ -209,6 +209,8 @@ func TestSetupAndUninstall(t *testing.T) {
 		t.Fatal("state file contains the admin password in plain text")
 	}
 
+	// An update leaves starting at sign-in as the owner set it.
+	m.autostart = false
 	again, err := Execute(ctx, &Run{Sys: m}, observe, SetupPlan, Options{Confirm: func(s Step) bool {
 		t.Errorf("a second setup run wanted to apply %s", s.ID)
 		return false
@@ -217,6 +219,7 @@ func TestSetupAndUninstall(t *testing.T) {
 		t.Fatalf("second run: manual=%+v err=%v", again, err)
 	}
 
+	m.autostart = true
 	if _, err := Execute(ctx, &Run{Sys: m}, observe, UninstallPlan, Options{}); err != nil {
 		t.Fatalf("uninstall: %v", err)
 	}

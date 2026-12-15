@@ -1,13 +1,17 @@
 //go:build windows
 
 // Command orrery-desktop is Orrery's desktop app: a tray icon that runs the
-// background service, and a panel window opened from it.
+// background service, and a panel window opened from it. Without arguments it
+// opens the panel; "background" only shows the icon, and "add" opens the panel
+// to add a device.
 package main
 
 import (
 	"log"
 	"os"
 	"path/filepath"
+
+	"github.com/yulunwang/orrery/core/words"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -34,7 +38,7 @@ func main() {
 	}
 	if err != nil {
 		logger.Print(err)
-		messageBox("Orrery", err.Error())
+		messageBox("Orrery", words.Translate(systemLanguage(), err.Error()))
 		code = 1
 	}
 	os.Exit(code)

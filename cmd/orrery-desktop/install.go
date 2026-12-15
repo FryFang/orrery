@@ -52,7 +52,7 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 		},
 	})
 	if w == nil {
-		return 1, errors.New("Orrery needs the Microsoft Edge WebView2 Runtime. Install it from Microsoft, then run this again.")
+		return 1, errNoWebView
 	}
 	defer w.Destroy()
 	w.SetSize(int(920*scale), int(640*scale), webview2.HintFixed)

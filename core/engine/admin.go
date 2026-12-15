@@ -47,7 +47,7 @@ var ErrCertMismatch = errors.New("engine certificate does not match the pinned f
 var ErrUnauthorized = errors.New("the engine rejected the credentials")
 
 // ErrNoPendingPair means the engine had no pairing request matching the PIN.
-var ErrNoPendingPair = errors.New("no device is waiting to pair with that PIN")
+var ErrNoPendingPair = errors.New("these digits do not match, or the device stopped waiting. Enter the ones Moonlight shows now")
 
 // Client is a paired device as the engine reports it.
 type Client struct {

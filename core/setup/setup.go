@@ -30,7 +30,7 @@ const (
 )
 
 // Autostart controls whether the desktop app at App starts when the user signs
-// in.
+// in. It then only shows its icon.
 type Autostart struct {
 	Sys System
 	App string
@@ -44,7 +44,7 @@ func (a Autostart) Enabled() bool {
 // SetEnabled turns starting at sign-in on or off.
 func (a Autostart) SetEnabled(on bool) error {
 	if on {
-		return a.Sys.Exec(context.Background(), "reg", "add", runKey, "/v", runValue, "/t", "REG_SZ", "/d", `"`+a.App+`"`, "/f")
+		return a.Sys.Exec(context.Background(), "reg", "add", runKey, "/v", runValue, "/t", "REG_SZ", "/d", `"`+a.App+`" background`, "/f")
 	}
 	return a.Sys.Exec(context.Background(), "reg", "delete", runKey, "/v", runValue, "/f")
 }
@@ -416,21 +416,23 @@ func SetupPlan(h Host, r *Run) []Step {
 			return state.Save(h.StatePath, h.State)
 		},
 	})
+	if h.DesktopExe != "" {
+		steps = append(steps, Step{
+			ID: "desktop.autostart", Title: "Start the Orrery desktop app when you sign in",
+			// An update keeps the owner's choice. The shortcut comes last, so it
+			// tells an update from a first setup.
+			Done: h.Autostart || h.StartMenuLink != "" && fileExists(h.StartMenuLink),
+			apply: func(context.Context) error {
+				return Autostart{r.Sys, h.DesktopExe}.SetEnabled(true)
+			},
+		})
+	}
 	if h.DesktopExe != "" && h.StartMenuLink != "" {
 		steps = append(steps, Step{
 			ID: "desktop.shortcut", Title: "Add Orrery to the Start menu",
 			Done: fileExists(h.StartMenuLink),
 			apply: func(ctx context.Context) error {
 				return r.Sys.Exec(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", shortcutScript(h.StartMenuLink, h.DesktopExe))
-			},
-		})
-	}
-	if h.DesktopExe != "" {
-		steps = append(steps, Step{
-			ID: "desktop.autostart", Title: "Start the Orrery desktop app when you sign in",
-			Done: h.Autostart,
-			apply: func(context.Context) error {
-				return Autostart{r.Sys, h.DesktopExe}.SetEnabled(true)
 			},
 		})
 	}

@@ -120,7 +120,7 @@ func engineChecks(in Input) []Check {
 	var checks []Check
 	if in.EngineErr != nil {
 		checks = append(checks, newCheck("engine.reachable", Fail, "No streaming engine answered on 127.0.0.1:{port}.",
-			"Install Vibepollo, or start its service if it is installed.", "port", strconv.Itoa(in.EnginePort)))
+			"Restart this PC. If that does not help, run OrrerySetup again.", "port", strconv.Itoa(in.EnginePort)))
 	} else {
 		checks = append(checks, newCheck("engine.reachable", OK, "The streaming engine on {host} is running (version {version}).", "", "host", in.Engine.HostName, "version", in.Engine.AppVersion))
 		if ready := in.Engine.VirtualDisplayDriverReady; ready != nil {

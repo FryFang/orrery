@@ -12,7 +12,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sync"
 	"syscall"
 	"time"
 	"unsafe"
@@ -27,8 +26,13 @@ import (
 )
 
 // runTray runs the background service and the tray icon until the user quits. It
-// also opens the panel if open is "open", or to add a device if it is "add".
-func runTray(logger *log.Logger, open string) {
+// also opens the panel, unless opening is "background". If the icon is there
+// already, it does only that.
+func runTray(logger *log.Logger, opening string) {
+	if _, first := claim("OrreryTray"); !first {
+		openPanel(logger, opening)
+		return
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {
 		program, err := orreryProgram()
@@ -45,7 +49,7 @@ func runTray(logger *log.Logger, open string) {
 			logger.Printf("service stopped: %v", err)
 		}
 	}()
-	systray.Run(func() { onTrayReady(ctx, logger, open) }, cancel)
+	systray.Run(func() { onTrayReady(ctx, logger, opening) }, cancel)
 }
 
 // orreryProgram is the orrery program beside this one, which runs add-ons.
@@ -65,8 +69,7 @@ func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
 	systray.AddSeparator()
 	quit := systray.AddMenuItem("", "")
 
-	panel := &panelLauncher{logger: logger}
-	systray.SetOnTapped(func() { panel.open("") })
+	systray.SetOnTapped(func() { openPanel(logger, "") })
 
 	show := func(st trayStatus) {
 		set := func(item *systray.MenuItem, title, tooltip string) {
@@ -86,12 +89,7 @@ func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
 		systray.SetTooltip("Orrery: " + words.Translate(st.language, st.title))
 	}
 	show(trayStatus{title: "Starting…", icon: iconReady, language: systemLanguage()})
-	switch opening {
-	case "open":
-		panel.open("")
-	case "add":
-		panel.open("add")
-	}
+	openPanel(logger, opening)
 
 	go func() {
 		tick := time.NewTicker(5 * time.Second)
@@ -103,9 +101,9 @@ func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
 			case <-ctx.Done():
 				return
 			case <-open.ClickedCh:
-				panel.open("")
+				openPanel(logger, "")
 			case <-settings.ClickedCh:
-				panel.open("settings")
+				openPanel(logger, "settings")
 			case <-lock.ClickedCh:
 				path := "/v1/lock"
 				if st.locked {
@@ -202,69 +200,21 @@ func post(ctx context.Context, path string) error {
 	return nil
 }
 
-// panelLauncher opens the panel window in its own process, one at a time.
-type panelLauncher struct {
-	logger *log.Logger
-	mu     sync.Mutex
-	proc   *os.Process
-	ended  chan struct{}
-}
-
-// open shows the panel on a page, or as it is. An open panel comes to the
-// front; it is opened anew to get to a page.
-func (p *panelLauncher) open(page string) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.proc != nil {
-		select {
-		case <-p.ended:
-		default:
-			if page == "" && bringToFront(p.proc.Pid) {
-				return
-			}
-			p.proc.Kill()
-			<-p.ended
-		}
+// openPanel shows the panel on a page, or as it is when page is empty. It does
+// nothing when page is "background".
+func openPanel(logger *log.Logger, page string) {
+	if page == "background" || page == "" && raisePanel() {
+		return
 	}
 	exe, err := os.Executable()
 	if err != nil {
-		p.logger.Print(err)
+		logger.Print(err)
 		return
 	}
 	cmd := exec.Command(exe, "panel", page)
 	if err := cmd.Start(); err != nil {
-		p.logger.Printf("opening the panel: %v", err)
+		logger.Printf("opening the panel: %v", err)
 		return
 	}
-	p.proc, p.ended = cmd.Process, make(chan struct{})
-	go func(ended chan struct{}) {
-		cmd.Wait()
-		close(ended)
-	}(p.ended)
-}
-
-// bringToFront raises the panel window of process pid, and reports whether it
-// has one.
-func bringToFront(pid int) bool {
-	user32 := syscall.NewLazyDLL("user32.dll")
-	title, _ := syscall.UTF16PtrFromString(panelTitle)
-	const swRestore = 9
-	// Other programs' windows can have the same title.
-	var window uintptr
-	for {
-		window, _, _ = user32.NewProc("FindWindowExW").Call(0, window, 0, uintptr(unsafe.Pointer(title)))
-		if window == 0 {
-			return false
-		}
-		var owner uint32
-		user32.NewProc("GetWindowThreadProcessId").Call(window, uintptr(unsafe.Pointer(&owner)))
-		if int(owner) == pid {
-			break
-		}
-	}
-	if minimized, _, _ := user32.NewProc("IsIconic").Call(window); minimized != 0 {
-		user32.NewProc("ShowWindow").Call(window, swRestore)
-	}
-	user32.NewProc("SetForegroundWindow").Call(window)
-	return true
+	go cmd.Wait()
 }

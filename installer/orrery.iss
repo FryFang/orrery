@@ -149,10 +149,11 @@ begin
     Exit;
   if Update or (Ended = InstallDone) or (Ended = InstallAddDevice) then
   begin
+    Args := 'background';
     if Ended = InstallAddDevice then
       Args := 'add'
     else if Ended = InstallOpen then
-      Args := 'open';
+      Args := '';
     ExecAsOriginalUser(ExpandConstant('{app}\orrery-desktop.exe'), Args, '', SW_SHOWNORMAL, ewNoWait, Code);
   end
   else

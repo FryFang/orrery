@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"time"
 	"unsafe"
@@ -21,10 +22,17 @@ import (
 // panelTitle is the panel window's title.
 const panelTitle = "Orrery"
 
+var errNoWebView = errors.New("Orrery needs the Microsoft Edge WebView2 Runtime. Install it from Microsoft, then try again.")
+
 // runPanel shows the panel window on one of its pages. The page reaches the
 // service only through the bound orreryStart function, which forwards to the
 // local socket, so no port is opened on this machine.
 func runPanel(scale float64, page string) error {
+	// The claim belongs to the thread that makes it.
+	runtime.LockOSThread()
+	if !claimPanel(page) {
+		return nil
+	}
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		return err
@@ -45,7 +53,7 @@ func runPanel(scale float64, page string) error {
 		},
 	})
 	if w == nil {
-		return errors.New("Orrery needs the Microsoft Edge WebView2 Runtime. Install it from Microsoft, then open Orrery again.")
+		return errNoWebView
 	}
 	defer w.Destroy()
 
@@ -99,7 +107,6 @@ func runPanel(scale float64, page string) error {
 // instead of being bitmap-scaled by Windows, and returns the system scale
 // factor for sizing the window.
 func enableHighDPI() float64 {
-	user32 := syscall.NewLazyDLL("user32.dll")
 	const perMonitorAwareV2 = ^uintptr(3) // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 (-4)
 	user32.NewProc("SetProcessDpiAwarenessContext").Call(perMonitorAwareV2)
 	if dpi, _, _ := user32.NewProc("GetDpiForSystem").Call(); dpi > 0 {
@@ -119,5 +126,5 @@ func messageBox(title, text string) {
 	t, _ := syscall.UTF16PtrFromString(title)
 	m, _ := syscall.UTF16PtrFromString(text)
 	const mbIconError = 0x10
-	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), mbIconError)
+	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), mbIconError)
 }

@@ -34,6 +34,9 @@ function drawing(...paths) {
   return el("span", "pic", s);
 }
 
+// offline tells a missing connection apart from other failures.
+const offline = text => /dial tcp|no such host|timeout|timed out|connection (was )?(reset|refused)|TLS handshake|network is unreachable/i.test(text);
+
 const go = next => { page = next; draw(); };
 
 function usagePage() {
@@ -89,7 +92,7 @@ function workingPage() {
 
 function failedPage() {
   return [el("h1", "", t("That did not work")), el("p", "lead", t("Nothing is lost. Try again, and Orrery goes on where it stopped.")),
-    el("div", "note", el("span", "name", t("What went wrong")), el("p", "", failure)),
+    el("div", "note", el("span", "name", t("What went wrong")), el("p", "", offline(failure) ? t("The download did not work. Check this PC's internet connection.") : language === "en" ? failure : t("The details, in English:") + " " + failure)),
     el("div", "foot", button("Close", "quiet", () => window.orreryFinish("later")), button("Try again", "", install))];
 }
 
@@ -99,6 +102,7 @@ function donePage() {
       el("div", "foot", button("Close", "quiet", () => window.orreryFinish("later")), button("Open Orrery", "", () => window.orreryFinish("open")))];
   }
   return [el("h1", "", t("Orrery is ready")), el("p", "lead", t("Add your first device now. It takes about 3 minutes, and Orrery guides you through it.")),
+    el("p", "lead", t("To open Orrery later, use the Start menu or its icon next to the clock.")),
     left.includes("tailscale.signin") ? el("div", "note", el("span", "name", t("For use away from home")), el("p", "", t("Sign in to Tailscale on this PC first. You find it next to the clock."))) : null,
     el("div", "foot", button("Later", "quiet", () => window.orreryFinish("later")), button("Add a device", "", () => window.orreryFinish("add")))];
 }

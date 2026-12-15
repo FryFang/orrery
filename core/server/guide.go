@@ -19,6 +19,8 @@ var Links = map[string]string{
 	"adb-terms":     "https://developer.android.com/studio/terms",
 	"tailscale":     tailnet.DownloadURL,
 	"tailscale-dns": tailnet.DNSSettingsURL,
+	"releases":      "https://github.com/yulunwang/orrery/releases/latest",
+	"issues":        "https://github.com/yulunwang/orrery/issues",
 }
 
 // homeAddress is this PC's address on the home network, which Moonlight takes

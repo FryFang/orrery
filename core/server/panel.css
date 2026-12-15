@@ -1,4 +1,7 @@
 * { box-sizing: border-box; }
+/* The page is as wide as the window, so that a scroll bar does not move it. */
+html { overflow-x: hidden; }
+body { width: 100vw; }
 html, body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-sans); }
 [data-theme="dark"] { color-scheme: dark; }
 [data-theme="light"] { color-scheme: light; }
@@ -28,6 +31,7 @@ nav button[aria-current="page"] { color: var(--ink); background: var(--surface-r
 
 .hero { display: flex; align-items: center; gap: 16px; margin: 28px 0 20px; }
 .hero h1, .wizard h1, .empty h1 { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.hero .sub { margin-top: 4px; }
 .hero > .actions { margin-left: auto; }
 h2 { font-size: 17px; line-height: 24px; margin: 28px 0 10px; }
 
@@ -65,6 +69,7 @@ button.add { border-style: dashed; border-color: var(--border-strong); backgroun
 
 .wizard { max-width: 560px; margin: 24px auto 0; }
 .wizard h1 { font-size: 26px; margin: 0 0 8px; }
+.wizard h1 + .stack { margin-top: 18px; }
 .wizard .lead { font-size: 16px; line-height: 26px; color: var(--ink-muted); margin: 0 0 20px; }
 .place { min-height: 104px; }
 .place .name { font-size: 20px; line-height: 28px; }
@@ -76,7 +81,7 @@ p.notice { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background
 .progress { display: flex; gap: 8px; margin: 0 0 22px; }
 .progress i { height: 4px; flex: 1; border-radius: 2px; background: var(--orbit); }
 .progress i.on { background: var(--brass); }
-.pin { display: flex; gap: 10px; border: 0; padding: 0; margin: 0; }
+.pin { display: flex; gap: 10px; min-width: 0; border: 0; padding: 0; margin: 0; }
 .pin input { width: 60px; height: 68px; text-align: center; font-size: 28px; font-family: var(--font-mono); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-raised); color: var(--ink); }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .field input { height: 46px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 0 12px; background: var(--surface-raised); color: var(--ink); font-size: 16px; }
@@ -85,6 +90,8 @@ p.notice { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background
 .qr { width: 148px; height: 148px; flex: none; background: #ffffff; border: 1px solid var(--orbit); border-radius: var(--radius-md); }
 .tick { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--signal-ok); color: var(--surface-raised); font-weight: 700; }
 .tick.bad { background: var(--signal-fail); }
+.tick.small { width: 24px; height: 24px; font-size: 13px; }
+.dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--signal-fail); vertical-align: middle; }
 
 select.pick { min-width: 170px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); padding: 0 10px; }
 .switch { width: 48px; height: 28px; flex: none; border: 0; border-radius: 14px; background: var(--border-strong); position: relative; }
