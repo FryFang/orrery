@@ -122,11 +122,7 @@ func engineChecks(in Input) []Check {
 		checks = append(checks, newCheck("engine.reachable", Fail, "No streaming engine answered on 127.0.0.1:{port}.",
 			"Install Vibepollo, or start its service if it is installed.", "port", strconv.Itoa(in.EnginePort)))
 	} else {
-		summary := "The streaming engine on {host} is idle (version {version})."
-		if in.Engine.Streaming() {
-			summary = "The streaming engine on {host} is streaming (version {version})."
-		}
-		checks = append(checks, newCheck("engine.reachable", OK, summary, "", "host", in.Engine.HostName, "version", in.Engine.AppVersion))
+		checks = append(checks, newCheck("engine.reachable", OK, "The streaming engine on {host} is running (version {version}).", "", "host", in.Engine.HostName, "version", in.Engine.AppVersion))
 		if ready := in.Engine.VirtualDisplayDriverReady; ready != nil {
 			c := newCheck("engine.virtual-display", OK, "The virtual display driver is ready.", "")
 			if !*ready {

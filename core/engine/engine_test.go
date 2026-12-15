@@ -16,7 +16,7 @@ func TestParseServerInfo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.HostName != "GAMING-PC" || s.AppVersion != "7.1.431.-1" || s.Streaming() {
+	if s.HostName != "GAMING-PC" || s.AppVersion != "7.1.431.-1" {
 		t.Fatalf("unexpected info: %+v", s)
 	}
 	if s.VirtualDisplayDriverReady == nil || !*s.VirtualDisplayDriverReady {
@@ -29,7 +29,7 @@ func TestParseServerInfoWithoutOptionalFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !s.Streaming() || s.VirtualDisplayDriverReady != nil {
+	if s.HostName != "GAMING-PC" || s.VirtualDisplayDriverReady != nil {
 		t.Fatalf("unexpected info: %+v", s)
 	}
 }

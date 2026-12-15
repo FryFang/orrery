@@ -9,6 +9,9 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/tailnet"
 )
 
 // Session is one time a device streamed.
@@ -21,6 +24,8 @@ type Session struct {
 	Width  int        `json:"width,omitempty"`
 	Height int        `json:"height,omitempty"`
 	FPS    int        `json:"fps,omitempty"`
+	// Route is set if the stream went over the tailnet.
+	Route *tailnet.Route `json:"route,omitempty"`
 }
 
 // Sessions is the history of sessions, kept in a file.
@@ -91,19 +96,51 @@ func (s *Sessions) end(client string, at time.Time) bool {
 	return changed
 }
 
-// settle closes sessions left open when the engine streams to nobody.
-func (s *Sessions) settle(now time.Time) {
+// resumeTime is how soon a device has to come back for its session to go on.
+const resumeTime = time.Minute
+
+// follow brings the sessions up to date with what the engine streams now. The
+// engine reports only the first start and the last end of an app, not when a
+// device leaves in between or comes back. clientOf finds a device by its name.
+func (s *Sessions) follow(active []engine.Stream, clientOf func(name string) string, now time.Time) {
+	const starting = 30 * time.Second // the start event comes before the stream
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	const starting = 30 * time.Second // the event can come before the stream
-	for _, x := range s.list {
-		if x.End == nil && now.Sub(x.Start) < starting {
-			return
+	changed := false
+	its := func(x *Session, a engine.Stream) bool { return x.Name == a.Device || x.Client == clientOf(a.Device) }
+	for i := range s.list {
+		x := &s.list[i]
+		if x.End == nil && now.Sub(x.Start) >= starting && !slices.ContainsFunc(active, func(a engine.Stream) bool { return its(x, a) }) {
+			x.End, changed = &now, true
 		}
 	}
-	if s.end("", now) {
+	for _, a := range active {
+		last := -1
+		for i := range s.list {
+			if its(&s.list[i], a) {
+				last = i
+			}
+		}
+		client := clientOf(a.Device)
+		switch {
+		case last >= 0 && s.list[last].End == nil:
+		case last >= 0 && now.Sub(*s.list[last].End) < resumeTime:
+			s.list[last].End, changed = nil, true
+		case client != "":
+			s.list = append(s.list, Session{Client: client, Name: a.Device, Start: now, Width: a.Width, Height: a.Height, FPS: a.FPS})
+			changed = true
+		}
+	}
+	if changed {
 		s.save()
 	}
+}
+
+// streaming reports whether any session is open.
+func (s *Sessions) streaming() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.ContainsFunc(s.list, func(x Session) bool { return x.End == nil })
 }
 
 // of returns a client's open session and its last finished one.
@@ -122,6 +159,65 @@ func (s *Sessions) of(client string) (active, last *Session) {
 		}
 	}
 	return active, nil
+}
+
+// routeTime is how long after its start a session's route is looked for. A
+// picture that does not change sends too little to tell.
+const routeTime = 2 * time.Minute
+
+// noteRoute finds the route of the session that runs now, unless it is known.
+func (s *Sessions) noteRoute(now time.Time, find func() (tailnet.Route, bool)) {
+	open := func() *Session {
+		for i := range s.list {
+			if x := &s.list[i]; x.End == nil && x.Route == nil && now.Sub(x.Start) < routeTime {
+				return x
+			}
+		}
+		return nil
+	}
+	s.mu.Lock()
+	x := open()
+	s.mu.Unlock()
+	if x == nil {
+		return
+	}
+	route, ok := find() // takes seconds
+	if !ok {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if x := open(); x != nil {
+		x.Route = &route
+		s.save()
+	}
+}
+
+// routeAt returns the route client had at a time, if it is known.
+func (s *Sessions) routeAt(client string, at time.Time) *tailnet.Route {
+	const slack = 30 * time.Second // the engine starts counting a little later
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := len(s.list) - 1; i >= 0; i-- {
+		x := s.list[i]
+		if x.Client == client && !at.Before(x.Start.Add(-slack)) && (x.End == nil || !at.After(x.End.Add(slack))) {
+			return x.Route
+		}
+	}
+	return nil
+}
+
+// names returns every name a client had while it streamed.
+func (s *Sessions) names(client string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var names []string
+	for _, x := range s.list {
+		if x.Client == client && x.Name != "" && !slices.Contains(names, x.Name) {
+			names = append(names, x.Name)
+		}
+	}
+	return names
 }
 
 // recent returns the latest n sessions, newest first.

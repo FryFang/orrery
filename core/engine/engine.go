@@ -23,17 +23,14 @@ import (
 const DefaultPort = 47989
 
 // ServerInfo is the public host description served at /serverinfo. Fields
-// that only some engines report are pointers and stay nil when absent.
+// that only some engines report are pointers and stay nil when absent. Its
+// state is left out: engines tell only paired clients whether they stream.
 type ServerInfo struct {
 	HostName                  string `xml:"hostname" json:"hostName"`
 	AppVersion                string `xml:"appversion" json:"appVersion"`
-	State                     string `xml:"state" json:"state"`
 	VirtualDisplayCapable     *bool  `xml:"VirtualDisplayCapable" json:"virtualDisplayCapable,omitempty"`
 	VirtualDisplayDriverReady *bool  `xml:"VirtualDisplayDriverReady" json:"virtualDisplayDriverReady,omitempty"`
 }
-
-// Streaming reports whether a client session is active.
-func (s ServerInfo) Streaming() bool { return s.State == "SUNSHINE_SERVER_BUSY" }
 
 var client = &http.Client{Timeout: 3 * time.Second}
 

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/tailnet"
 )
 
 // When a device disconnects, the engine keeps what it streamed open, and with
@@ -53,7 +54,8 @@ func (p *paused) waiting() string {
 	return p.app
 }
 
-// watchPaused gives the PC its screens back after a device has left.
+// watchPaused gives the PC its screens back after a device has left, and notes
+// how a device that streams is connected.
 func (s *Server) watchPaused(ctx context.Context, logger *log.Logger) {
 	tick := time.NewTicker(pausedPoll)
 	defer tick.Stop()
@@ -67,13 +69,42 @@ func (s *Server) watchPaused(ctx context.Context, logger *log.Logger) {
 		if err != nil {
 			continue
 		}
+		s.followStreams(ctx, admin)
 		running, err := admin.Running(ctx)
-		if err != nil || !s.paused.see(running, time.Now()) {
+		if err != nil {
+			continue
+		}
+		if !s.paused.see(running, time.Now()) {
 			continue
 		}
 		if err := admin.CloseApp(ctx); err != nil {
 			logger.Printf("ending the paused desktop: %v", err)
 		}
+	}
+}
+
+// followStreams brings the session history up to date.
+func (s *Server) followStreams(ctx context.Context, admin *engine.Admin) {
+	active, err := admin.ActiveStreams(ctx)
+	if err != nil {
+		return
+	}
+	var clients []engine.Client
+	if len(active) > 0 {
+		if clients, err = admin.Clients(ctx); err != nil {
+			return
+		}
+	}
+	s.Sessions.follow(active, func(name string) string {
+		for _, c := range clients {
+			if c.Name == name {
+				return c.UUID
+			}
+		}
+		return ""
+	}, time.Now().UTC())
+	if len(active) > 0 && s.Route != nil {
+		s.Sessions.noteRoute(time.Now(), func() (tailnet.Route, bool) { return s.Route(ctx) })
 	}
 }
 

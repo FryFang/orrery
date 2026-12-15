@@ -378,9 +378,8 @@ function deviceState(d) {
 }
 
 function quality(s) {
-  if (!s.height) return "";
-  const size = s.height >= 2160 ? "4K" : s.height + "p";
-  return s.fps ? size + " " + fill("{n} fps", { n: s.fps }) : size;
+  const size = !s.height ? "" : s.height >= 2160 ? "4K" : s.height + "p";
+  return [size && s.fps ? size + " " + fill("{n} fps", { n: s.fps }) : size, s.route && !s.route.near ? t("away from home") : ""].filter(Boolean).join(" · ");
 }
 
 function when(iso) {
@@ -460,15 +459,66 @@ const leaving = {
   pc: say("Windows: Ctrl + Alt + Shift + Q. Mac: Control + Option + Shift + Q."),
 };
 
+// verdicts are the one-line answers to why a stream is slow.
+const verdicts = {
+  pc: say("It is this PC"),
+  network: say("It is the network"),
+  device: say("This PC and the network are fine"),
+};
+
+const partNames = { "stream.pc": say("This PC"), "stream.network": say("Network"), "stream.device": say("Device") };
+
+// connection says how a stream went over the tailnet. Delays are in
+// nanoseconds.
+const connection = r => t("Connection: ") + t(r.relay ? "over a Tailscale server" : "direct")
+  + (r.delay ? " · " + fill("{ms} ms there and back", { ms: Math.round(r.delay / 1e6) }) : "");
+
+// openDiagnosis looks for what slows down a device's stream.
+function openDiagnosis(d) {
+  let found = null, error = "";
+  const look = async () => {
+    found = null;
+    error = "";
+    drawSheet();
+    try {
+      found = await get("/v1/devices/" + encodeURIComponent(d.id) + "/diagnosis");
+    } catch (e) {
+      error = e.message;
+    }
+    drawSheet();
+  };
+  const again = () => el("div", "", button("Check again", "quiet", "diagnose again", look));
+  openSheet(fill("{name}: slow or choppy?", { name: d.name }), () => {
+    if (error) return [el("p", "fail", sentence(error)), again()];
+    if (!found) return [el("p", "", t("Checking…"))];
+    if (!found.part) {
+      return [el("p", "", t("Not enough to go by yet.")), el("p", "sub", t("Stream for half a minute, and move something on the screen meanwhile. Then check again, also while it streams.")), again()];
+    }
+    const s = found.session;
+    return [
+      el("h3", "", t(verdicts[found.part])),
+      el("p", "sub", (s.end ? fill("About the stream from {time}", { time: when(s.start) }) : t("About the stream that runs now")) + " · " + quality(s)),
+      s.route ? el("p", "sub", connection(s.route)) : null,
+      el("div", "parts", ...found.checks.map(c => el("div", "part",
+        el("span", "tick" + (c.level === "ok" ? c.id === "stream.device" ? " unknown" : "" : " bad"), c.level !== "ok" ? "!" : c.id === "stream.device" ? "?" : "✓"),
+        el("div", "", el("div", "name", t(partNames[c.id])), el("div", "", fill(c.summaryText, c.args || {})),
+          c.fixText ? el("div", "sub", fill(c.fixText, c.args || {})) : null)))),
+      again(),
+    ];
+  });
+  look();
+}
+
 function screenSection(d) {
+  const slow = row(t("Slow or choppy?"), t("Find out if it is this PC, the network or the device."), button("Find out", "quiet", "diagnose", () => openDiagnosis(d)));
   const leave = row(t("How to leave the stream"), t(leaving[d.type] || leaving.tv));
-  if (d.screen === undefined) return [el("h2", "", t("While streaming")), el("div", "card", leave)];
+  if (d.screen === undefined) return [el("h2", "", t("While streaming")), el("div", "card", slow, leave)];
   const chosen = d.screen || status.screen;
   return [
     el("h2", "", t("How it shows this PC")),
     options(say("How it shows this PC"), screens, Object.keys(screens), chosen, screen => { if (screen !== chosen || !d.screen) change(d, "screen", { screen }); }),
     d.active ? el("p", "sub", t("A change takes effect the next time it connects.")) : null,
-    el("div", "card", leave,
+    el("div", "card", slow, leave,
       d.type === "pc" && d.role === "pc" && chosen === "extend" ? row(t("See the PC’s other screen"),
         t("While streaming, press Ctrl + Alt + Shift + F1 for the first screen and F2 for the second. On a Mac, Alt is Option.")) : null),
   ];

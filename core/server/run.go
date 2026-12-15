@@ -38,6 +38,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		Gather:       doctor.Gather,
 		Admin:        openAdmin,
 		Whois:        tailnet.Whois,
+		Route:        tailnet.StreamRoute,
 		Owners:       func() []string { return Owners(loadState(), remote.tailnet()) },
 		StatePath:    state.Path,
 		Remote:       remote.Status,

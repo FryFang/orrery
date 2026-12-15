@@ -133,12 +133,11 @@ func trayState(ctx context.Context) trayStatus {
 	}
 	defer resp.Body.Close()
 	var status struct {
-		Locked  bool `json:"locked"`
-		Waiting int  `json:"waiting"`
-		Engine  *struct {
-			State string `json:"state"`
-		} `json:"engine"`
-		Settings state.Settings `json:"settings"`
+		Locked    bool           `json:"locked"`
+		Waiting   int            `json:"waiting"`
+		Streaming bool           `json:"streaming"`
+		Engine    *struct{}      `json:"engine"`
+		Settings  state.Settings `json:"settings"`
 	}
 	if json.NewDecoder(resp.Body).Decode(&status) != nil {
 		return st
@@ -154,7 +153,7 @@ func trayState(ctx context.Context) trayStatus {
 		st.title, st.icon = "Locked: paired devices are blocked", iconLocked
 	case status.Engine == nil:
 		st.title = "Streaming engine not running"
-	case status.Engine.State == "SUNSHINE_SERVER_BUSY":
+	case status.Streaming:
 		st.title, st.icon = "Streaming", iconStreaming
 	default:
 		st.title, st.icon = "Ready", iconReady

@@ -26,6 +26,8 @@ type Server struct {
 	Admin  func() (*engine.Admin, error)
 	Whois  func(ctx context.Context, remoteAddr string) (tailnet.Identity, error)
 	Owners func() []string
+	// Route finds how the running stream reaches a device on the tailnet.
+	Route func(context.Context) (tailnet.Route, bool)
 	// StatePath locates the state file that records locked clients.
 	StatePath func() (string, error)
 	// Remote reports on the tailnet panel; UsageChanged makes it catch up
@@ -118,7 +120,7 @@ func (s *Server) requireOwner(next http.Handler) http.Handler {
 func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 	in := s.Gather(r.Context())
 	st := s.state()
-	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "settings": st.Settings.WithDefaults(), "remote": s.Remote(), "phoneAddress": phoneAddress(in.Tailnet, in.Config), "paused": s.paused.waiting(), "screen": in.Config.Screen()}
+	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "settings": st.Settings.WithDefaults(), "remote": s.Remote(), "phoneAddress": phoneAddress(in.Tailnet, in.Config), "paused": s.paused.waiting(), "screen": in.Config.Screen(), "streaming": s.Sessions.streaming()}
 	if s.Addons != nil {
 		v["waiting"] = len(s.Addons.waiting())
 	}
@@ -126,9 +128,6 @@ func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 		v["engineError"] = in.EngineErr.Error()
 	} else {
 		v["engine"] = in.Engine
-		if !in.Engine.Streaming() {
-			s.Sessions.settle(time.Now().UTC())
-		}
 	}
 	writeJSON(w, http.StatusOK, v)
 }

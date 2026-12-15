@@ -26,6 +26,7 @@ Commands:
   lock                          Block every client and end their sessions
   unlock                        Re-enable the clients lock blocked
   device <list|connect|rename|remove>  Manage your devices
+  diagnose <device>             Say why a device's stream is slow: this PC, the network or the device
   addon <list|install|uninstall|guide|run|check>  Manage and run add-ons
   mcp                           Let an AI client use Orrery (Model Context Protocol)
   acl                           Print a Tailscale policy for the streaming ports and the panel
@@ -51,6 +52,7 @@ var commands = map[string]command{
 	"lock":      runLock,
 	"unlock":    runUnlock,
 	"device":    runDevice,
+	"diagnose":  runDiagnose,
 	"addon":     runAddon,
 	"mcp":       runMCP,
 	"acl":       runACL,

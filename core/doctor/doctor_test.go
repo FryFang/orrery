@@ -15,7 +15,7 @@ func healthy() Input {
 	ready := true
 	return Input{
 		Tailnet:    tailnet.Status{Installed: true, BackendState: "Running", DNSName: "pc.example.ts.net.", IPs: []string{"100.64.0.1"}, HTTPS: true},
-		Engine:     engine.ServerInfo{HostName: "PC", AppVersion: "1", State: "SUNSHINE_SERVER_FREE", VirtualDisplayDriverReady: &ready},
+		Engine:     engine.ServerInfo{HostName: "PC", AppVersion: "1", VirtualDisplayDriverReady: &ready},
 		EnginePort: engine.DefaultPort,
 		Config:     engine.Config{Path: "sunshine.conf", Values: map[string]string{"origin_web_ui_allowed": "pc"}},
 	}

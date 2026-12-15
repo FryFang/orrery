@@ -340,3 +340,35 @@ func TestPhoneAddress(t *testing.T) {
 		}
 	}
 }
+
+// TestChecksAreTranslated reads the sentences in the doctor's source, which the
+// panel shows translated.
+func TestChecksAreTranslated(t *testing.T) {
+	files, _ := filepath.Glob("../doctor/*.go")
+	sentence := regexp.MustCompile(`"[A-Z](?:[^"\\]|\\.)* (?:[^"\\]|\\.)*\."`)
+	n := 0
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, q := range sentence.FindAllString(string(src), -1) {
+			text, err := strconv.Unquote(q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			n++
+			for code, known := range words.All {
+				if known[text] == "" {
+					t.Errorf("%s: not translated: %q", code, text)
+				}
+			}
+		}
+	}
+	if n < 40 {
+		t.Fatalf("found only %d sentences in the doctor", n)
+	}
+}

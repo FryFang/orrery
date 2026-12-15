@@ -40,11 +40,7 @@ func runStatus(ctx context.Context, fs *flag.FlagSet, args []string, out output)
 	if in.EngineErr != nil {
 		fmt.Fprintf(w, "Engine     not reachable on port %d\n", in.EnginePort)
 	} else {
-		state := "idle"
-		if in.Engine.Streaming() {
-			state = "streaming"
-		}
-		fmt.Fprintf(w, "Engine     %s  %s  %s\n", in.Engine.HostName, in.Engine.AppVersion, state)
+		fmt.Fprintf(w, "Engine     running  %s  %s\n", in.Engine.HostName, in.Engine.AppVersion)
 	}
 	return 0
 }
@@ -57,18 +53,23 @@ func runDoctor(ctx context.Context, fs *flag.FlagSet, args []string, out output)
 	if *out.json {
 		out.writeJSON(map[string]any{"checks": checks})
 	} else {
-		labels := map[doctor.Level]string{doctor.OK: "OK  ", doctor.Warn: "WARN", doctor.Fail: "FAIL"}
-		for _, c := range checks {
-			fmt.Fprintf(out.stdout, "%s  %s\n", labels[c.Level], c.Summary)
-			if c.Fix != "" {
-				fmt.Fprintf(out.stdout, "      fix: %s\n", c.Fix)
-			}
-		}
+		out.writeChecks(checks, "fix: ")
 	}
 	if doctor.Failed(checks) {
 		return 1
 	}
 	return 0
+}
+
+// writeChecks prints checks, with label in front of what to do.
+func (o output) writeChecks(checks []doctor.Check, label string) {
+	levels := map[doctor.Level]string{doctor.OK: "OK  ", doctor.Warn: "WARN", doctor.Fail: "FAIL"}
+	for _, c := range checks {
+		fmt.Fprintf(o.stdout, "%s  %s\n", levels[c.Level], c.Summary)
+		if c.Fix != "" {
+			fmt.Fprintf(o.stdout, "      %s%s\n", label, c.Fix)
+		}
+	}
 }
 
 func runACL(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {

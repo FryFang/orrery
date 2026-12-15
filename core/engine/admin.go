@@ -29,11 +29,15 @@ var OrreryScopes = []Scope{
 	{Path: "/api/clients/disconnect", Methods: []string{"POST"}},
 	{Path: "/api/session/status", Methods: []string{"GET"}},
 	{Path: "/api/apps/close", Methods: []string{"POST"}},
+	{Path: "/api/history/sessions", Methods: []string{"GET"}},
+	{Path: "/api/history/sessions/active", Methods: []string{"GET"}},
+	{Path: "/api/history/sessions/([A-Fa-f0-9-]+)", Methods: []string{"GET"}},
+	{Path: "/api/host/info", Methods: []string{"GET"}},
 }
 
 // ScopesVersion changes whenever OrreryScopes does, so setup knows to mint a
 // new token.
-const ScopesVersion = 3
+const ScopesVersion = 4
 
 // ErrCertMismatch means the admin endpoint presented a certificate other than
 // the pinned one.

@@ -75,6 +75,45 @@ type addonList struct {
 	Devices []state.Device       `json:"devices"`
 }
 
+// runDiagnose says what slows down a device's stream.
+func runDiagnose(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
+	pos, err := parse(fs, args)
+	if err != nil {
+		return 2
+	}
+	if len(pos) != 1 {
+		return out.fail(errors.New("use: orrery diagnose <device>"))
+	}
+	var list struct {
+		Devices []server.Device `json:"devices"`
+	}
+	if err := callService(ctx, http.MethodGet, "/v1/devices", nil, &list); err != nil {
+		return out.fail(err)
+	}
+	i := slices.IndexFunc(list.Devices, func(d server.Device) bool { return strings.EqualFold(d.Name, pos[0]) })
+	if i < 0 {
+		return out.fail(fmt.Errorf("there is no device named %q", pos[0]))
+	}
+	var d server.StreamDiagnosis
+	if err := callService(ctx, http.MethodGet, "/v1/devices/"+url.PathEscape(list.Devices[i].ID)+"/diagnosis", nil, &d); err != nil {
+		return out.fail(err)
+	}
+	if *out.json {
+		return out.writeJSON(d)
+	}
+	if d.Part == "" {
+		fmt.Fprintln(out.stdout, "Not enough to go by yet. Stream for half a minute, then run this again.")
+		return 0
+	}
+	when := "Streaming now"
+	if d.Session.End != nil {
+		when = "Last stream, " + d.Session.Start.Local().Format("2006-01-02 15:04")
+	}
+	fmt.Fprintf(out.stdout, "%s: %dx%d at %d frames per second\n", when, d.Session.Width, d.Session.Height, d.Session.FPS)
+	out.writeChecks(d.Checks, "")
+	return 0
+}
+
 func runDevice(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
 	pos, err := parse(fs, args)
 	if err != nil {

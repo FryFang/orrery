@@ -16,6 +16,7 @@ import (
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/core/tailnet"
 )
 
 // fakeEngine is an engine with paired clients and one device waiting to pair
@@ -227,12 +228,16 @@ func TestSessions(t *testing.T) {
 	if active == nil || active.FPS != 120 || active.Height != 2160 || last == nil || last.End.Sub(last.Start) != 30*time.Minute {
 		t.Fatalf("active %+v, last %+v", active, last)
 	}
-	s.settle(at.Add(61*time.Minute + 10*time.Second))
+	clientOf := func(string) string { return "" }
+	s.follow(nil, clientOf, at.Add(61*time.Minute+10*time.Second))
 	if active, _ := s.of("phone"); active == nil {
 		t.Fatal("a session that is just starting was ended")
 	}
-	s.settle(at.Add(70 * time.Minute))
 	if active, _ := s.of("tv"); active != nil {
+		t.Fatal("a session was left open while the engine streams nothing")
+	}
+	s.follow(nil, clientOf, at.Add(70*time.Minute))
+	if s.streaming() {
 		t.Fatal("a session was left open while the engine is idle")
 	}
 	if got := s.recent(2); len(got) != 2 || got[0].Client != "phone" {
@@ -291,4 +296,78 @@ func TestScreen(t *testing.T) {
 		t.Fatalf("client after the change: %v", e.clients[0])
 	}
 	ask(t, s, "POST", "/v1/devices/u-tv/screen", `{"screen":"upside-down"}`, http.StatusConflict)
+}
+
+func TestPickStream(t *testing.T) {
+	finished := []engine.Stream{{UUID: "short", Device: "Den", Seconds: 4}, {UUID: "other", Device: "Phone", Seconds: 90}, {UUID: "long", Device: "Old name", Seconds: 90}}
+	names := []string{"Old name", "Den"}
+	if s, live, ok := pickStream(nil, finished, names); !ok || live || s.UUID != "long" {
+		t.Errorf("finished: %+v", s)
+	}
+	if s, live, ok := pickStream([]engine.Stream{{UUID: "now", Device: "Den"}}, finished, names); !ok || !live || s.UUID != "now" {
+		t.Errorf("running: %+v", s)
+	}
+	if s, _, ok := pickStream(nil, finished[:1], names); !ok || s.UUID != "short" {
+		t.Errorf("only a short one: %+v", s)
+	}
+	if _, _, ok := pickStream(nil, finished, []string{"New"}); ok {
+		t.Error("found a stream of another device")
+	}
+}
+
+func TestSessionRoute(t *testing.T) {
+	s := OpenSessions(filepath.Join(t.TempDir(), "sessions.json"))
+	at := time.Date(2026, 1, 1, 20, 0, 0, 0, time.UTC)
+	env := map[string]string{"APOLLO_CLIENT_UUID": "phone"}
+	s.Record(Event{Time: at, Type: "session.start", Env: env})
+	asked := 0
+	find := func(ok bool) func() (tailnet.Route, bool) {
+		return func() (tailnet.Route, bool) { asked++; return tailnet.Route{Device: "phone."}, ok }
+	}
+	s.noteRoute(at.Add(10*time.Second), find(false))
+	s.noteRoute(at.Add(20*time.Second), find(true))
+	s.noteRoute(at.Add(30*time.Second), find(true))
+	if asked != 2 {
+		t.Errorf("looked %d times, want until the route was known", asked)
+	}
+	s.Record(Event{Time: at.Add(10 * time.Minute), Type: "session.end", Env: env})
+	if s.routeAt("phone", at.Add(2*time.Second)) == nil {
+		t.Error("the route was not kept")
+	}
+	if s.routeAt("phone", at.Add(time.Hour)) != nil || s.routeAt("tv", at) != nil {
+		t.Error("took the route of another stream")
+	}
+}
+
+// TestFollow has a device leave and come back, which the engine sends no event
+// for.
+func TestFollow(t *testing.T) {
+	s := OpenSessions(filepath.Join(t.TempDir(), "sessions.json"))
+	at := time.Date(2026, 1, 1, 20, 0, 0, 0, time.UTC)
+	after := func(d time.Duration) time.Time { return at.Add(d) }
+	clientOf := func(name string) string { return map[string]string{"Phone": "phone"}[name] }
+	on := []engine.Stream{{Device: "Phone", Height: 1080, FPS: 60}}
+	s.Record(Event{Time: at, Type: "session.start", Env: map[string]string{"APOLLO_CLIENT_UUID": "phone", "APOLLO_CLIENT_NAME": "Phone"}})
+
+	s.follow(on, clientOf, after(10*time.Minute))
+	if active, _ := s.of("phone"); active == nil || !s.streaming() {
+		t.Fatal("ended a session that goes on")
+	}
+	s.follow(nil, clientOf, after(11*time.Minute))
+	if s.streaming() {
+		t.Fatal("the device left")
+	}
+	s.follow(on, clientOf, after(11*time.Minute+20*time.Second))
+	if active, _ := s.of("phone"); active == nil || !active.Start.Equal(at) || len(s.list) != 1 {
+		t.Fatalf("a short break started a new session: %+v", s.list)
+	}
+	s.follow(nil, clientOf, after(20*time.Minute))
+	s.follow(on, clientOf, after(40*time.Minute))
+	if active, last := s.of("phone"); active == nil || active.Height != 1080 || last == nil || len(s.list) != 2 {
+		t.Fatalf("coming back later: %+v", s.list)
+	}
+	s.follow([]engine.Stream{{Device: "Stranger"}}, clientOf, after(50*time.Minute))
+	if len(s.list) != 2 {
+		t.Fatal("kept a session of an unknown device")
+	}
 }

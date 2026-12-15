@@ -136,3 +136,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
   .tool > .row > :first-child { flex-basis: 100%; }
   .pin input { flex: 1; width: auto; min-width: 0; }
 }
+
+/* Why a stream is slow */
+.parts { display: flex; flex-direction: column; gap: 14px; }
+.part { display: flex; gap: 12px; align-items: flex-start; }
+.part .tick { flex: none; }
+.tick.unknown { background: none; color: var(--ink-muted); border: 1px solid var(--orbit); }
+#sheet h3 { font-family: var(--font-display); font-size: 22px; line-height: 28px; margin: 0; }
