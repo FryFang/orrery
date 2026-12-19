@@ -5,10 +5,13 @@
 package desktop
 
 import (
+	"context"
+	"errors"
 	"log"
 	"os"
 	"path/filepath"
 
+	"github.com/yulunwang/orrery/core/proc"
 	"github.com/yulunwang/orrery/core/words"
 )
 
@@ -41,7 +44,13 @@ func Run(v string, args []string) int {
 	}
 	if err != nil {
 		logger.Print(err)
-		messageBox("Orrery", words.Translate(systemLanguage(), err.Error()))
+		missing := errors.Is(err, errNoWebView)
+		ok := messageBox("Orrery", words.Translate(systemLanguage(), err.Error()), missing)
+		if missing && ok {
+			// Explorer opens the browser as the owner, even when this program
+			// has administrator rights.
+			proc.Command(context.Background(), "explorer.exe", webViewDownload).Run()
+		}
 		code = 1
 	}
 	return code

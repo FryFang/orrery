@@ -155,6 +155,9 @@ type Run struct {
 	Usage          state.Usage
 	restartPending bool
 	retriedRestart bool
+	// windowsRestart means the engine's drivers need Windows to restart.
+	windowsRestart bool
+	observe        func(context.Context) (Host, error)
 }
 
 // Options controls Execute.
@@ -169,6 +172,7 @@ type Options struct {
 // host again after each so every step sees the machine as it now is. Manual
 // steps are left for the user and returned.
 func Execute(ctx context.Context, r *Run, observe func(context.Context) (Host, error), plan Planner, opts Options) ([]Step, error) {
+	r.observe = observe
 	for range 16 {
 		h, err := observe(ctx)
 		if err != nil {
@@ -274,7 +278,7 @@ func SetupPlan(h Host, r *Run) []Step {
 	}
 	steps = append(steps, Step{
 		ID: "engine.install", Title: engineInstallTitle(h),
-		Done:     h.engineInstalled(),
+		Done:     h.engineInstalled() || h.Service != "",
 		Detail:   fmt.Sprintf("Downloads %s and checks its SHA-256 before running it silently.", EngineRelease.URL),
 		elevated: true,
 		apply: func(ctx context.Context) error {
@@ -283,12 +287,30 @@ func SetupPlan(h Host, r *Run) []Step {
 				return err
 			}
 			defer os.Remove(installer)
-			return r.Sys.Exec(ctx, installer, "/qn", "/norestart")
+			err = r.Sys.Exec(ctx, installer, "/qn", "/norestart")
+			if needsRestart(err) {
+				r.windowsRestart = true
+				return nil
+			}
+			return err
+		},
+	}, Step{
+		// A new engine writes its settings when it first starts.
+		ID: "engine.ready", Title: "Wait for the streaming engine",
+		Done: h.engineInstalled(), elevated: true,
+		apply: func(ctx context.Context) error {
+			r.Sys.Exec(ctx, "net", "start", h.Service) // fails when it already runs
+			return waitForSettings(ctx, r.observe)
 		},
 	})
 	if !h.engineInstalled() {
 		return steps
 	}
+	steps = append(steps, Step{
+		ID: "windows.restart", Title: "Restart this PC",
+		Done: !r.windowsRestart, Manual: true,
+		Detail: "The streaming engine's virtual display works after a restart.",
+	})
 
 	conf, confErr := os.ReadFile(h.Config.Path)
 	steps = append(steps, Step{
@@ -617,6 +639,36 @@ func certFingerprint(installDir string) ([32]byte, error) {
 		return [32]byte{}, errors.New("engine certificate is not a PEM certificate")
 	}
 	return sha256.Sum256(block.Bytes), nil
+}
+
+// needsRestart reports whether an installer ended well and asks for a restart
+// of Windows.
+func needsRestart(err error) bool {
+	const successRebootRequired = 3010
+	var exit interface{ ExitCode() int }
+	return errors.As(err, &exit) && exit.ExitCode() == successRebootRequired
+}
+
+// settingsWait is how long a new engine has to write its settings.
+var settingsWait = 90 * time.Second
+
+// waitForSettings waits until the installed engine has written its settings.
+func waitForSettings(ctx context.Context, observe func(context.Context) (Host, error)) error {
+	deadline := time.Now().Add(settingsWait)
+	for {
+		h, err := observe(ctx)
+		if err != nil || h.engineInstalled() {
+			return err
+		}
+		if time.Now().After(deadline) {
+			return errors.New("The streaming engine is installed but has not started. Restart this PC, then run OrrerySetup again.")
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+	}
 }
 
 func waitForEngine(ctx context.Context, port int) error {

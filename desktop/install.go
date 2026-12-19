@@ -41,7 +41,7 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 		return 1, err
 	}
 	defer os.RemoveAll(data)
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
+	w, err := openWebView(webview2.WebViewOptions{
 		DataPath:  data,
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
@@ -52,8 +52,8 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 			IconId: icon.Resource,
 		},
 	})
-	if w == nil {
-		return 1, errNoWebView
+	if err != nil {
+		return 1, err
 	}
 	defer w.Destroy()
 	w.SetSize(int(920*scale), int(640*scale), webview2.HintFixed)

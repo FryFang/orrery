@@ -68,7 +68,7 @@ function enginePage() {
 // parts are what the owner sees of the steps, in their order.
 const parts = [
   ["tailscale.", say("Install Tailscale")],
-  ["engine.install", say("Install the streaming engine")],
+  ["engine.install engine.ready", say("Install the streaming engine")],
   ["engine.admin-page engine.ipv6 engine.hook engine.account", say("Make the streaming engine safe to use")],
   ["engine.restart engine.token", say("Connect Orrery to the streaming engine")],
   ["desktop.", say("Add Orrery to the Start menu")],
@@ -104,6 +104,7 @@ function donePage() {
   return [el("h1", "", t("Orrery is ready")), el("p", "lead", t("Add your first device now. It takes about 3 minutes, and Orrery guides you through it.")),
     el("p", "lead", t("To open Orrery later, use the Start menu or its icon next to the clock.")),
     left.includes("tailscale.signin") ? el("div", "note", el("span", "name", t("For use away from home")), el("p", "", t("Sign in to Tailscale on this PC first. You find it next to the clock."))) : null,
+    left.includes("windows.restart") ? el("div", "note", el("span", "name", t("Restart this PC once")), el("p", "", t("The streaming engine needs it to finish its virtual display. You can add a device before or after."))) : null,
     el("div", "foot", button("Later", "quiet", () => window.orreryFinish("later")), button("Add a device", "", () => window.orreryFinish("add")))];
 }
 

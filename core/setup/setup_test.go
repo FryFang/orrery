@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
@@ -36,7 +37,16 @@ type fakeMachine struct {
 	autostart          bool
 	adminCert          []byte
 	firewallRule       bool
+	// installs counts the engine installations. The engine's settings appear
+	// only after the host was looked at slow more times.
+	installs, slow int
 }
+
+// exitCode is how a program ended.
+type exitCode int
+
+func (c exitCode) Error() string { return fmt.Sprintf("exit status %d", int(c)) }
+func (c exitCode) ExitCode() int { return int(c) }
 
 func (m *fakeMachine) Elevated() bool { return m.elevated }
 
@@ -46,7 +56,8 @@ func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error
 	case name == "winget":
 		m.tailscaleInstalled = true
 	case strings.HasPrefix(filepath.Base(name), "engine-"):
-		m.installEngine()
+		m.installs++
+		return fmt.Errorf("installer: %w", exitCode(3010))
 	case name == "netsh":
 		if args[2] == "add" {
 			conf, _ := os.ReadFile(filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf"))
@@ -79,16 +90,23 @@ func (m *fakeMachine) installEngine() {
 
 func (m *fakeMachine) observe(adminPort int) func(context.Context) (Host, error) {
 	return func(context.Context) (Host, error) {
+		if m.installs > 0 {
+			if m.slow--; m.slow == 0 {
+				m.installEngine()
+			}
+		}
 		h := Host{
 			Tailnet:       tailnet.Status{Installed: m.tailscaleInstalled},
 			AdminPort:     adminPort,
-			Service:       "VibepolloService",
 			Exe:           `C:\Program Files\Orrery\orrery.exe`,
 			StatePath:     filepath.Join(m.dir, "state.json"),
 			DesktopExe:    `C:\Program Files\Orrery\orrery-desktop.exe`,
 			Autostart:     m.autostart,
 			StartMenuLink: filepath.Join(m.dir, "Orrery.lnk"),
 			FirewallRule:  m.firewallRule,
+		}
+		if m.installs > 0 {
+			h.Service = "VibepolloService"
 		}
 		path := filepath.Join(m.dir, "Vibepollo", "config", "sunshine.conf")
 		if data, err := os.ReadFile(path); err == nil {
@@ -147,7 +165,7 @@ func TestSetupAndUninstall(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("setup stores secrets with the Windows Data Protection API")
 	}
-	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true}
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, slow: 3}
 
 	gamestream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `<root status_code="200"><hostname>PC</hostname><state>SUNSHINE_SERVER_FREE</state></root>`)
@@ -180,8 +198,11 @@ func TestSetupAndUninstall(t *testing.T) {
 	if err != nil {
 		t.Fatalf("setup: %v (calls %q)", err, m.calls)
 	}
-	if len(manual) != 1 || manual[0].ID != "tailscale.signin" {
-		t.Fatalf("expected only the Tailscale sign-in left, got %+v", manual)
+	if len(manual) != 2 || manual[0].ID != "tailscale.signin" || manual[1].ID != "windows.restart" {
+		t.Fatalf("expected the Tailscale sign-in and a restart left, got %+v", manual)
+	}
+	if m.installs != 1 {
+		t.Fatalf("the engine was installed %d times", m.installs)
 	}
 
 	h, _ := observe(ctx)
@@ -250,6 +271,16 @@ func TestSetupNeedsElevation(t *testing.T) {
 	}
 	if len(m.calls) != 0 {
 		t.Fatalf("ran commands without elevation: %q", m.calls)
+	}
+}
+
+func TestEngineThatNeverStarts(t *testing.T) {
+	defer func(d time.Duration) { settingsWait = d }(settingsWait)
+	settingsWait = 0
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, installs: 1}
+	_, err := Execute(context.Background(), &Run{Sys: m}, m.observe(0), SetupPlan, Options{})
+	if err == nil || !strings.Contains(err.Error(), "Restart this PC") || m.installs != 1 {
+		t.Fatalf("got %v after %d installations", err, m.installs)
 	}
 }
 

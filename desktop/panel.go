@@ -14,6 +14,7 @@ import (
 	"unsafe"
 
 	webview2 "github.com/jchv/go-webview2"
+	"github.com/jchv/go-webview2/webviewloader"
 
 	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/state"
@@ -23,7 +24,23 @@ import (
 // panelTitle is the panel window's title.
 const panelTitle = "Orrery"
 
-var errNoWebView = errors.New("Orrery needs the Microsoft Edge WebView2 Runtime. Install it from Microsoft, then try again.")
+var errNoWebView = errors.New("Orrery needs Microsoft Edge WebView2, which is missing on this PC. Choose OK to download it from Microsoft. Install it, then try again.")
+
+// webViewDownload is Microsoft's installer for what errNoWebView asks for.
+const webViewDownload = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+
+// openWebView opens a window. It looks for WebView2 first, because the library
+// leaves an empty window behind when it is missing.
+func openWebView(options webview2.WebViewOptions) (webview2.WebView, error) {
+	if version, err := webviewloader.GetInstalledVersion(); err != nil || version == "" {
+		return nil, errNoWebView
+	}
+	w := webview2.NewWithOptions(options)
+	if w == nil {
+		return nil, errNoWebView
+	}
+	return w, nil
+}
 
 // runPanel shows the panel window on one of its pages. The page reaches the
 // service only through the bound orreryStart function, which forwards to the
@@ -42,7 +59,7 @@ func runPanel(scale float64, page string) error {
 	if err != nil {
 		return err
 	}
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
+	w, err := openWebView(webview2.WebViewOptions{
 		DataPath:  filepath.Join(cache, "Orrery", "webview"),
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
@@ -53,8 +70,8 @@ func runPanel(scale float64, page string) error {
 			IconId: icon.Resource,
 		},
 	})
-	if w == nil {
-		return errNoWebView
+	if err != nil {
+		return err
 	}
 	defer w.Destroy()
 
@@ -123,9 +140,22 @@ func openInBrowser(url string) {
 	syscall.NewLazyDLL("shell32.dll").NewProc("ShellExecuteW").Call(0, uintptr(unsafe.Pointer(verb)), uintptr(unsafe.Pointer(target)), 0, 0, swShowNormal)
 }
 
-func messageBox(title, text string) {
+// messageBox shows a message in front of other windows and reports whether the
+// owner chose OK. With ask they can also choose Cancel.
+func messageBox(title, text string, ask bool) bool {
 	t, _ := syscall.UTF16PtrFromString(title)
 	m, _ := syscall.UTF16PtrFromString(text)
-	const mbIconError = 0x10
-	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), mbIconError)
+	const (
+		mbOKCancel      = 0x1
+		mbIconError     = 0x10
+		mbSetForeground = 0x10000
+		mbTopmost       = 0x40000
+		idOK            = 1
+	)
+	flags := uintptr(mbIconError | mbSetForeground | mbTopmost)
+	if ask {
+		flags |= mbOKCancel
+	}
+	choice, _, _ := user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), flags)
+	return choice == idOK
 }
