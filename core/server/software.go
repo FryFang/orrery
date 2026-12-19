@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/yulunwang/orrery/core/doctor"
+	"github.com/yulunwang/orrery/core/proc"
 	"github.com/yulunwang/orrery/core/setup"
 	"github.com/yulunwang/orrery/core/tailnet"
 	"github.com/yulunwang/orrery/core/update"
@@ -17,6 +18,11 @@ import (
 const (
 	softwareEngine    = "engine"
 	softwareTailscale = "tailscale"
+)
+
+var (
+	errInstalled = errors.New("Tailscale is already installed")
+	errInstall   = errors.New("Tailscale could not be installed. Download it from tailscale.com instead")
 )
 
 var errUpdateSlow = errors.New("the update is not finished yet. Look again in a few minutes")
@@ -38,6 +44,11 @@ type SoftwareStatus struct {
 type Software struct {
 	// Update starts the update of each program and waits for it.
 	Update map[string]func(context.Context) error
+	// InstallTailscale installs Tailscale, and Connect turns it on. Connect
+	// returns an address if the owner has to sign in there, which Open opens.
+	InstallTailscale func(context.Context) error
+	Connect          func(context.Context) (signIn string, err error)
+	Open             func(address string) error
 
 	mu   sync.Mutex
 	jobs map[string]SoftwareStatus // only Working, Restart and Error
@@ -45,12 +56,17 @@ type Software struct {
 
 // NewSoftware updates the programs on this PC.
 func NewSoftware() *Software {
-	return &Software{Update: map[string]func(context.Context) error{
-		softwareEngine: setup.UpdateEngine,
-		softwareTailscale: func(ctx context.Context) error {
-			return update.RunElevated(ctx, tailnet.Program(), "update --yes")
+	return &Software{
+		Update: map[string]func(context.Context) error{
+			softwareEngine: setup.UpdateEngine,
+			softwareTailscale: func(ctx context.Context) error {
+				return update.RunElevated(ctx, tailnet.Program(), "update --yes")
+			},
 		},
-	}}
+		InstallTailscale: tailnet.Install,
+		Connect:          tailnet.Connect,
+		Open:             proc.OpenURL,
+	}
 }
 
 // softwareIn lists the programs as in describes them. The engine is only
@@ -109,6 +125,43 @@ func (s *Server) postSoftwareUpdate(w http.ResponseWriter, r *http.Request) {
 		s.Software.end(id, err)
 	}()
 	writeJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
+}
+
+// postTailscaleInstall installs Tailscale. Its progress is that of an update.
+func (s *Server) postTailscaleInstall(w http.ResponseWriter, r *http.Request) {
+	switch {
+	case s.Gather(r.Context()).Tailnet.Installed:
+		writeError(w, http.StatusConflict, errInstalled)
+		return
+	case !s.Software.begin(softwareTailscale):
+		writeError(w, http.StatusConflict, errUpdateBusy)
+		return
+	}
+	ctx := context.WithoutCancel(r.Context())
+	go func() {
+		err := s.Software.InstallTailscale(ctx)
+		// winget can fail after the installation went well.
+		if err != nil && !s.Gather(ctx).Tailnet.Installed {
+			s.Software.end(softwareTailscale, errInstall)
+			return
+		}
+		s.Software.end(softwareTailscale, nil)
+	}()
+	writeJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
+}
+
+// postTailscaleConnect turns Tailscale on and opens the page to sign in at if
+// that is needed.
+func (s *Server) postTailscaleConnect(w http.ResponseWriter, r *http.Request) {
+	address, err := s.Software.Connect(r.Context())
+	if err == nil && address != "" {
+		err = s.Software.Open(address)
+	}
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"signIn": address != ""})
 }
 
 // begin claims Software for the update of a program.

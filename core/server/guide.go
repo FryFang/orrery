@@ -15,11 +15,12 @@ import (
 
 // Links are the outside pages the panel's device guide points to.
 var Links = map[string]string{
-	"moonlight":     "https://moonlight-stream.org",
-	"tailscale":     tailnet.DownloadURL,
-	"tailscale-dns": tailnet.DNSSettingsURL,
-	"releases":      "https://github.com/yulunwang/orrery/releases/latest",
-	"issues":        "https://github.com/yulunwang/orrery/issues",
+	"moonlight":       "https://moonlight-stream.org",
+	"tailscale":       tailnet.DownloadURL,
+	"tailscale-dns":   tailnet.DNSSettingsURL,
+	"tailscale-share": tailnet.MachinesURL,
+	"releases":        "https://github.com/yulunwang/orrery/releases/latest",
+	"issues":          "https://github.com/yulunwang/orrery/issues",
 }
 
 // homeAddress is this PC's address on the home network, which Moonlight takes

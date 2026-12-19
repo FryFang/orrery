@@ -753,6 +753,13 @@ function awayInstallStep(to) {
         : say("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks."), { owner: tn.ownerLogin || t("the one on this PC") }),
         [tv ? null : get("tailscale"), online ? el("p", "sub", fill("Connected now: {names}", { names: online })) : null]],
     ]),
+    el("details", "", el("summary", "", t("Does it belong to someone else?")), el("div", "stack", el("p", "sub", t("They use a Tailscale account of their own. Never sign in to yours on their device.")),
+      steps([
+        [t("Open your list of machines in Tailscale. Find this PC, open its ⋯ menu and choose Share."), [outside("tailscale-share", "Open Tailscale")]],
+        [t("Send them the link. They open it, accept, and sign in to Tailscale on their device."), []],
+        [t("Then go on here. They tell you the 4 digits."), []],
+      ]),
+      el("p", "sub", t("They only reach this PC, not your other devices. Set a time for them at the end, if you like.")))),
     // The digits show up on the device, which may be far from this PC.
     onHost ? el("div", "card notice", row(t("Will you be next to the device, not this PC?"),
       t("The next step shows digits on the device and asks for them here. Open this page on your phone and continue there."),
@@ -1159,7 +1166,8 @@ function statusPage() {
   const remedies = {
     "host.sleep": [t(awakeText), awakeButton],
     "engine.reachable": [t("If it does not start, restart this PC. If that does not help, run OrrerySetup again."), startButton],
-    "tailscale.installed": [t("Install Tailscale on this PC and sign in."), () => link("tailscale")],
+    "tailscale.installed": [t("Devices away from home connect through it."), onHost ? tailscaleControl : () => link("tailscale")],
+    "tailscale.connected": [t("Devices away from home connect through it."), onHost && (status.tailnet || {}).installed ? tailscaleControl : null],
   };
   const view = c => {
     const [text, offer] = c.level !== "ok" && remedies[c.id] || [c.fixText ? fill(c.fixText, c.args || {}) : ""];
@@ -1283,7 +1291,49 @@ function settings() {
 function tailscaleStep() {
   const tn = status.tailnet || {};
   if (tn.backendState === "Running") return [t("Tailscale is connected on this PC."), [], true];
-  return tn.installed ? [t("Open Tailscale on this PC and sign in."), []] : [t("Install Tailscale on this PC and sign in."), [link("tailscale")]];
+  if (!onHost) return tn.installed ? [t("Open Tailscale on this PC and sign in."), []] : [t("Install Tailscale on this PC and sign in."), [link("tailscale")]];
+  return [t(!tn.installed ? "Install Tailscale on this PC." : tn.backendState === "Stopped" ? "Turn Tailscale on on this PC." : "Sign in to Tailscale on this PC. A free account is enough."), [tailscaleControl()]];
+}
+
+// tailscaleSetup is what this page is doing about Tailscale: "installing",
+// "signing in" or nothing, and what went wrong.
+let tailscaleSetup = { doing: "", error: "" };
+
+// tailscaleControl installs Tailscale, signs in to it or turns it on.
+function tailscaleControl() {
+  const tn = status.tailnet || {}, { doing, error } = tailscaleSetup;
+  const run = (now, act) => async () => {
+    tailscaleSetup = { doing: now, error: "" };
+    draw();
+    try {
+      await act();
+      tailscaleSetup.error = "";
+    } catch (e) {
+      tailscaleSetup = { doing: "", error: e.message };
+    }
+    await load();
+    draw();
+  };
+  const install = run("installing", async () => {
+    await post("/v1/tailscale/install");
+    let now;
+    do {
+      await new Promise(r => setTimeout(r, 1500));
+      now = (await get("/v1/software")).tailscale;
+    } while (now.working);
+    if (now.error) throw new Error(now.error);
+    tailscaleSetup.doing = "";
+  });
+  const connect = run("signing in", async () => {
+    if (!(await post("/v1/tailscale/connect")).signIn) tailscaleSetup.doing = "";
+  });
+  const b = !tn.installed ? button("Install", "", "tailscale", install) : button(tn.backendState === "Stopped" ? "Turn it on" : "Sign in", "", "tailscale", connect);
+  // The browser may have been closed, so signing in can start again.
+  b.disabled = doing === "installing";
+  const note = doing === "installing" ? t("Installing. This can take a few minutes. If Windows asks for permission, choose Yes.")
+    : doing === "signing in" && tn.installed ? t("Finish signing in in the browser. This page then goes on by itself.") : "";
+  return el("div", "stack", el("div", "", b), note ? el("p", "sub", note) : null,
+    error ? el("p", "fail", sentence(error)) : null, error && !tn.installed ? link("tailscale") : null);
 }
 
 // tailnetAddress is where devices on other networks find this PC, if they can.

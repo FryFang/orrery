@@ -81,6 +81,8 @@ func (s *Server) LocalHandler() http.Handler {
 	}
 	if s.Software != nil {
 		mux.HandleFunc("POST /v1/software/{id}/update", s.postSoftwareUpdate)
+		mux.HandleFunc("POST /v1/tailscale/install", s.postTailscaleInstall)
+		mux.HandleFunc("POST /v1/tailscale/connect", s.postTailscaleConnect)
 	}
 	return mux
 }

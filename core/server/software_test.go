@@ -97,3 +97,65 @@ func TestSoftware(t *testing.T) {
 		t.Errorf("a failure: %+v", p)
 	}
 }
+
+func TestTailscaleFromThePanel(t *testing.T) {
+	var mu sync.Mutex
+	var in doctor.Input
+	s, _ := newDeviceServer(t)
+	s.Gather = func(context.Context) doctor.Input { mu.Lock(); defer mu.Unlock(); return in }
+	address, opened := "", ""
+	install := errors.New("no winget")
+	s.Software = &Software{
+		InstallTailscale: func(context.Context) error {
+			if install == nil {
+				mu.Lock()
+				defer mu.Unlock()
+				in.Tailnet.Installed = true
+			}
+			return install
+		},
+		Connect: func(context.Context) (string, error) { return address, nil },
+		Open:    func(a string) error { opened = a; return nil },
+	}
+	post := func(h http.Handler, path string) (int, string) {
+		req := httptest.NewRequest("POST", path, nil)
+		req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code, rec.Body.String()
+	}
+	local := s.LocalHandler()
+	wait := func() SoftwareStatus {
+		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+			if p := s.software(t.Context())[softwareTailscale]; !p.Working {
+				return p
+			}
+		}
+		t.Fatal("it never ended")
+		return SoftwareStatus{}
+	}
+	for _, path := range []string{"/v1/tailscale/install", "/v1/tailscale/connect"} {
+		if code, _ := post(s.RemoteHandler([]string{"host"}), path); code < 400 {
+			t.Errorf("a phone could do %s: %d", path, code)
+		}
+	}
+	post(local, "/v1/tailscale/install")
+	if p := wait(); p.Error != errInstall.Error() {
+		t.Errorf("without winget: %+v", p)
+	}
+	install = nil
+	post(local, "/v1/tailscale/install")
+	if p := wait(); p.Error != "" {
+		t.Errorf("installed: %+v", p)
+	}
+	if code, _ := post(local, "/v1/tailscale/install"); code != http.StatusConflict {
+		t.Errorf("installing twice: %d", code)
+	}
+	if code, body := post(local, "/v1/tailscale/connect"); code != http.StatusOK || opened != "" {
+		t.Errorf("already signed in: %d %s, opened %q", code, body, opened)
+	}
+	address = "https://login.tailscale.com/a/1"
+	if code, _ := post(local, "/v1/tailscale/connect"); code != http.StatusOK || opened != address {
+		t.Errorf("signing in: %d, opened %q", code, opened)
+	}
+}

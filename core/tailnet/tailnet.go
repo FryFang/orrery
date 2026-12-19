@@ -23,6 +23,8 @@ import (
 const (
 	DownloadURL    = "https://tailscale.com/download"
 	DNSSettingsURL = "https://login.tailscale.com/admin/dns"
+	// MachinesURL is where they share this host with someone else.
+	MachinesURL = "https://login.tailscale.com/admin/machines"
 )
 
 // Status is the subset of the local node's state that Orrery uses.

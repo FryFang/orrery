@@ -76,7 +76,7 @@ button.add { border-style: dashed; border-color: var(--border-strong); backgroun
 .notice { border: 1px solid var(--brass); }
 p.notice { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background: var(--surface-raised); font-weight: 600; }
 .wizard .steps { margin: 16px 0 20px; }
-#main > .options + .card, #main > .options + .sub, #main > .sub + .card, .wizard > .card + .card { margin-top: 12px; }
+#main > .options + .card, #main > .options + .sub, #main > .sub + .card, .wizard > .card + .card, .wizard > details + .card { margin-top: 12px; }
 .wizard .exact { background: var(--surface-raised); }
 .progress { display: flex; gap: 8px; margin: 0 0 22px; }
 .progress i { height: 4px; flex: 1; border-radius: 2px; background: var(--orbit); }

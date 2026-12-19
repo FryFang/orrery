@@ -246,8 +246,7 @@ func tailscaleSteps(h Host, r *Run) []Step {
 		Done: h.Tailnet.Installed, Manual: r.Usage == "" || r.noTailscale,
 		Detail: "Or download it from https://tailscale.com/download.",
 		apply: func(ctx context.Context) error {
-			r.noTailscale = r.Sys.Exec(ctx, "winget", "install", "--id", "Tailscale.Tailscale", "-e", "--silent",
-				"--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity") != nil
+			r.noTailscale = r.Sys.Exec(ctx, "winget", tailnet.WingetInstall...) != nil
 			return nil
 		},
 	}, {
