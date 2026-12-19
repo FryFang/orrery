@@ -60,7 +60,10 @@ The installer also needs Git Bash and
 installer/build.sh 1.2.3
 ```
 
-A tag such as `v1.2.3` makes GitHub Actions build, attest and publish a release.
+A tag such as `v1.2.3` makes GitHub Actions build, attest, sign and publish a
+release. It signs with the secret `ORRERY_RELEASE_KEY` of the environment
+`release`. `go run ./installer/sign key <file>` makes that key, once. Installed
+copies trust no other key, so keep the file safe and out of the repository.
 
 `go run ./site` writes the website to `dist/site`.
 

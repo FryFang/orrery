@@ -139,8 +139,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
   button.device { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; row-gap: 8px; padding: 14px; align-items: center; }
   button.device .chip { grid-column: 2; justify-self: start; }
   button.add { min-height: 92px; padding: 14px; }
-  .tool > .row { flex-wrap: wrap; }
-  .tool > .row > :first-child { flex-basis: 100%; }
+  .tool > .row, .row.two { flex-wrap: wrap; }
+  .tool > .row > :first-child, .row.two > :first-child { flex-basis: 100%; }
   .pin input { flex: 1; width: auto; min-width: 0; }
 }
 

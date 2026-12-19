@@ -361,6 +361,7 @@ function home() {
     const lock = press("btn danger", "lock", askLock, el("span", "long", t("Disconnect all and lock")), el("span", "short", t("Lock")));
     out.push(hero(t("Ready to connect"), fill("{host} is ready. Open Moonlight on a device to use it.", { host: hostName() }), devices && devices.length ? lock : null));
   }
+  if (status.update && status.update.version) out.push(el("div", "card notice", updateRow()));
   if (status.paused) out.push(pausedCard(status.paused));
   out.push(...(addons.waiting || []).map(approvalCard));
   // A stopped engine is explained above.
@@ -747,7 +748,7 @@ const awakeText = say("Orrery can keep it awake. Its screens still turn off, and
 const awakeButton = () => button("Keep it awake", "", "awake", async () => {
   try {
     const now = await get("/v1/settings");
-    await post("/v1/settings", { language: now.language, theme: now.theme, autostart: now.autostart, keepAwake: true });
+    await post("/v1/settings", { ...now, keepAwake: true });
     saved = null;
   } catch (e) {
     tell(t("That did not work"), sentence(e.message));
@@ -1158,7 +1159,7 @@ async function save(changes) {
   const next = { ...saved, ...changes };
   settingsError = "";
   try {
-    await post("/v1/settings", { language: next.language, theme: next.theme, autostart: next.autostart, keepAwake: next.keepAwake });
+    await post("/v1/settings", next);
     // The page is drawn in one language and theme, so a change needs a new one.
     if (next.language !== saved.language || next.theme !== saved.theme) {
       if (window.orreryReload) window.orreryReload(); else location.reload();
@@ -1229,7 +1230,10 @@ function settings() {
       (devices || []).length ? row(t("Streaming away from home"), t("This is set up for each device. Open the device and look under “Where it works”.")) : null),
     el("h2", "", t("About")),
     el("div", "card", row("Orrery", fill("Version {version}", { version: saved.version || "?" })),
-      row(t("Get the newest version"), t("Download OrrerySetup and run it on the PC. Your devices and settings stay."), outside("releases")),
+      ...(status && status.update ? [updateRow(),
+        row(t("Look for updates every day"), t("Orrery asks GitHub for the newest version. It installs nothing without you."),
+          toggle("update check", say("Look for updates every day"), !saved.noUpdateCheck, on => save({ noUpdateCheck: !on })))]
+        : [row(t("Get the newest version"), t("Download OrrerySetup and run it on the PC. Your devices and settings stay."), outside("releases"))]),
       row(t("Report a problem"), t("On GitHub, where everyone can read it."), outside("issues"))),
   ];
 }
@@ -1251,8 +1255,43 @@ const awayButton = (cls, type) => button("Show me how", cls, "away steps", () =>
 
 const streamFails = say("If Moonlight says “RTSP handshake failed”, delete this PC in Moonlight and add it again with the address Orrery gives the phone.");
 
+const updateWork = {
+  checking: say("Checking…"),
+  downloading: say("Downloading…"),
+  installing: say("If Windows asks for permission, choose Yes. Orrery then closes and opens again."),
+};
+
+// updateRow offers the newest version, or looks for it.
+function updateRow() {
+  const u = status.update, working = !!u.working;
+  const act = path => async () => {
+    try {
+      await post("/v1/update/" + path);
+    } catch {
+      // The row says what went wrong.
+    }
+    await load();
+    while (status.update && status.update.working && !offline) {
+      await new Promise(r => setTimeout(r, 1000));
+      await load();
+    }
+  };
+  const text = working ? t(updateWork[u.working])
+    : u.error ? sentence(u.error)
+      : u.version ? t(!onHost ? "Update it at the PC, because Windows asks for permission there."
+        : status.streaming ? "A device is streaming. Update when it is done." : "It takes about a minute. Your devices and settings stay.")
+        : u.checked ? fill("This is the newest version. Checked {time}.", { time: when(u.checked) }) : t("Not checked yet.");
+  const buttons = u.version ? [outside("releases", "What is new"), onHost ? button("Update", "", "update", act("install")) : null]
+    : [button("Check now", "quiet", "update", act("check"))];
+  for (const b of buttons) if (b && b.dataset.id === "update") b.disabled = working || !!u.version && status.streaming;
+  const r = row(u.version ? fill("Orrery {version} is ready", { version: u.version }) : t("Updates"), text, ...buttons);
+  r.classList.add("two");
+  if (u.error && !working) r.querySelector(".sub").classList.add("fail");
+  return r;
+}
+
 // outside is a button that opens one of the links in the browser.
-const outside = key => button("Open", "quiet", "open " + key, () => { if (window.orreryOpen) window.orreryOpen(key); else window.open(links[key], "_blank", "noopener"); });
+const outside = (key, text) => button(text || "Open", "quiet", "open " + key, () => { if (window.orreryOpen) window.orreryOpen(key); else window.open(links[key], "_blank", "noopener"); });
 
 // addressSteps bring this PC's address into Moonlight on a device. The one for
 // a phone is too long to type, so it is copied on the phone itself.

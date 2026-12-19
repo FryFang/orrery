@@ -46,6 +46,8 @@ until the owner unlocks the PC.
 - The connection to the engine uses HTTPS with a pinned certificate.
 - Session history and the audit log of add-ons stay on the PC. Orrery has no
   telemetry.
+- Once a day Orrery asks GitHub for the newest release. This sends nothing about
+  the PC, and the settings can turn it off.
 
 ## Supply chain
 
@@ -54,6 +56,9 @@ until the owner unlocks the PC.
 - Tailscale is installed with winget, at the owner's request.
 - Releases are built by GitHub Actions from the tagged source, with build
   provenance.
+- Orrery installs an update only when its owner asks for it at the PC, and only
+  if it is signed with the release key. The public half of that key is built
+  into Orrery.
 
 ### Verify a download
 

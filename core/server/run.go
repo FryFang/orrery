@@ -12,6 +12,7 @@ import (
 	"github.com/yulunwang/orrery/core/setup"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/yulunwang/orrery/core/update"
 )
 
 // RunHost serves the local API and, when the owner also uses this host away
@@ -50,6 +51,9 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		Autostart:    autostart,
 		Version:      version,
 	}
+	if source, ok := update.Official(); ok {
+		remote.srv.Updates = &Updates{Source: source, Dir: filepath.Join(dataDir, "update"), Install: update.Install}
+	}
 	logger.Printf("local API on %s", sock)
 
 	ctx, stop := context.WithCancel(ctx)
@@ -60,6 +64,9 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 	}()
 	go remote.srv.watchPaused(ctx, logger)
 	go remote.srv.keepAwake(ctx)
+	if remote.srv.Updates != nil {
+		go remote.srv.watchUpdates(ctx)
+	}
 	err = Serve(ctx, ln, remote.srv.LocalHandler())
 	stop()
 	<-stopped

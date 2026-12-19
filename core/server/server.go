@@ -43,6 +43,8 @@ type Server struct {
 	// Autostart is nil where Orrery has no desktop app to start.
 	Autostart Autostart
 	Version   string
+	// Updates is nil in a build that cannot update itself.
+	Updates *Updates
 
 	// Sessions is the history of sessions.
 	Sessions *Sessions
@@ -72,6 +74,9 @@ func (s *Server) LocalHandler() http.Handler {
 	mux.HandleFunc("POST /v1/events", s.postEvent)
 	mux.HandleFunc("POST /v1/usage", s.postUsage)
 	mux.HandleFunc("POST /v1/engine/start", s.postStartEngine)
+	if s.Updates != nil {
+		mux.HandleFunc("POST /v1/update/install", s.postUpdateInstall)
+	}
 	return mux
 }
 
@@ -96,6 +101,9 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /v1/settings", s.getSettings)
 	mux.HandleFunc("POST /v1/settings", s.postSettings)
 	s.deviceRoutes(mux)
+	if s.Updates != nil {
+		mux.HandleFunc("POST /v1/update/check", s.postUpdateCheck)
+	}
 	if s.Addons != nil {
 		s.addonRoutes(mux)
 	}
@@ -127,6 +135,9 @@ func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 	in := s.Gather(r.Context())
 	st := s.state()
 	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "settings": st.Settings.WithDefaults(), "remote": s.Remote(), "phoneAddress": phoneAddress(in.Tailnet, in.Config), "paused": s.paused.waiting(), "screen": in.Config.Screen(), "streaming": s.Sessions.streaming()}
+	if update := s.Updates.Status(); update != nil {
+		v["update"] = update
+	}
 	if s.Addons != nil {
 		v["waiting"] = len(s.Addons.waiting())
 	}

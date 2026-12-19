@@ -55,6 +55,8 @@ type Settings struct {
 	Theme string `json:"theme,omitempty"`
 	// KeepAwake keeps this PC from going to sleep while it has mains power.
 	KeepAwake bool `json:"keepAwake,omitempty"`
+	// NoUpdateCheck stops Orrery from looking for new releases by itself.
+	NoUpdateCheck bool `json:"noUpdateCheck,omitempty"`
 }
 
 // WithDefaults fills in what the owner has not chosen.
