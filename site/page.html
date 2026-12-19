@@ -10,30 +10,8 @@
 <link rel="canonical" href="{{.Address}}{{.Path .Language.Code}}">
 {{range .Languages}}<link rel="alternate" hreflang="{{$.Tag .Code}}" href="{{$.Address}}{{$.Path .Code}}">
 {{end}}<link rel="alternate" hreflang="x-default" href="{{.Address}}">
-<meta name="color-scheme" content="dark light">
-<link rel="icon" href="{{.Root}}images/icon.png">
-<link rel="stylesheet" href="{{.Root}}style.css">
-</head>
-<body>
-<header class="top">
-  <a class="brand" href="#"><img src="{{.Root}}images/icon.png" width="32" height="32" alt="">Orrery</a>
-  <nav>
-    <a href="#uses">{{.T "Uses"}}</a>
-    <a href="#screens">{{.T "Screens"}}</a>
-    <a href="#ai">{{.T "AI"}}</a>
-    <a href="#security">{{.T "Security"}}</a>
-    <a href="{{.Repository}}">GitHub</a>
-    <details class="languages">
-      <summary aria-label="{{.T "Language"}}">{{.Language.Name}}</summary>
-      <div>
-        {{range .Languages}}<a href="{{if or $.Root (ne .Code "en")}}{{$.Root}}{{$.Path .Code}}{{else}}./{{end}}" lang="{{$.Tag .Code}}"{{if eq .Code $.Language.Code}} aria-current="page"{{end}}>{{.Name}}</a>
-        {{end}}
-      </div>
-    </details>
-  </nav>
-</header>
-
-<main>
+<script type="application/ld+json">{{.Data}}</script>
+{{template "top" .}}<main>
   <section class="hero">
     <img class="planet" src="{{.Root}}images/hero.svg" alt="" width="1280" height="420">
     <h1>{{.T "One PC. Every screen."}}<br>{{.T "And an AI that looks after them."}}</h1>
@@ -178,9 +156,4 @@
   </section>
 </main>
 
-<footer>
-  <p>{{.T "Built on"}} <a href="https://github.com/Nonary/Vibepollo">Vibepollo</a> · <a href="https://moonlight-stream.org">Moonlight</a> · <a href="https://tailscale.com">Tailscale</a></p>
-  <p><a href="{{.Repository}}/blob/main/LICENSE">Apache License 2.0</a> · <a href="{{.Repository}}/blob/main/SECURITY.md">{{.T "Security"}}</a> · <a href="{{.Repository}}/issues">{{.T "Issues"}}</a></p>
-</footer>
-</body>
-</html>
+{{template "bottom" .}}

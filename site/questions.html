@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{.Tag .Language.Code}}">
+{{$q := .Questions}}<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{$q.Title}} · Orrery</title>
+<meta name="description" content="{{$q.Lead}}">
+<meta property="og:title" content="{{$q.Title}} · Orrery">
+<meta property="og:description" content="{{$q.Lead}}">
+<link rel="canonical" href="{{.Address}}{{.Path .Language.Code}}{{.At}}">
+{{range .Languages}}{{if $.HasQuestions .Code}}<link rel="alternate" hreflang="{{$.Tag .Code}}" href="{{$.Address}}{{$.Path .Code}}{{$.At}}">
+{{end}}{{end}}<link rel="alternate" hreflang="x-default" href="{{.Address}}{{.At}}">
+<script type="application/ld+json">{{$q.Data}}</script>
+{{template "top" .}}<main class="questions">
+  <section>
+    <h1>{{$q.Title}}</h1>
+    <p class="lead">{{$q.Lead}}</p>
+    <nav class="contents" aria-label="{{$q.Title}}">
+      {{range $q.Groups}}<div><h2>{{.Title}}</h2><ul>{{range .Items}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul></div>
+      {{end}}
+    </nav>
+  </section>
+  {{range $q.Groups}}<section>
+    <h2>{{.Title}}</h2>
+    {{range .Items}}<article id="{{.ID}}"><h3>{{.Title}}</h3>{{.Answer}}</article>
+    {{end}}
+  </section>
+  {{end}}
+</main>
+
+{{template "bottom" .}}

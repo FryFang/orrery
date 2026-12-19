@@ -1290,6 +1290,7 @@ function settings() {
     el("div", "card",
       row(t("Versions and updates"), "Orrery " + (saved.version || "?") + updatesReady(), button("Open", "quiet", "software", () => go({ page: "software" }))),
       row(t("Report a problem"), t("On GitHub, where everyone can read it."), outside("issues"))),
+    starLine(),
   ];
 }
 
@@ -1706,6 +1707,13 @@ function softwareRow(id, name) {
   r.classList.add("two");
   if (p.error && !p.working) r.querySelector(".sub").classList.add("fail");
   return r;
+}
+
+// starLine asks once, at the very end of the settings.
+function starLine() {
+  const star = el("span", "star-mark", drawing(24, "", ["M12 2.8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.6 9.6l6.6-.8z"], {}));
+  const open = outside("repository", say("A star on GitHub"));
+  return el("div", "star", star, el("p", "sub", t("If Orrery helps you, a star on GitHub helps others find it.")), open);
 }
 
 // outside is a button that opens one of the links in the browser.

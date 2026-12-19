@@ -572,5 +572,7 @@
   "Disconnect": "断开",
   "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery 正以管理员身份运行，手机不能得到这个权限。请退出 Orrery，再从开始菜单打开",
   "Get new versions of the engine early": "抢先使用引擎新版本",
-  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "新版本一通过 Orrery 的自动测试就会提供。不打开的话，会等它正式发布满一周。"
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "新版本一通过 Orrery 的自动测试就会提供。不打开的话，会等它正式发布满一周。",
+  "If Orrery helps you, a star on GitHub helps others find it.": "如果 Orrery 帮到了你，点个星标能让更多人找到它。",
+  "A star on GitHub": "在 GitHub 上点星标"
 }

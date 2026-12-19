@@ -572,5 +572,7 @@
   "Disconnect": "Trennen",
   "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery läuft mit Administratorrechten, die ein Handy nicht bekommen darf. Beende Orrery und öffne es über das Startmenü neu",
   "Get new versions of the engine early": "Neue Versionen der Engine früh erhalten",
-  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery bietet sie an, sobald sie die automatischen Tests bestehen. Sonst wartet es, bis sie eine Woche veröffentlicht sind."
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery bietet sie an, sobald sie die automatischen Tests bestehen. Sonst wartet es, bis sie eine Woche veröffentlicht sind.",
+  "If Orrery helps you, a star on GitHub helps others find it.": "Wenn Orrery dir hilft, hilft ein Stern auf GitHub anderen, es zu finden.",
+  "A star on GitHub": "Ein Stern auf GitHub"
 }

@@ -119,5 +119,6 @@
   "RTX 40 series": "RTX 40 系列",
   "Within a generation, a small card encodes about as fast as a big one. The network and the screen add their own delay. When a stream is slow, Orrery tells you whether it is the PC, the network or the device.": "同一代显卡，入门型号和旗舰的编码速度差不多。网络和屏幕还会带来各自的延迟。串流变慢时，Orrery 会告诉你问题出在主机、网络还是设备。",
   "4K at 120 frames per second": "4K 120 帧",
-  "4K at 60 or 1440p at 120": "4K 60 帧或 1440p 120 帧"
+  "4K at 60 or 1440p at 120": "4K 60 帧或 1440p 120 帧",
+  "Questions": "常见问题"
 }

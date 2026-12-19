@@ -164,3 +164,5 @@ Orrery에는 계정도 원격 분석도 없습니다. 네트워크 노출 범위
 ## 라이선스
 
 [Apache License 2.0](../../LICENSE)
+
+<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Orrery가 도움이 되었다면, GitHub의 별 하나가 다른 사람들이 찾는 데 힘이 됩니다.</p>

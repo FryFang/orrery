@@ -572,5 +572,7 @@
   "Disconnect": "切断",
   "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery が管理者権限で動いています。スマホにこの権限は渡せません。Orrery を終了し、スタートメニューから開き直してください",
   "Get new versions of the engine early": "エンジンの新しいバージョンを早く使う",
-  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery の自動テストに合格すると、すぐに提供します。オフの場合は、正式公開から 1 週間待ちます。"
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery の自動テストに合格すると、すぐに提供します。オフの場合は、正式公開から 1 週間待ちます。",
+  "If Orrery helps you, a star on GitHub helps others find it.": "Orrery がお役に立ったら、GitHub のスターがほかの人に届く助けになります。",
+  "A star on GitHub": "GitHub でスターを付ける"
 }

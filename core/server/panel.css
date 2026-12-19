@@ -204,3 +204,8 @@ input[type="range"] { padding: 0; accent-color: var(--brass); }
 }
 @media (forced-colors: active) { .card, .option, nav, .pad { border: 1px solid; } }
 @media (prefers-reduced-motion: reduce) { button.card { transition: none; } button.card:hover { transform: none; } }
+
+/* The line at the end of the settings */
+.star { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 34px 0 8px; text-align: center; }
+.star-mark { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--on-brass); box-shadow: var(--shine); }
+.star-mark svg { width: 20px; height: 20px; fill: currentColor; }

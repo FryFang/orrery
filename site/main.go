@@ -14,6 +14,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/yulunwang/orrery/core/words"
@@ -24,12 +25,14 @@ const (
 	repository = "https://github.com/yulunwang/orrery"
 )
 
-//go:embed page.html style.css images words pictures
+//go:embed page.html questions.html shared.html style.css images words pictures questions
 var files embed.FS
 
 // page is what the template knows about one language's page.
 type page struct {
 	Language words.Language
+	// At is where the page is within its language: nothing for the first page.
+	At string
 	// Root leads from the page to the start of the site.
 	Root  string
 	words map[string]string
@@ -137,6 +140,54 @@ func drawPictures(out string) error {
 	return nil
 }
 
+// questionsAt is where the questions and answers are within a language.
+const questionsAt = "questions/"
+
+// Home leads to the first page of the page's language.
+func (p page) Home() string {
+	if p.At == "" {
+		return ""
+	}
+	return "../"
+}
+
+// QuestionsLink leads to the questions, which are in English where the page's
+// language does not have them.
+func (p page) QuestionsLink() string {
+	switch {
+	case p.At != "":
+		return "./"
+	case hasQuestions(p.Language.Code):
+		return questionsAt
+	}
+	return p.Root + questionsAt
+}
+
+func (page) HasQuestions(code string) bool { return hasQuestions(code) }
+
+// Same leads to this page in another language, or to the first page there.
+func (p page) Same(code string) string {
+	at := p.At
+	if at != "" && !hasQuestions(code) {
+		at = ""
+	}
+	if to := p.Root + p.Path(code) + at; to != "" {
+		return to
+	}
+	return "./"
+}
+
+// Data describes Orrery to search engines, in the words of schema.org.
+func (p page) Data() (map[string]any, error) {
+	about, err := p.T("One PC. Every screen.")
+	return map[string]any{
+		"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Orrery", "description": about,
+		"operatingSystem": "Windows 10, Windows 11", "applicationCategory": "MultimediaApplication", "isAccessibleForFree": true,
+		"url": address, "downloadUrl": repository + "/releases/latest", "license": "https://www.apache.org/licenses/LICENSE-2.0",
+		"offers": map[string]any{"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+	}, err
+}
+
 func (page) Languages() []words.Language { return words.Languages() }
 func (page) Repository() string          { return repository }
 func (page) Address() string             { return address }
@@ -180,22 +231,43 @@ func main() {
 // build writes the site into out. The pictures it shares with the README come
 // from repo.
 func build(out string, repo fs.FS) error {
-	t, err := template.ParseFS(files, "page.html")
+	first, err := template.ParseFS(files, "page.html", "shared.html")
 	if err != nil {
 		return err
 	}
+	asked, err := template.ParseFS(files, "questions.html", "shared.html")
+	if err != nil {
+		return err
+	}
+	var addresses []string
 	for _, l := range words.Languages() {
 		p, err := newPage(l)
 		if err != nil {
 			return err
 		}
-		var html strings.Builder
-		if err := t.Execute(&html, p); err != nil {
-			return err
+		pages := map[string]*template.Template{"": first}
+		if hasQuestions(l.Code) {
+			pages[questionsAt] = asked
 		}
-		if err := write(out, p.Path(l.Code)+"index.html", []byte(html.String())); err != nil {
-			return err
+		root := p.Root
+		for at, t := range pages {
+			p.At, p.Root = at, root
+			if at != "" {
+				p.Root += "../"
+			}
+			var html strings.Builder
+			if err := t.Execute(&html, p); err != nil {
+				return err
+			}
+			if err := write(out, p.Path(l.Code)+at+"index.html", []byte(html.String())); err != nil {
+				return err
+			}
+			addresses = append(addresses, address+p.Path(l.Code)+at)
 		}
+	}
+	slices.Sort(addresses)
+	if err := write(out, "sitemap.txt", []byte(strings.Join(addresses, "\n")+"\n")); err != nil {
+		return err
 	}
 	copies := []struct {
 		from fs.FS

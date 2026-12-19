@@ -572,5 +572,7 @@
   "Disconnect": "Desconectar",
   "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "O Orrery está em execução com direitos de administrador, que um celular não deve ter. Feche o Orrery e abra de novo pelo menu Iniciar",
   "Get new versions of the engine early": "Receber antes as novas versões do mecanismo",
-  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "O Orrery as oferece assim que passam nos testes automáticos. Caso contrário, espera uma semana após o lançamento."
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "O Orrery as oferece assim que passam nos testes automáticos. Caso contrário, espera uma semana após o lançamento.",
+  "If Orrery helps you, a star on GitHub helps others find it.": "Se o Orrery ajuda você, uma estrela no GitHub ajuda outras pessoas a encontrá-lo.",
+  "A star on GitHub": "Uma estrela no GitHub"
 }

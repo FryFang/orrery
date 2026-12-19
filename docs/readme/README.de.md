@@ -164,3 +164,5 @@ Fehlermeldungen und Ideen sind in den [Issues](https://github.com/yulunwang/orre
 ## Lizenz
 
 [Apache License 2.0](../../LICENSE)
+
+<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Wenn Orrery dir hilft, hilft ein Stern auf GitHub anderen, es zu finden.</p>

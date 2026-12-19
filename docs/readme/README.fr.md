@@ -164,3 +164,5 @@ Les rapports de bugs et les idées sont les bienvenus dans les [Issues](https://
 ## Licence
 
 [Apache License 2.0](../../LICENSE)
+
+<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Si Orrery vous aide, une étoile sur GitHub aide d’autres à le trouver.</p>

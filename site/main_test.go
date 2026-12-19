@@ -42,7 +42,7 @@ func TestSite(t *testing.T) {
 // TestNoUnusedWords finds translations that no page shows any more.
 func TestNoUnusedWords(t *testing.T) {
 	var source []byte
-	for _, name := range []string{"page.html", "pictures/screens.svg", "pictures/parts.svg"} {
+	for _, name := range []string{"page.html", "shared.html", "pictures/screens.svg", "pictures/parts.svg"} {
 		data, err := files.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)

@@ -164,3 +164,5 @@ Orrery 没有账号，也没有遥测。网络暴露范围、权限和下载验�
 ## 许可证
 
 [Apache License 2.0](../../LICENSE)
+
+<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>如果 Orrery 帮到了你，点个星标能让更多人找到它。</p>

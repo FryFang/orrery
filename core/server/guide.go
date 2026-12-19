@@ -21,6 +21,7 @@ var Links = map[string]string{
 	"tailscale-share": tailnet.MachinesURL,
 	"releases":        "https://github.com/yulunwang/orrery/releases/latest",
 	"issues":          "https://github.com/yulunwang/orrery/issues",
+	"repository":      "https://github.com/yulunwang/orrery",
 }
 
 // homeAddress is this PC's address on the home network, which Moonlight takes

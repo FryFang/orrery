@@ -1,0 +1,34 @@
+{{define "top"}}<meta name="color-scheme" content="dark light">
+<link rel="icon" href="{{.Root}}images/icon.png">
+<link rel="stylesheet" href="{{.Root}}style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{.Home}}"><img src="{{.Root}}images/icon.png" width="32" height="32" alt="">Orrery</a>
+  <nav>
+    <a href="{{.Home}}#uses">{{.T "Uses"}}</a>
+    <a href="{{.Home}}#screens">{{.T "Screens"}}</a>
+    <a href="{{.Home}}#ai">{{.T "AI"}}</a>
+    <a href="{{.Home}}#security">{{.T "Security"}}</a>
+    <a href="{{.QuestionsLink}}"{{if .At}} aria-current="page"{{end}}>{{.T "Questions"}}</a>
+    <a href="{{.Repository}}">GitHub</a>
+    <details class="languages">
+      <summary aria-label="{{.T "Language"}}">{{.Language.Name}}</summary>
+      <div>
+        {{range .Languages}}<a href="{{$.Same .Code}}" lang="{{$.Tag .Code}}"{{if eq .Code $.Language.Code}} aria-current="page"{{end}}>{{.Name}}</a>
+        {{end}}
+      </div>
+    </details>
+  </nav>
+</header>
+
+{{end}}
+
+{{define "bottom"}}<footer>
+  <p class="star"><a href="{{.Repository}}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.6 9.6l6.6-.8z"/></svg><span>{{.T "If Orrery helps you, a star on GitHub helps others find it."}}</span></a></p>
+  <p>{{.T "Built on"}} <a href="https://github.com/Nonary/Vibepollo">Vibepollo</a> · <a href="https://moonlight-stream.org">Moonlight</a> · <a href="https://tailscale.com">Tailscale</a></p>
+  <p><a href="{{.QuestionsLink}}">{{.T "Questions"}}</a> · <a href="{{.Repository}}/blob/main/LICENSE">Apache License 2.0</a> · <a href="{{.Repository}}/blob/main/SECURITY.md">{{.T "Security"}}</a> · <a href="{{.Repository}}/issues">{{.T "Issues"}}</a></p>
+</footer>
+</body>
+</html>
+{{end}}

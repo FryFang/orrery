@@ -164,3 +164,5 @@ Orrery にはアカウントもテレメトリーもありません。ネット�
 ## ライセンス
 
 [Apache License 2.0](../../LICENSE)
+
+<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Orrery がお役に立ったら、GitHub のスターがほかの人に届く助けになります。</p>
