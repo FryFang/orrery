@@ -1,0 +1,19 @@
+name: Engine check
+description: Tests a version of the streaming engine with this version of Orrery. It takes the machine over.
+inputs:
+  engine:
+    description: The engine as installer/engines describes it.
+    required: true
+  orrery:
+    description: This version of Orrery.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ENGINE: ${{ inputs.engine }}
+        ORRERY: ${{ inputs.orrery }}
+      run: |
+        go build -trimpath -ldflags "-X main.version=$ORRERY" -o dist/bin/orrery.exe ./cmd/orrery
+        go run ./installer/engines check "$ENGINE"

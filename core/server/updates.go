@@ -125,7 +125,8 @@ func (u *Updates) install(ctx context.Context) error {
 	return u.Install(path, r)
 }
 
-// watchUpdates looks for updates once a day while the owner wants that.
+// watchUpdates looks for updates of Orrery and for tested engine versions once a
+// day while the owner wants that.
 func (s *Server) watchUpdates(ctx context.Context) {
 	for wait := updateDelay; ; wait = updateInterval {
 		select {
@@ -134,12 +135,16 @@ func (s *Server) watchUpdates(ctx context.Context) {
 		case <-time.After(wait):
 		}
 		if !s.state().Settings.NoUpdateCheck {
-			s.Updates.Check(ctx, s.Version) // the panel shows what went wrong
+			s.Software.look(ctx)
+			if s.Updates != nil {
+				s.Updates.Check(ctx, s.Version) // the panel shows what went wrong
+			}
 		}
 	}
 }
 
 func (s *Server) postUpdateCheck(w http.ResponseWriter, r *http.Request) {
+	s.Software.look(r.Context())
 	if err := s.Updates.Check(r.Context(), s.Version); err != nil {
 		writeError(w, http.StatusBadGateway, err)
 		return

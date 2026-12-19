@@ -60,13 +60,19 @@ This is off until the owner turns it on at the PC. A phone cannot turn it on.
 - The connection to the engine uses HTTPS with a pinned certificate.
 - Session history and the audit log of add-ons stay on the PC. Orrery has no
   telemetry.
-- Once a day Orrery asks GitHub for the newest release. This sends nothing about
+- Once a day Orrery asks GitHub for the newest releases. This sends nothing about
   the PC, and the settings can turn it off.
 
 ## Supply chain
 
 - Vibepollo is downloaded from its GitHub releases and installed only if its
-  SHA-256 matches the one built into Orrery.
+  SHA-256 matches the one built into Orrery or the one in a signed list of newer
+  versions.
+- GitHub Actions tests new versions of Vibepollo with Orrery and adds those that
+  pass to that list. The test fails if a permission has changed its meaning. A
+  version reaches everyone a week after its release. The list has a key of its
+  own and can only name installers of Vibepollo's releases. The test does not
+  look for malicious code.
 - Tailscale is installed with winget, at the owner's request.
 - Releases are built by GitHub Actions from the tagged source, with build
   provenance.

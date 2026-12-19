@@ -71,9 +71,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 	go remote.srv.watchPaused(ctx, logger)
 	go remote.srv.watchGuests(ctx, logger)
 	go remote.srv.keepAwake(ctx)
-	if remote.srv.Updates != nil {
-		go remote.srv.watchUpdates(ctx)
-	}
+	go remote.srv.watchUpdates(ctx)
 	err = Serve(ctx, ln, remote.srv.LocalHandler())
 	stop()
 	<-stopped

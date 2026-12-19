@@ -570,5 +570,7 @@
   "Any device that is signed in to your Tailscale account can then move the mouse and type here, as if it sat in front of this PC. Windows still keeps permission prompts and the lock screen to whoever is at the PC.": "登入了你的 Tailscale 帳號的裝置，都能在這裡移動滑鼠和打字，就像坐在電腦前一樣。Windows 的權限確認和鎖定畫面，仍然只有在電腦前的人能操作。",
   "{name} is controlling this PC": "{name} 正在控制這台電腦",
   "Disconnect": "中斷連線",
-  "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery 正以系統管理員身分執行，手機不能得到這個權限。請結束 Orrery，再從開始功能表開啟"
+  "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery 正以系統管理員身分執行，手機不能得到這個權限。請結束 Orrery，再從開始功能表開啟",
+  "Get new versions of the engine early": "搶先使用引擎新版本",
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "新版本一通過 Orrery 的自動測試就會提供。不開啟的話，會等它正式發布滿一週。"
 }

@@ -1660,6 +1660,9 @@ function softwarePage() {
       softwareRow("engine", t("Streaming engine") + (software.engine && software.engine.name ? " · " + software.engine.name : "")),
       softwareRow("tailscale", "Tailscale")),
     el("div", "space"),
+    (software.engine || {}).choice ? el("div", "card", row(t("Get new versions of the engine early"), t("Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week."),
+      toggle("early engine", say("Get new versions of the engine early"), !!saved.earlyEngine, async earlyEngine => { await save({ earlyEngine }); loadSoftware(); }))) : null,
+    el("div", "space"),
     status.update ? el("div", "card", row(t("Look for updates every day"), t("Orrery asks GitHub for its newest version. This sends nothing about your PC."),
       toggle("update check", say("Look for updates every day"), !saved.noUpdateCheck, on => save({ noUpdateCheck: !on })))) : null,
   ];

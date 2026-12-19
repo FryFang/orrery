@@ -1,8 +1,12 @@
-// Sign makes the release key and signs releases with it.
+// Sign makes the keys that Orrery trusts and signs releases.
 //
-//	go run ./installer/sign key <file>       makes a key; keep the file secret
-//	go run ./installer/sign release <x.y.z>  signs dist/OrrerySetup.exe with
-//	                                         $ORRERY_RELEASE_KEY
+//	go run ./installer/sign key release <file>  makes the key for releases
+//	go run ./installer/sign key engines <file>  makes the key for the list of
+//	                                            tested engines
+//	go run ./installer/sign release <x.y.z>     signs dist/OrrerySetup.exe with
+//	                                            $ORRERY_RELEASE_KEY
+//
+// Keep the files with the keys secret.
 package main
 
 import (
@@ -27,28 +31,30 @@ func main() {
 }
 
 func run(args []string) error {
-	if len(args) != 2 {
-		return errors.New("usage: sign key <file> | sign release <x.y.z>")
-	}
-	switch args[0] {
-	case "key":
-		return makeKey(args[1])
-	case "release":
+	if len(args) == 2 && args[0] == "release" {
 		return signRelease(args[1])
 	}
-	return fmt.Errorf("unknown command %q", args[0])
+	if len(args) == 3 && args[0] == "key" && publicKeys[args[1]] != "" {
+		return makeKey(publicKeys[args[1]], args[2])
+	}
+	return errors.New("usage: sign key release|engines <file> | sign release <x.y.z>")
+}
+
+// publicKeys is where Orrery has the public half of each key.
+var publicKeys = map[string]string{
+	"release": filepath.Join("core", "update", "release.pub"),
+	"engines": filepath.Join("core", "setup", "engines.pub"),
 }
 
 // makeKey writes the secret half to file and the public one into Orrery. It
 // replaces neither, because installed copies only trust the key they have.
-func makeKey(file string) error {
-	public := filepath.Join("core", "update", "release.pub")
+func makeKey(public, file string) error {
 	old, err := os.ReadFile(public)
 	if err != nil {
 		return err
 	}
 	if len(strings.TrimSpace(string(old))) > 0 {
-		return errors.New("there is a release key already")
+		return errors.New("there is a key for this already")
 	}
 	pub, key, err := ed25519.GenerateKey(nil)
 	if err != nil {

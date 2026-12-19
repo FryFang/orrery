@@ -58,6 +58,9 @@ type Settings struct {
 	KeepAwake bool `json:"keepAwake,omitempty"`
 	// NoUpdateCheck stops Orrery from looking for new releases by itself.
 	NoUpdateCheck bool `json:"noUpdateCheck,omitempty"`
+	// EarlyEngine offers new versions of the engine as soon as they passed
+	// Orrery's tests.
+	EarlyEngine bool `json:"earlyEngine,omitempty"`
 }
 
 // WithDefaults fills in what the owner has not chosen.

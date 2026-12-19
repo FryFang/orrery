@@ -570,5 +570,7 @@
   "Any device that is signed in to your Tailscale account can then move the mouse and type here, as if it sat in front of this PC. Windows still keeps permission prompts and the lock screen to whoever is at the PC.": "あなたの Tailscale アカウントにサインインしているデバイスなら、この PC の前にいるのと同じように、マウスを動かしたり文字を入力したりできます。Windows の権限の確認とロック画面は、引き続き PC の前にいる人だけが操作できます。",
   "{name} is controlling this PC": "{name} がこの PC を操作しています",
   "Disconnect": "切断",
-  "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery が管理者権限で動いています。スマホにこの権限は渡せません。Orrery を終了し、スタートメニューから開き直してください"
+  "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery が管理者権限で動いています。スマホにこの権限は渡せません。Orrery を終了し、スタートメニューから開き直してください",
+  "Get new versions of the engine early": "エンジンの新しいバージョンを早く使う",
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery の自動テストに合格すると、すぐに提供します。オフの場合は、正式公開から 1 週間待ちます。"
 }

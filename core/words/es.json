@@ -570,5 +570,7 @@
   "Any device that is signed in to your Tailscale account can then move the mouse and type here, as if it sat in front of this PC. Windows still keeps permission prompts and the lock screen to whoever is at the PC.": "Cualquier dispositivo con sesión iniciada en tu cuenta de Tailscale podrá mover el ratón y escribir aquí, como si estuviera delante de este PC. Windows sigue reservando las peticiones de permiso y la pantalla de bloqueo a quien está en el PC.",
   "{name} is controlling this PC": "{name} controla este PC",
   "Disconnect": "Desconectar",
-  "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery se ejecuta con permisos de administrador, que un móvil no debe tener. Cierra Orrery y ábrelo de nuevo desde el menú Inicio"
+  "Orrery is running with administrator rights, which a phone must not get. Quit Orrery and open it again from the Start menu": "Orrery se ejecuta con permisos de administrador, que un móvil no debe tener. Cierra Orrery y ábrelo de nuevo desde el menú Inicio",
+  "Get new versions of the engine early": "Recibir antes las versiones nuevas del motor",
+  "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery las ofrece en cuanto superan sus pruebas automáticas. Si no, espera a que lleven una semana publicadas."
 }

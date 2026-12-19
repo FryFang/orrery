@@ -62,8 +62,22 @@ installer/build.sh 1.2.3
 
 A tag such as `v1.2.3` makes GitHub Actions build, attest, sign and publish a
 release. It signs with the secret `ORRERY_RELEASE_KEY` of the environment
-`release`. `go run ./installer/sign key <file>` makes that key, once. Installed
+`release`. `go run ./installer/sign key release <file>` makes that key, once. Installed
 copies trust no other key, so keep the file safe and out of the repository.
+
+## New versions of the engine
+
+The workflow [`engines`](.github/workflows/engines.yml) runs every day. It tests
+new versions of Vibepollo with the latest release of Orrery on an empty PC and
+publishes those that pass, so that Orrery offers them without a release of its
+own:
+
+- A version that passes goes to everyone who wants new versions early.
+- A stable version goes to everyone once it has been out for a week.
+
+When the test fails, GitHub notifies the maintainers, and the list stays as it
+is. The workflow signs with the secret `ORRERY_ENGINES_KEY` of the environment
+`engines`. `go run ./installer/sign key engines <file>` makes that key, once.
 
 `go run ./site` writes the website to `dist/site`.
 

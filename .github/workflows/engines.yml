@@ -1,0 +1,121 @@
+name: Engine versions
+
+# Tests new versions of the streaming engine with the latest release of Orrery
+# and adds those that pass to the signed list that Orrery reads.
+on:
+  schedule:
+    - cron: "40 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engines
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      orrery: ${{ steps.tag.outputs.orrery }}
+      stable: ${{ steps.next.outputs.stable }}
+      early: ${{ steps.next.outputs.early }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName || true)
+          if [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "orrery=${tag#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "There is no release of Orrery yet."
+          fi
+      - if: steps.tag.outputs.tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+      - if: steps.tag.outputs.tag
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - if: steps.tag.outputs.tag
+        id: next
+        env:
+          ORRERY: ${{ steps.tag.outputs.orrery }}
+        run: go run ./installer/engines next "$ORRERY" | tee -a "$GITHUB_OUTPUT"
+
+  # The engine runs in these two jobs, so they get no secrets, and nothing they
+  # write is used. Only whether they succeed counts.
+  stable:
+    needs: find
+    if: needs.find.outputs.stable
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: ./.github/actions/engine-check
+        with:
+          engine: ${{ needs.find.outputs.stable }}
+          orrery: ${{ needs.find.outputs.orrery }}
+
+  early:
+    needs: find
+    if: needs.find.outputs.early
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: ./.github/actions/engine-check
+        with:
+          engine: ${{ needs.find.outputs.early }}
+          orrery: ${{ needs.find.outputs.orrery }}
+
+  publish:
+    needs: [find, stable, early]
+    if: ${{ !cancelled() && (needs.stable.result == 'success' || needs.early.result == 'success') }}
+    runs-on: ubuntu-latest
+    # Holds the key for the list, which is good for nothing else.
+    environment: engines
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go run ./installer/engines publish
+        env:
+          ORRERY_ENGINES_KEY: ${{ secrets.ORRERY_ENGINES_KEY }}
+          STABLE: ${{ needs.stable.result == 'success' && needs.find.outputs.stable || '' }}
+          EARLY: ${{ needs.early.result == 'success' && needs.find.outputs.early || '' }}
+      # It is a prerelease, so that the latest release stays one of Orrery.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view engines > /dev/null 2>&1 ||
+            gh release create engines --prerelease --latest=false --title "Tested engine versions" --notes "Orrery reads this list. There is nothing to download here."
+          gh release upload engines dist/engines.signed --clobber
