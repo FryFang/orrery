@@ -43,7 +43,7 @@ func runServe(ctx context.Context, fs *flag.FlagSet, args []string, out output) 
 		return out.fail(err)
 	}
 	logger := log.New(out.stderr, "orrery: ", log.LstdFlags)
-	if err := server.RunHost(ctx, logger, version, nil, &server.Addons{Program: exe, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice}); err != nil {
+	if err := server.RunHost(ctx, logger, version, nil, &server.Addons{Program: exe, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice}, nil); err != nil {
 		return out.fail(err)
 	}
 	return 0

@@ -38,6 +38,20 @@ No role grants access to the clipboard, file transfer or server commands.
 **Disconnect all and lock** ends every session at once and keeps all devices out
 until the owner unlocks the PC.
 
+## A phone as touchpad and keyboard
+
+This is off until the owner turns it on at the PC. A phone cannot turn it on.
+
+- Only devices of the owner's Tailscale account can use it, one at a time.
+  Orrery checks that again every few seconds, and the connection is accepted
+  only from Orrery's own page.
+- While a phone controls the PC, a bar at the top of the PC's screen names the
+  phone. Its **Disconnect** button ends the connection and turns this off.
+- It has no more rights than the Windows user's own programs. Permission prompts,
+  the lock screen and windows with administrator rights take no input from it,
+  and it does not work while Orrery itself has administrator rights.
+- Locking the PC in Orrery ends it. What is typed is not logged.
+
 ## Credentials and data
 
 - The engine's login and Orrery's access token are encrypted with the Windows
@@ -80,6 +94,8 @@ the rights of the Windows user.
 These are outside of what Orrery can enforce:
 
 - Programs that run as the same Windows user have that user's access.
+- A phone that may control the PC can do what its Windows user can. Protect it
+  with a screen lock.
 - The tailnet is as secure as its accounts. Use two-factor authentication.
 - The end of a guest's access is kept by Orrery while it runs. If Orrery is not
   running at that time, the access ends as soon as it starts.

@@ -310,11 +310,13 @@ function keepFocus(change) {
 }
 
 function draw() {
-  const pages = { home, device, add, status: statusPage, settings, software: softwarePage };
+  const pages = { home, device, add, status: statusPage, settings, software: softwarePage, control: controlPage };
   const main = document.getElementById("main"), key = JSON.stringify(place);
-  // Keep a form the owner is filling in.
-  if (place.page !== "add" || place.step !== pinPage || main.dataset.place !== key) {
+  // Keep a form the owner is filling in, and what their fingers are on.
+  const filling = place.page === "add" && place.step === pinPage || place.page === "control";
+  if (!filling || main.dataset.place !== key) {
     main.dataset.place = key;
+    document.body.dataset.page = place.page;
     keepFocus(() => main.replaceChildren(...pages[place.page]().filter(Boolean)));
   }
   const current = { status: "status", settings: "settings", software: "settings" }[place.page] || "home";
@@ -329,6 +331,8 @@ function draw() {
       return b;
     })));
   drawSheet();
+  keepControl();
+  fitControl();
 }
 
 const hero = (title, text, ...actions) => el("div", "hero",
@@ -364,6 +368,7 @@ function home() {
   }
   if (status.update && status.update.version) out.push(el("div", "card notice", updateRow()));
   if (status.paused) out.push(pausedCard(status.paused));
+  out.push(controlRow());
   out.push(...(addons.waiting || []).map(approvalCard));
   // A stopped engine is explained above.
   if (!devices) return [...out, deviceError && status.engine ? el("div", "card fail", sentence(deviceError)) : null];
@@ -1279,12 +1284,255 @@ function settings() {
       // Only this PC may open itself to the outside.
       row(t("Open this page on your phone"), t(remoteTexts[remote.state] || say("One more thing to set up.")), onHost ? toggle("away", say("Open this page on your phone"), away, setAway) : null),
       away ? row(t("Add it to your phone"), t("Lock this PC, approve requests and see your devices from the phone."), button("Show me how", "quiet", "page steps", showPageSteps)) : null,
+      away ? controlSetting() : null,
       (devices || []).length ? row(t("Streaming away from home"), t("This is set up for each device. Open the device and look under “Where it works”.")) : null),
     el("h2", "", t("About")),
     el("div", "card",
       row(t("Versions and updates"), "Orrery " + (saved.version || "?") + updatesReady(), button("Open", "quiet", "software", () => go({ page: "software" }))),
       row(t("Report a problem"), t("On GitHub, where everyone can read it."), outside("issues"))),
   ];
+}
+
+/* The phone as this PC's touchpad and keyboard */
+
+// The connection that carries them, and how it stands: "connecting", "on",
+// "blocked" by Windows, "off" at the PC, "locked" or used "elsewhere".
+let controlSocket = null, controlState = "connecting";
+
+const controlNotes = {
+  connecting: say("Connecting…"),
+  on: say("One finger moves the mouse and a tap clicks. Two fingers scroll, and a tap with two is a right click."),
+  blocked: say("Windows did not let this through. A permission prompt, the lock screen or a window with administrator rights needs someone at the PC."),
+  off: say("This was turned off at the PC. To use it again, turn it on in Orrery's settings there."),
+  locked: say("No device can connect to this PC until you unlock it."),
+  elsewhere: say("Another of your devices is being used for this now."),
+};
+
+// controlSend reports whether there was a connection to send event on.
+function controlSend(event) {
+  if (!controlSocket || controlSocket.readyState !== WebSocket.OPEN) return false;
+  controlSocket.send(JSON.stringify(event));
+  return true;
+}
+
+const controlClick = which => { controlSend({ button: which, down: true }); controlSend({ button: which }); };
+
+function setControlState(state) {
+  controlState = state;
+  const note = document.getElementById("pad-note");
+  if (!note) return;
+  note.textContent = t(controlNotes[state]);
+  note.className = state === "blocked" ? "warn" : "sub";
+  document.getElementById("pad-again").hidden = state !== "elsewhere";
+}
+
+// keepControl connects while the page is open and in view, and only then, so
+// that a phone in a pocket controls nothing.
+function keepControl() {
+  const want = place.page === "control" && !document.hidden;
+  if (!want && controlSocket) controlSocket.close();
+  if (!want || controlSocket || controlState === "elsewhere") return;
+  setControlState(status && status.locked ? "locked" : status && !status.control ? "off" : "connecting");
+  if (controlState !== "connecting") return;
+  const socket = controlSocket = new WebSocket(location.origin.replace(/^http/, "ws") + "/v1/control");
+  const alive = setInterval(() => controlSend({}), 5000);
+  socket.onopen = () => setControlState("on");
+  socket.onmessage = ev => setControlState(JSON.parse(ev.data).blocked ? "blocked" : "on");
+  socket.onclose = async ev => {
+    clearInterval(alive);
+    controlSocket = null;
+    if (ev.code === 4001) return setControlState("elsewhere");
+    setControlState("connecting");
+    // The service says whether it was turned off; otherwise try again.
+    await Promise.all([load(), new Promise(r => setTimeout(r, 1000))]);
+    keepControl();
+  };
+}
+
+document.addEventListener("visibilitychange", keepControl);
+
+// pointerPace is how fast the mouse goes, which depends on the phone and on
+// taste.
+let pointerPace = 1;
+try { pointerPace = Number(localStorage.getItem("pace")) || 1; } catch { /* no storage */ }
+
+// touchpad turns fingers on e into mouse movements.
+function touchpad(e) {
+  const fingers = new Map();
+  let most = 0, travelled = 0, used = false, hold = 0, last = 0;
+  let move = [0, 0], scroll = [0, 0], frame = 0;
+  // A slow connection gets fewer, longer movements instead of a queue.
+  const flush = () => {
+    frame = 0;
+    if (controlSocket && controlSocket.bufferedAmount > 1000) return later();
+    if (move[0] || move[1]) controlSend({ move });
+    if (scroll[0] || scroll[1]) controlSend({ scroll });
+    move = [0, 0];
+    scroll = [0, 0];
+  };
+  const later = () => { frame = frame || requestAnimationFrame(flush); };
+  e.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    e.setPointerCapture(ev.pointerId);
+    if (!fingers.size) {
+      most = travelled = 0;
+      used = false;
+      hold = setTimeout(() => {
+        used = true;
+        // While a button is held, the finger is about to drag.
+        if (most !== 1 || travelled > 8 || document.querySelector(".clicks [data-down]")) return;
+        controlClick("right");
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 600);
+    }
+    fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    most = Math.max(most, fingers.size);
+    last = ev.timeStamp;
+  });
+  e.addEventListener("pointermove", ev => {
+    const from = fingers.get(ev.pointerId);
+    if (!from) return;
+    const x = ev.clientX - from[0], y = ev.clientY - from[1], far = Math.hypot(x, y);
+    fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    travelled += far;
+    // A finger that only taps still moves a little.
+    if (travelled > 8 && most === 1) {
+      const speed = far / Math.max(1, ev.timeStamp - last), gain = pointerPace * (1 + 1.5 * Math.min(2, speed));
+      move = [move[0] + x * gain, move[1] + y * gain];
+      later();
+    } else if (travelled > 8 && most === 2) {
+      // The page follows the fingers.
+      scroll = [scroll[0] - x * 1.5, scroll[1] + y * 1.5];
+      later();
+    }
+    last = ev.timeStamp;
+  });
+  const up = tapped => ev => {
+    if (!fingers.delete(ev.pointerId) || fingers.size) return;
+    clearTimeout(hold);
+    if (tapped && !used && travelled <= 8 && most <= 2) controlClick(most === 1 ? "left" : "right");
+  };
+  e.addEventListener("pointerup", up(true));
+  e.addEventListener("pointercancel", up(false));
+  e.addEventListener("contextmenu", ev => ev.preventDefault());
+  return e;
+}
+
+// held makes a button that does something when it is pressed and when it is let
+// go. It leaves the phone's keyboard open.
+function held(b, down, up) {
+  const end = ev => { if (b.dataset.down) { delete b.dataset.down; up(ev); } };
+  b.addEventListener("pointerdown", ev => { b.setPointerCapture(ev.pointerId); b.dataset.down = "1"; down(); });
+  for (const type of ["pointerup", "pointercancel"]) b.addEventListener(type, end);
+  for (const type of ["mousedown", "contextmenu"]) b.addEventListener(type, ev => ev.preventDefault());
+  return b;
+}
+
+const mouseButton = (which, text) => held(button(text, "quiet", "mouse " + which, ev => { if (!ev.detail) controlClick(which); }),
+  () => controlSend({ button: which, down: true }), () => controlSend({ button: which }));
+
+// keyButton repeats its key while it is held, like a keyboard.
+function keyButton([key, text, name]) {
+  let timer = 0;
+  const again = wait => { timer = setTimeout(() => { controlSend({ key }); again(60); }, wait); };
+  const b = held(press("key", "key " + key, ev => { if (!ev.detail) controlSend({ key }); }, t(text)),
+    () => { controlSend({ key }); if (repeating.includes(key)) again(400); }, () => clearTimeout(timer));
+  if (name) b.setAttribute("aria-label", t(name));
+  return b;
+}
+
+const repeating = ["backspace", "left", "up", "down", "right", "quieter", "louder"];
+const controlKeys = [
+  ["escape", "Esc"], ["tab", "Tab"], ["windows", "Win"], ["backspace", "⌫", say("Backspace")], ["enter", "⏎", say("Enter")],
+  ["left", "←", say("Left arrow")], ["up", "↑", say("Up arrow")], ["down", "↓", say("Down arrow")], ["right", "→", say("Right arrow")],
+];
+const moreKeys = [
+  ["copy", say("Copy")], ["paste", say("Paste")], ["undo", say("Undo")], ["all", say("Select all")],
+  ["tasks", say("All windows")], ["desktop", say("Show desktop")],
+  ["play", say("Play or pause")], ["quieter", say("Quieter")], ["louder", say("Louder")], ["mute", say("Mute")],
+];
+
+function controlPage() {
+  const note = el("p", "sub"), again = button("Use this one", "", "pad again", () => { controlState = ""; keepControl(); });
+  note.id = "pad-note";
+  note.setAttribute("role", "status");
+  again.id = "pad-again";
+  again.hidden = true;
+  const pad = touchpad(el("div", "pad", note));
+  const input = el("input");
+  input.type = "text";
+  input.dataset.id = "type";
+  input.maxLength = 2000;
+  input.autocomplete = "off";
+  input.autocapitalize = "none";
+  input.enterKeyHint = "send";
+  input.placeholder = t("Type or dictate here");
+  input.setAttribute("aria-label", input.placeholder);
+  const send = el("button", "btn", t("Send"));
+  const form = el("form", "typing", input, send);
+  send.addEventListener("mousedown", ev => ev.preventDefault());
+  form.addEventListener("submit", ev => {
+    ev.preventDefault();
+    // Enter in the empty box is Enter on the PC.
+    if (controlSend(input.value ? { text: input.value } : { key: "enter" })) input.value = "";
+  });
+  const more = el("details", "", el("summary", "", t("More keys")), el("div", "keys more", ...moreKeys.map(keyButton)));
+  setTimeout(() => { setControlState(controlState); keepControl(); fitControl(); });
+  return [
+    el("div", "pad-head", press("back", "back", () => go({ page: "home" }), "‹ " + t("Devices")), el("span", "name", hostName()),
+      button("Help", "quiet", "pad help", () => openSheet(t("Use the phone as a touchpad and keyboard"), controlHelp))),
+    el("div", "pad-box", pad, again),
+    el("div", "clicks", mouseButton("left", say("Left click")), mouseButton("right", say("Right click"))),
+    form,
+    el("div", "keys", ...controlKeys.map(keyButton)),
+    more,
+  ];
+}
+
+function controlHelp() {
+  const pace = el("input");
+  pace.type = "range";
+  [pace.min, pace.max, pace.step, pace.value] = [0.4, 2.6, 0.2, pointerPace];
+  pace.addEventListener("input", () => {
+    pointerPace = Number(pace.value);
+    try { localStorage.setItem("pace", pace.value); } catch { /* it lasts until the page closes */ }
+  });
+  return [
+    el("p", "", t(controlNotes.on)),
+    el("p", "", t("To drag, hold Left click and move another finger on the pad. A long press is a right click too.")),
+    el("p", "", t("What you type goes to the PC when you tap Send. The phone's own keyboard can also take dictation.")),
+    el("p", "", t("Windows keeps permission prompts and the lock screen to whoever is at the PC.")),
+    el("label", "field", t("Pointer speed"), pace),
+  ];
+}
+
+// fitControl keeps the page within what the phone's keyboard leaves free.
+function fitControl() {
+  const v = window.visualViewport, main = document.getElementById("main"), on = v && place.page === "control";
+  main.style.height = on ? Math.round(v.height) + "px" : "";
+  main.classList.toggle("tight", !!on && v.height < 480);
+  if (on) scrollTo(0, 0);
+}
+if (window.visualViewport) visualViewport.addEventListener("resize", fitControl);
+
+// controlRow leads a phone to its touchpad, once the PC allows that.
+const controlRow = () => onHost || !status.control || status.locked || !matchMedia("(any-pointer: coarse)").matches ? null
+  : el("div", "card gapped", row(t("Touchpad and keyboard"), t("Control this PC from here. Handy when its picture is on a TV."), button("Open", "", "control", () => go({ page: "control" }))));
+
+// controlSetting lets phones do that. Only this PC can, so a phone only sees
+// how it stands.
+function controlSetting() {
+  if (!status || status.control === undefined) return null;
+  const set = async on => {
+    settingsError = await post("/v1/control", { on }).then(() => "", e => e.message);
+    await load();
+    draw();
+  };
+  const label = say("Use the phone as a touchpad and keyboard");
+  return row(t(label), t(onHost ? say("Open this page on the phone to use it. This PC shows when a phone controls it, with a button to stop that.")
+    : status.control ? say("On. It is on the Devices page.") : say("Off. Only Orrery on the PC can turn it on.")),
+  onHost ? toggle("control", label, status.control, on => !on ? set(false)
+    : ask(t("Let your phone control this PC?"), t("Any device that is signed in to your Tailscale account can then move the mouse and type here, as if it sat in front of this PC. Windows still keeps permission prompts and the lock screen to whoever is at the PC."), say("Allow"), () => set(true))) : null);
 }
 
 // tailscaleStep is the first step of everything that works away from home.

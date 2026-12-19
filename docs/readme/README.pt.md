@@ -34,7 +34,7 @@ O Orrery conecta suas TVs, celulares, tablets e computadores a um PC com Windows
 - **Alta qualidade.** Até 4K a 120 quadros por segundo, com HDR, em Android TV, Apple TV, iOS, Android, Windows, macOS e Linux.
 - **Modos de exibição.** Um dispositivo pode substituir, espelhar ou estender as telas do PC. Depois, o PC volta à configuração original.
 - **Permissões por dispositivo.** Somente ver, controle de jogo, toque ou controle total.
-- **Gerenciamento remoto.** Controle o Orrery pelo PC ou pelo celular, e desconecte e bloqueie todos os dispositivos de uma vez. Um diagnóstico integrado mostra de onde vem uma transmissão lenta.
+- **Gerenciamento remoto.** Controle o Orrery pelo PC ou pelo celular, e desconecte e bloqueie todos os dispositivos de uma vez. Um diagnóstico integrado mostra de onde vem uma transmissão lenta. O celular também pode ser o touchpad e o teclado do PC.
 
 <details>
 <summary>As permissões em detalhe</summary>

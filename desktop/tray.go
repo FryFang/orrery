@@ -19,6 +19,7 @@ import (
 	"fyne.io/systray"
 
 	"github.com/yulunwang/orrery/addons"
+	"github.com/yulunwang/orrery/core/input"
 	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/setup"
 	"github.com/yulunwang/orrery/core/state"
@@ -43,7 +44,10 @@ func runTray(logger *log.Logger, opening string) {
 			logger.Printf("add-ons are unavailable: %v", err)
 		}
 		autostart := setup.Autostart{Sys: setup.OS{}, App: filepath.Join(filepath.Dir(program), "orrery-desktop.exe")}
-		err = server.RunHost(ctx, logger, version, autostart, &server.Addons{Program: program, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice})
+		err = server.RunHost(ctx, logger, version, autostart, &server.Addons{Program: program, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice}, &server.Control{
+			Input: &input.PC{}, Ready: input.Ready,
+			Show: func(who string, stop func()) (func(), error) { return showSign(ownerLanguage(), who, stop) },
+		})
 		if errors.Is(err, server.ErrAlreadyRunning) {
 			logger.Print("another Orrery service is running; the tray shows its state")
 		} else if err != nil {

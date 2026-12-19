@@ -48,6 +48,10 @@ type Server struct {
 	// Software updates the engine and Tailscale. It is nil where Orrery cannot.
 	Software *Software
 
+	// Control lets a phone be this PC's mouse and keyboard. It is nil where
+	// nothing can show that it does.
+	Control *Control
+
 	// Sessions is the history of sessions.
 	Sessions *Sessions
 	paused   paused
@@ -76,6 +80,9 @@ func (s *Server) LocalHandler() http.Handler {
 	mux.HandleFunc("POST /v1/events", s.postEvent)
 	mux.HandleFunc("POST /v1/usage", s.postUsage)
 	mux.HandleFunc("POST /v1/engine/start", s.postStartEngine)
+	if s.Control != nil {
+		mux.HandleFunc("POST /v1/control", s.postControl)
+	}
 	if s.Updates != nil {
 		mux.HandleFunc("POST /v1/update/install", s.postUpdateInstall)
 	}
@@ -94,6 +101,9 @@ func (s *Server) RemoteHandler(hosts []string) http.Handler {
 	mux := s.routes()
 	mux.HandleFunc("GET /{$}", s.getPanel)
 	mux.HandleFunc("GET /icon.png", getIcon)
+	if s.Control != nil {
+		mux.HandleFunc("GET /v1/control", s.getControl)
+	}
 	return checkHost(hosts, s.requireOwner(http.NewCrossOriginProtection().Handler(mux)))
 }
 
@@ -132,13 +142,18 @@ func checkHost(hosts []string, next http.Handler) http.Handler {
 
 func (s *Server) requireOwner(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id, err := s.Whois(r.Context(), r.RemoteAddr)
-		if err != nil || id.LoginName == "" || len(id.Tags) > 0 || !slices.Contains(s.Owners(), id.LoginName) {
+		if !s.isOwner(r.Context(), r.RemoteAddr) {
 			writeError(w, http.StatusForbidden, errors.New("only this host's owners may use the panel"))
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// isOwner reports whether the device at a tailnet address is one of an owner's.
+func (s *Server) isOwner(ctx context.Context, addr string) bool {
+	id, err := s.Whois(ctx, addr)
+	return err == nil && id.LoginName != "" && len(id.Tags) == 0 && slices.Contains(s.Owners(), id.LoginName)
 }
 
 func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
@@ -147,6 +162,9 @@ func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "settings": st.Settings.WithDefaults(), "remote": s.Remote(), "phoneAddress": phoneAddress(in.Tailnet, in.Config), "paused": s.paused.waiting(), "screen": in.Config.Screen(), "streaming": s.Sessions.streaming()}
 	if update := s.Updates.Status(); update != nil {
 		v["update"] = update
+	}
+	if s.Control != nil {
+		v["control"] = st.PhoneControl
 	}
 	if s.Addons != nil {
 		v["waiting"] = len(s.Addons.waiting())
@@ -187,6 +205,7 @@ func (s *Server) postLock(change func(context.Context, *engine.Admin, string) (L
 		s.stateMu.Lock()
 		defer s.stateMu.Unlock()
 		res, err := change(r.Context(), admin, path)
+		s.Control.stop()
 		if err != nil {
 			writeError(w, http.StatusBadGateway, err)
 			return

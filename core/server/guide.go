@@ -105,6 +105,9 @@ func (s *Server) postUsage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
+	if req.Usage == state.UsageHome {
+		s.Control.stop()
+	}
 	s.UsageChanged()
 	writeJSON(w, http.StatusOK, map[string]any{"usage": req.Usage})
 }

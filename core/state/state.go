@@ -76,9 +76,12 @@ type State struct {
 	SchemaVersion int `json:"schemaVersion"`
 	// Usage is empty until the owner chooses; the host then works as for
 	// UsageAnywhere if it has Tailscale.
-	Usage    Usage    `json:"usage,omitempty"`
-	Engine   *Engine  `json:"engine,omitempty"`
-	Settings Settings `json:"settings,omitzero"`
+	Usage Usage `json:"usage,omitempty"`
+	// PhoneControl lets the owner's phone be this PC's mouse and keyboard. It
+	// is not one of the Settings, because those can be changed from the phone.
+	PhoneControl bool     `json:"phoneControl,omitempty"`
+	Engine       *Engine  `json:"engine,omitempty"`
+	Settings     Settings `json:"settings,omitzero"`
 	// Owners are tailnet login names allowed to use the panel remotely, in
 	// addition to the user this host is signed in to Tailscale as.
 	Owners []string `json:"owners,omitempty"`

@@ -18,8 +18,9 @@ import (
 // RunHost serves the local API and, when the owner also uses this host away
 // from home, the tailnet panel, until ctx is cancelled. It returns
 // ErrAlreadyRunning when another Orrery service owns the local socket.
-// The addons it runs come with the checks for the devices they work on.
-func RunHost(ctx context.Context, logger *log.Logger, version string, autostart Autostart, addons *Addons) error {
+// The addons it runs come with the checks for the devices they work on. Without
+// control, no phone can be this PC's mouse and keyboard.
+func RunHost(ctx context.Context, logger *log.Logger, version string, autostart Autostart, addons *Addons, control *Control) error {
 	sock, err := SocketPath()
 	if err != nil {
 		return err
@@ -35,6 +36,9 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 	}
 	addons.Host = addonhost.Host{DataDir: filepath.Join(dataDir, "addons")}
 	addons.AuditPath = filepath.Join(dataDir, "audit.jsonl")
+	if control != nil {
+		control.Logger = logger
+	}
 	remote := newRemotePanel(logger)
 	remote.srv = &Server{
 		Gather:       doctor.Gather,
@@ -48,6 +52,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		StartEngine:  setup.StartEngine,
 		Sessions:     OpenSessions(filepath.Join(dataDir, "sessions.json")),
 		Addons:       addons,
+		Control:      control,
 		Software:     NewSoftware(),
 		Autostart:    autostart,
 		Version:      version,

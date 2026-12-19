@@ -34,7 +34,7 @@ Orrery conecta tus teles, móviles, tabletas y ordenadores a un PC con Windows, 
 - **Alta calidad.** Hasta 4K a 120 fotogramas por segundo, con HDR, en Android TV, Apple TV, iOS, Android, Windows, macOS y Linux.
 - **Modos de pantalla.** Un dispositivo puede sustituir, duplicar o ampliar las pantallas del PC. Después, el PC recupera su disposición.
 - **Permisos por dispositivo.** Solo ver, mando, táctil o control total.
-- **Gestión a distancia.** Controla Orrery desde el PC o el móvil, y desconecta y bloquea todos los dispositivos a la vez. Un diagnóstico integrado muestra de dónde viene una transmisión lenta.
+- **Gestión a distancia.** Controla Orrery desde el PC o el móvil, y desconecta y bloquea todos los dispositivos a la vez. Un diagnóstico integrado muestra de dónde viene una transmisión lenta. El móvil también puede ser el panel táctil y el teclado del PC.
 
 <details>
 <summary>Los permisos en detalle</summary>

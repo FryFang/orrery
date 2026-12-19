@@ -34,7 +34,7 @@ Orrery connects your TVs, phones, tablets and computers to one Windows PC, on th
 - **High quality.** Up to 4K at 120 frames per second, with HDR, on Android TV, Apple TV, iOS, Android, Windows, macOS and Linux.
 - **Display modes.** A device can replace the PC's screens, mirror them, or extend them. The PC's own layout is restored afterwards.
 - **Permissions per device.** View only, gamepad, touch, or full control.
-- **Remote management.** Control Orrery from the PC or from your phone, and disconnect and lock all devices at once. Built-in diagnostics show where a slow stream comes from.
+- **Remote management.** Control Orrery from the PC or from your phone, and disconnect and lock all devices at once. Built-in diagnostics show where a slow stream comes from. The phone can also be the PC's touchpad and keyboard.
 
 <details>
 <summary>Permissions in detail</summary>
