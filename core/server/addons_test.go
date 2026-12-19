@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -39,8 +38,6 @@ type addonFixture struct {
 	server *Server
 	calls  string
 	audit  string
-	// installed is whether the fake tool is there.
-	installed atomic.Bool
 }
 
 func newAddonFixture(t *testing.T) *addonFixture {
@@ -65,13 +62,6 @@ func newAddonFixture(t *testing.T) *addonFixture {
 				return "", fmt.Errorf("bad address")
 			}
 			return a, nil
-		},
-		Tool: Tool{
-			Installed: func() bool { return f.installed.Load() },
-			Install: func(context.Context) error {
-				f.installed.Store(true)
-				return nil
-			},
 		},
 		CheckDevice: func(_ context.Context, _, address string, progress func(string)) error {
 			progress("asking")
@@ -235,24 +225,6 @@ func TestConnectDevice(t *testing.T) {
 	}
 	if d := f.server.state().Devices[1]; d.Kind != "android-tv" || d.Address != "192.168.1.9" {
 		t.Fatalf("the address was not saved: %+v", d)
-	}
-}
-
-func TestInstallTool(t *testing.T) {
-	f := newAddonFixture(t)
-	run := f.do("POST", "/v1/addons/tool", "", http.StatusAccepted)
-	if run = f.do("GET", "/v1/addons/runs/"+run.ID+"?wait=5", "", http.StatusOK); run.State != RunDone || !f.installed.Load() {
-		t.Fatalf("run: %+v", run)
-	}
-	if audit, _ := os.ReadFile(f.audit); !strings.Contains(string(audit), "install-tool") {
-		t.Fatalf("the audit does not record the install: %s", audit)
-	}
-
-	f = newAddonFixture(t)
-	f.server.Addons.AuditPath = filepath.Join(f.calls+".dir\x00", "audit")
-	f.do("POST", "/v1/addons/tool", "", http.StatusInternalServerError)
-	if f.installed.Load() {
-		t.Fatal("installed without a record")
 	}
 }
 

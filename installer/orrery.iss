@@ -1,8 +1,5 @@
 ; The Windows installer. It copies Orrery and registers it with Windows, and
-; leaves the rest to Orrery's own install window. Build the programs into
-; dist\bin, then run:
-;
-;   iscc /DVersion=1.2.3 installer\orrery.iss
+; leaves the rest to Orrery's own install window. installer/build.sh builds it.
 
 #ifndef Version
   #define Version "0.0.0"
@@ -79,7 +76,7 @@ procedure StopOrrery;
 var
   Code: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im orrery-desktop.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im orrery.exe /im orrery-desktop.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
   Sleep(1000); // until Windows lets go of its file
 end;
 

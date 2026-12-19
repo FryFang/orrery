@@ -1,0 +1,65 @@
+//go:build windows
+
+// Package desktop is Orrery's desktop app: a tray icon that runs the background
+// service, the panel window opened from it, and the window that sets this PC up.
+package desktop
+
+import (
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/yulunwang/orrery/core/words"
+)
+
+// version is Orrery's own.
+var version string
+
+// Run shows what the first argument names and returns the process's exit code.
+// Without one it opens the panel, with the tray icon if that is missing;
+// "background" only shows the icon, and "add" opens the panel to add a device.
+// "install" sets this PC up, and "panel" is the panel window itself.
+func Run(v string, args []string) int {
+	version = v
+	logger := openLog()
+	scale := enableHighDPI()
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	var code int
+	var err error
+	switch arg(0) {
+	case "panel":
+		err = runPanel(scale, arg(1))
+	case "install":
+		code, err = runInstall(scale, logger, arg(1) == "update")
+	default:
+		runTray(logger, arg(0))
+	}
+	if err != nil {
+		logger.Print(err)
+		messageBox("Orrery", words.Translate(systemLanguage(), err.Error()))
+		code = 1
+	}
+	return code
+}
+
+// openLog writes to a log file, since the app has no console.
+func openLog() *log.Logger {
+	dir, err := os.UserCacheDir()
+	if err == nil {
+		dir = filepath.Join(dir, "Orrery")
+		err = os.MkdirAll(dir, 0o700)
+	}
+	if err != nil {
+		return log.New(os.Stderr, "orrery: ", log.LstdFlags)
+	}
+	f, err := os.OpenFile(filepath.Join(dir, "orrery-desktop.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	if err != nil {
+		return log.New(os.Stderr, "orrery: ", log.LstdFlags)
+	}
+	return log.New(f, "orrery: ", log.LstdFlags)
+}

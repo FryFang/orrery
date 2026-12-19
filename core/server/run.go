@@ -9,6 +9,7 @@ import (
 	"github.com/yulunwang/orrery/core/addonhost"
 	"github.com/yulunwang/orrery/core/doctor"
 	"github.com/yulunwang/orrery/core/engine"
+	"github.com/yulunwang/orrery/core/setup"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
 )
@@ -43,6 +44,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		StatePath:    state.Path,
 		Remote:       remote.Status,
 		UsageChanged: remote.Wake,
+		StartEngine:  setup.StartEngine,
 		Sessions:     OpenSessions(filepath.Join(dataDir, "sessions.json")),
 		Addons:       addons,
 		Autostart:    autostart,
@@ -57,6 +59,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		remote.run(ctx)
 	}()
 	go remote.srv.watchPaused(ctx, logger)
+	go remote.srv.keepAwake(ctx)
 	err = Serve(ctx, ln, remote.srv.LocalHandler())
 	stop()
 	<-stopped

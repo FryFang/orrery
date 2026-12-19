@@ -13,6 +13,10 @@ import (
 	"github.com/yulunwang/orrery/core/secret"
 )
 
+// TVKeyFile is the file beside the state file with the key that TVs know this
+// PC by.
+const TVKeyFile = "tv-key"
+
 // SchemaVersion is the current layout of the state file.
 const SchemaVersion = 1
 
@@ -49,6 +53,8 @@ type Settings struct {
 	Language string `json:"language,omitempty"`
 	// Theme is "auto", "light" or "dark".
 	Theme string `json:"theme,omitempty"`
+	// KeepAwake keeps this PC from going to sleep while it has mains power.
+	KeepAwake bool `json:"keepAwake,omitempty"`
 }
 
 // WithDefaults fills in what the owner has not chosen.

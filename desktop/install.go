@@ -1,6 +1,6 @@
 //go:build windows
 
-package main
+package desktop
 
 import (
 	"bufio"
@@ -19,6 +19,7 @@ import (
 	"github.com/yulunwang/orrery/core/proc"
 	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/desktop/icon"
 )
 
 // Exit codes of the install window, which tell the installer how to go on.
@@ -48,7 +49,7 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 			Width:  uint(920 * scale),
 			Height: uint(640 * scale),
 			Center: true,
-			IconId: iconResource,
+			IconId: icon.Resource,
 		},
 	})
 	if w == nil {
@@ -113,7 +114,7 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 // setUp runs orrery setup, reports its steps and returns the IDs of those left
 // to the owner.
 func setUp(usage string, report func(step string)) ([]string, error) {
-	program, err := orreryProgram()
+	program, err := os.Executable()
 	if err != nil {
 		return nil, err
 	}

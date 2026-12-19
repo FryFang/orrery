@@ -352,14 +352,19 @@ function home() {
   if (status.locked) {
     out.push(hero(t("Locked"), t("No device can connect to this PC until you unlock it."), button("Unlock", "", "lock", () => setLock(false))));
   } else if (!status.engine) {
-    out.push(hero(t("Streaming is not working"), t("The streaming engine on this PC is not running."), button("See what is wrong", "quiet", "problems", () => go({ page: "status" }))));
+    const starting = Date.now() < engineWait;
+    const start = onHost ? button("Start it", "", "start engine", startEngine) : null;
+    if (start) start.disabled = starting;
+    out.push(hero(t("Streaming is not working"), t(starting ? say("Starting. If Windows asks for permission, choose Yes.") : say("The streaming engine on this PC is not running.")),
+      start, button("See what is wrong", "quiet", "problems", () => go({ page: "status" }))));
   } else {
     const lock = press("btn danger", "lock", askLock, el("span", "long", t("Disconnect all and lock")), el("span", "short", t("Lock")));
     out.push(hero(t("Ready to connect"), fill("{host} is ready. Open Moonlight on a device to use it.", { host: hostName() }), devices && devices.length ? lock : null));
   }
   if (status.paused) out.push(pausedCard(status.paused));
   out.push(...(addons.waiting || []).map(approvalCard));
-  if (!devices) return [...out, deviceError ? el("div", "card fail", sentence(deviceError)) : null];
+  // A stopped engine is explained above.
+  if (!devices) return [...out, deviceError && status.engine ? el("div", "card fail", sentence(deviceError)) : null];
   // Without streaming, or when locked, no device can be added.
   const usable = !!status.engine && !status.locked;
   if (!devices.length && usable) {
@@ -373,6 +378,26 @@ function home() {
   out.push(el("div", "grid" + (status.locked ? " off" : ""), ...devices.map(deviceCard),
     !usable ? null : press("card add", "add", startAdding, el("span", "name", t("+ Add a device")), el("span", "sub", t("A TV, phone, tablet or another PC")))));
   return out;
+}
+
+// engineWait is until when the engine gets to start.
+let engineWait = 0;
+
+async function startEngine() {
+  try {
+    await post("/v1/engine/start");
+  } catch (e) {
+    tell(t("That did not work"), sentence(e.message));
+    return;
+  }
+  engineWait = Date.now() + 60000;
+  draw();
+  while (Date.now() < engineWait && !status.engine) {
+    await new Promise(r => setTimeout(r, 1500));
+    await load();
+  }
+  engineWait = 0;
+  draw();
 }
 
 // pausedCard offers to end an app a device left open. Orrery ends the desktop
@@ -450,7 +475,8 @@ function device() {
     async () => { if (await change(d, "remove")) go({ page: "home" }, true); });
   return [
     back,
-    el("div", "hero", picture(d.type), el("div", "", el("h1", "", d.name), el("p", "sub", ...deviceState(d)))),
+    el("div", "hero", picture(d.type), el("div", "", el("h1", "", d.name), el("p", "sub", ...deviceState(d)),
+      d.active && d.active.route && !d.active.route.near ? el("p", "sub", connection(d.active.route)) : null)),
     el("h2", "", t("What it may do")),
     options(say("What it may do"), roles, Object.keys(roles), d.role, choose),
     ...screenSection(d),
@@ -637,13 +663,17 @@ const installFoot = to => [button("Back", "quiet", "wizard back", to(2)), button
 
 function installStep(to) {
   if (adding.type === "tv") {
-    return wizard(3, t("Install Moonlight on the TV"), t("On the TV, open Google Play, search for Moonlight and install Moonlight Game Streaming. On Apple TV, use the App Store. It turns the TV into a screen for this PC."), [], installFoot(to));
+    return wizard(3, t("Install Moonlight on the TV"), t("On the TV, open Google Play, search for Moonlight and install Moonlight Game Streaming. On Apple TV, use the App Store. It turns the TV into a screen for this PC."), [noStore()], installFoot(to));
   }
   const phone = adding.type === "phone";
   return wizard(3, t("Install Moonlight"), t(phone ? "Scan this with the phone’s camera, or search for Moonlight in its app store. It turns the phone into a screen for this PC."
     : "On the other computer, open this address and install Moonlight. It turns that computer into a screen for this one."),
     [el("div", "scan", phone ? qrCode("moonlight") : null, link("moonlight"))], installFoot(to));
 }
+
+// noStore helps with TVs that Moonlight is not made for.
+const noStore = () => el("details", "", el("summary", "", t("Moonlight is not in the TV’s app store?")),
+  el("p", "sub", t("Samsung and LG TVs do not have it. Connect a player with Google TV or Apple TV to the TV, and install Moonlight on that.")));
 
 function awayInstallStep(to) {
   const tn = status.tailnet || {}, tv = adding.type === "tv";
@@ -655,7 +685,7 @@ function awayInstallStep(to) {
   return wizard(3, t("Install two free apps on it"), t("Moonlight shows this PC. Tailscale joins the two over the internet, encrypted, and only for your own devices."), [
     steps([
       tailscaleStep(),
-      tv ? [t("On the TV, search its app store for Moonlight Game Streaming and for Tailscale, and install both."), []]
+      tv ? [t("On the TV, search its app store for Moonlight Game Streaming and for Tailscale, and install both."), [noStore()]]
         : [t("Install Moonlight on the device."), [get("moonlight")]],
       [fill(tv ? say("Open Tailscale on the TV and sign in with the same account: {owner}. Allow the VPN when it asks.")
         : say("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks."), { owner: tn.ownerLogin || t("the one on this PC") }),
@@ -682,8 +712,21 @@ function doneCard() {
 // were broken.
 function sleepNote() {
   const c = (checks || []).find(c => c.id === "host.sleep" && c.level !== "ok");
-  return c ? el("div", "card notice", row(fill(c.summaryText, c.args || {}), fill(c.fixText, c.args || {}))) : null;
+  return c ? el("div", "card notice", row(fill(c.summaryText, c.args || {}), t(awakeText), awakeButton())) : null;
 }
+
+const awakeText = say("Orrery can keep it awake. Its screens still turn off, and on battery it sleeps as usual.");
+
+const awakeButton = () => button("Keep it awake", "", "awake", async () => {
+  try {
+    const now = await get("/v1/settings");
+    await post("/v1/settings", { language: now.language, theme: now.theme, autostart: now.autostart, keepAwake: true });
+    saved = null;
+  } catch (e) {
+    tell(t("That did not work"), sentence(e.message));
+  }
+  await loadStatusPage();
+});
 
 // freeName adds a number to a name that another device already has.
 function freeName(name) {
@@ -774,12 +817,7 @@ function addonSection(d) {
   // Add-ons work on TVs; nothing is offered for the rest.
   if (d.type !== "tv" || !addons.addons.length) return [];
   const card = el("div", "card");
-  if (addons.toolMissing) {
-    card.append(el("div", "stack",
-      el("p", "", t("To reach a TV, add-ons need adb, Google's free tool for Android devices (about 8 MB). Orrery can install it for you.")),
-      el("p", "sub", t("By installing it you accept Google's terms:"), " ", link("adb-terms")),
-      button("Install adb", "", "adb", () => follow("adb", () => post("/v1/addons/tool")).then(load)), ...outcome("adb", () => [])));
-  } else if (!d.address) {
+  if (!d.address) {
     card.append(row(t("Connect to this TV"), t("Add-ons can read what the TV can do, or help you clean it up. Needs Android TV or Google TV."),
       button("Connect", "quiet", "connect", () => openConnect(d))));
   } else {
@@ -1043,7 +1081,8 @@ function statusPage() {
     return [hero(t("Checking…"), "")];
   }
   if (!checks) return [hero(t("That did not work"), "", button("Check again", "quiet", "check again", loadStatusPage))];
-  const view = c => el("div", "row", el("div", "", el("div", "", fill(c.summaryText, c.args || {})), c.fixText ? el("div", "sub", fill(c.fixText, c.args || {})) : null),
+  const view = c => el("div", "row", el("div", "", el("div", "", fill(c.summaryText, c.args || {})), c.fixText ? el("div", "sub", c.id === "host.sleep" ? t(awakeText) : fill(c.fixText, c.args || {})) : null),
+    c.id === "host.sleep" && c.level !== "ok" ? awakeButton() : null,
     el("span", "tick small" + (c.level === "ok" ? "" : " bad"), c.level === "ok" ? "✓" : "!"));
   const bad = checks.filter(c => c.level !== "ok"), good = checks.filter(c => c.level === "ok");
   const again = button("Check again", "quiet", "check again", loadStatusPage);
@@ -1081,7 +1120,7 @@ async function save(changes) {
   const next = { ...saved, ...changes };
   settingsError = "";
   try {
-    await post("/v1/settings", { language: next.language, theme: next.theme, autostart: next.autostart });
+    await post("/v1/settings", { language: next.language, theme: next.theme, autostart: next.autostart, keepAwake: next.keepAwake });
     // The page is drawn in one language and theme, so a change needs a new one.
     if (next.language !== saved.language || next.theme !== saved.theme) {
       if (window.orreryReload) window.orreryReload(); else location.reload();
@@ -1141,7 +1180,9 @@ function settings() {
       choice("language", say("Language"), saved.language, [["auto", say("Same as the system")], ...setup.languages.map(l => [l.code, l.name])], language => save({ language })),
       choice("theme", say("Appearance"), saved.theme, [["auto", say("Same as the system")], ["light", say("Light")], ["dark", say("Dark")]], theme => save({ theme })),
       row(t("Start Orrery when you sign in to Windows"), "",
-        toggle("autostart", say("Start Orrery when you sign in to Windows"), saved.autostart, autostart => save({ autostart })))),
+        toggle("autostart", say("Start Orrery when you sign in to Windows"), saved.autostart, autostart => save({ autostart }))),
+      row(t("Keep this PC awake"), t("So that devices can always connect. Its screens still turn off, and on battery it sleeps as usual."),
+        toggle("awake", say("Keep this PC awake"), !!saved.keepAwake, async keepAwake => { await save({ keepAwake }); loadStatusPage(); }))),
     el("h2", "", t("On your phone")),
     el("div", "card",
       // Only this PC may open itself to the outside.

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Builds dist/OrrerySetup.exe on Windows, in Git Bash. It needs Go and Inno
+# Setup 6.7.
+#
+#   installer/build.sh 1.2.3
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=${1:?usage: installer/build.sh <version>}
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "the version must look like 1.2.3, not $version" >&2
+  exit 2
+fi
+
+for dir in "${LOCALAPPDATA:-}/Programs" "${PROGRAMFILES:-}" 'C:/Program Files (x86)'; do
+  if [[ -x "$dir/Inno Setup 6/ISCC.exe" ]]; then
+    iscc="$dir/Inno Setup 6/ISCC.exe"
+    break
+  fi
+done
+: "${iscc:?Inno Setup 6 is not installed}"
+
+export CGO_ENABLED=0 GOOS=windows GOARCH=amd64
+mkdir -p dist/bin
+go build -trimpath -ldflags "-s -w -X main.version=$version" -o dist/bin/orrery.exe ./cmd/orrery
+go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/bin/orrery-desktop.exe ./cmd/orrery-desktop
+MSYS_NO_PATHCONV=1 "$iscc" /Q "/DVersion=$version" 'installer\orrery.iss'
+(cd dist && sha256sum OrrerySetup.exe | tee checksums.txt)

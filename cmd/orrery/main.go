@@ -32,6 +32,7 @@ Commands:
   acl                           Print a Tailscale policy for the streaming ports and the panel
   setup [--for home|anywhere]   Install and configure what this PC needs; --dry-run only shows it
   uninstall                     Undo setup's changes to the engine
+  desktop [background|add]      Open the desktop app
   serve                         Run the background service (local API and tailnet panel)
   hook <session-start|session-end>  Report a session event (called by the engine)
   version                       Print the Orrery version
@@ -111,7 +112,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	out := output{stdout: stdout, stderr: stderr, json: fs.Bool("json", false, "print machine-readable JSON")}
 
 	ctx := context.Background()
-	if !slices.Contains([]string{"serve", "setup", "uninstall", "device", "addon", "mcp"}, name) {
+	if !slices.Contains([]string{"desktop", "serve", "setup", "uninstall", "device", "addon", "mcp"}, name) {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()

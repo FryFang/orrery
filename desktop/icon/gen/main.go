@@ -1,6 +1,4 @@
-//go:build ignore
-
-// Command gen_icons writes the app icon into the Windows resource objects the
+// Command gen writes the app icon into the Windows resource objects the
 // Go linker picks up, and as the panel's web icon and the installer's icon.
 // Run it with go generate.
 package main
@@ -10,20 +8,23 @@ import (
 	"encoding/binary"
 	"log"
 	"os"
+
+	"github.com/yulunwang/orrery/desktop/icon"
 )
 
 func main() {
-	write("../../core/server/icon.png", appIcon(180, 0))
+	write("../../core/server/icon.png", icon.App(180, 0))
 	var images [][]byte
 	sizes := []int{16, 20, 24, 32, 48, 256}
 	for _, size := range sizes {
-		images = append(images, appIcon(size, iconCorner))
+		images = append(images, icon.App(size, icon.Corner))
 	}
 	write("../../installer/orrery.ico", iconFile(sizes, images))
-	// The relocation types are IMAGE_REL_AMD64_ADDR32NB and
-	// IMAGE_REL_ARM64_ADDR32NB.
-	write("rsrc_windows_amd64.syso", resourceObject(0x8664, 3, sizes, images))
-	write("rsrc_windows_arm64.syso", resourceObject(0xaa64, 2, sizes, images))
+	// The relocation type is IMAGE_REL_AMD64_ADDR32NB. Both programs carry the
+	// icon.
+	object := resourceObject(0x8664, 3, sizes, images)
+	write("../../cmd/orrery/rsrc_windows_amd64.syso", object)
+	write("../../cmd/orrery-desktop/rsrc_windows_amd64.syso", object)
 }
 
 // iconFile builds a .ico file of PNG images.
@@ -58,7 +59,7 @@ const (
 )
 
 // resourceObject builds a COFF object whose .rsrc section holds the images
-// and an icon group, iconResource, listing them.
+// and an icon group, icon.Resource, listing them.
 func resourceObject(machine, reloc uint16, sizes []int, images [][]byte) []byte {
 	le := binary.LittleEndian
 
@@ -93,7 +94,7 @@ func resourceObject(machine, reloc uint16, sizes []int, images [][]byte) []byte 
 		item(i+1, langs+i*(header+entry)|subdirectory)
 	}
 	dir(1)
-	item(iconResource, langs+n*(header+entry)|subdirectory)
+	item(icon.Resource, langs+n*(header+entry)|subdirectory)
 	for i := range n + 1 {
 		dir(1)
 		item(langEnglish, entries+i*dataEntry)

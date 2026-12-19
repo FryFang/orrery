@@ -1,6 +1,6 @@
 //go:build windows
 
-package main
+package desktop
 
 import (
 	"encoding/json"
@@ -17,6 +17,7 @@ import (
 
 	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/core/state"
+	"github.com/yulunwang/orrery/desktop/icon"
 )
 
 // panelTitle is the panel window's title.
@@ -49,7 +50,7 @@ func runPanel(scale float64, page string) error {
 			Width:  uint(1040 * scale),
 			Height: uint(760 * scale),
 			Center: true,
-			IconId: iconResource,
+			IconId: icon.Resource,
 		},
 	})
 	if w == nil {

@@ -108,7 +108,7 @@ func TestRemotePanelPage(t *testing.T) {
 
 func TestLocalOnlyRoutes(t *testing.T) {
 	h := testServer().RemoteHandler([]string{"host"})
-	for path, want := range map[string]int{"/v1/events": http.StatusNotFound, "/v1/usage": http.StatusNotFound} {
+	for path, want := range map[string]int{"/v1/events": http.StatusNotFound, "/v1/usage": http.StatusNotFound, "/v1/engine/start": http.StatusNotFound} {
 		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{}`))
 		req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
 		rec := httptest.NewRecorder()

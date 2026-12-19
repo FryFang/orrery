@@ -30,6 +30,9 @@ type Server struct {
 	Route func(context.Context) (tailnet.Route, bool)
 	// StatePath locates the state file that records locked clients.
 	StatePath func() (string, error)
+	// StartEngine starts the engine when it has stopped, which needs the owner
+	// at this PC.
+	StartEngine func(context.Context) error
 	// Remote reports on the tailnet panel; UsageChanged makes it catch up
 	// after the owner changes where they stream.
 	Remote       func() RemoteStatus
@@ -60,12 +63,13 @@ var EventTypes = []string{"session.start", "session.end"}
 
 const maxBody = 64 << 10
 
-// LocalHandler serves the full API, including event ingestion and turning
-// remote use on. Only the local socket uses it.
+// LocalHandler serves the full API, including what only concerns this PC, such
+// as event ingestion and turning remote use on. Only the local socket uses it.
 func (s *Server) LocalHandler() http.Handler {
 	mux := s.routes()
 	mux.HandleFunc("POST /v1/events", s.postEvent)
 	mux.HandleFunc("POST /v1/usage", s.postUsage)
+	mux.HandleFunc("POST /v1/engine/start", s.postStartEngine)
 	return mux
 }
 
@@ -130,6 +134,14 @@ func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 		v["engine"] = in.Engine
 	}
 	writeJSON(w, http.StatusOK, v)
+}
+
+func (s *Server) postStartEngine(w http.ResponseWriter, r *http.Request) {
+	if err := s.StartEngine(r.Context()); err != nil {
+		writeError(w, http.StatusConflict, err)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
 }
 
 func (s *Server) getDoctor(w http.ResponseWriter, r *http.Request) {

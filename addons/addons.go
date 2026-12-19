@@ -10,7 +10,6 @@ import (
 	deviceinsight "github.com/yulunwang/orrery/addons/android-tv/device-insight"
 	systemdebloat "github.com/yulunwang/orrery/addons/android-tv/system-debloat"
 	"github.com/yulunwang/orrery/core/addonhost"
-	"github.com/yulunwang/orrery/core/server"
 	"github.com/yulunwang/orrery/drivers/adb"
 	"github.com/yulunwang/orrery/sdk"
 )
@@ -64,9 +63,6 @@ func CheckDevice(ctx context.Context, kind, address string, progress func(string
 	d.Close()
 	return nil
 }
-
-// Tool is the program add-ons need to reach devices.
-var Tool = server.Tool{Installed: adb.Installed, Install: adb.Install}
 
 // CheckAddress checks and completes the address of a kind of device.
 func CheckAddress(kind, address string) (string, error) {

@@ -16,7 +16,6 @@ import (
 // Links are the outside pages the panel's device guide points to.
 var Links = map[string]string{
 	"moonlight":     "https://moonlight-stream.org",
-	"adb-terms":     "https://developer.android.com/studio/terms",
 	"tailscale":     tailnet.DownloadURL,
 	"tailscale-dns": tailnet.DNSSettingsURL,
 	"releases":      "https://github.com/yulunwang/orrery/releases/latest",

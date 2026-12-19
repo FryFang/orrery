@@ -105,12 +105,7 @@ func Observe(ctx context.Context, sys System) (Host, error) {
 		h.Config = cfg
 	}
 	h.AdminPort = h.Config.Port() + 1
-	for _, name := range ServiceNames {
-		if sys.Exec(ctx, "sc.exe", "query", name) == nil {
-			h.Service = name
-			break
-		}
-	}
+	h.Service = engineService(ctx, sys)
 	h.FirewallRule = sys.Exec(ctx, "netsh", "advfirewall", "firewall", "show", "rule", "name="+firewallRule) == nil
 	if h.Exe, err = os.Executable(); err != nil {
 		return h, err
@@ -127,6 +122,16 @@ func Observe(ctx context.Context, sys System) (Host, error) {
 	}
 	h.State, err = state.Load(h.StatePath)
 	return h, err
+}
+
+// engineService is the name of the installed engine's service, or empty.
+func engineService(ctx context.Context, sys System) string {
+	for _, name := range ServiceNames {
+		if sys.Exec(ctx, "sc.exe", "query", name) == nil {
+			return name
+		}
+	}
+	return ""
 }
 
 // Step is one change setup or uninstall can make.
@@ -514,7 +519,13 @@ func UninstallPlan(h Host, r *Run) []Step {
 		ID: "state.remove", Title: "Delete Orrery's saved engine access",
 		Done:   errors.Is(statErr, os.ErrNotExist),
 		Detail: "The engine admin password Orrery set stays in place; set your own in Vibepollo's web UI.",
-		apply:  func(context.Context) error { return os.Remove(h.StatePath) },
+		apply: func(context.Context) error {
+			key := filepath.Join(filepath.Dir(h.StatePath), state.TVKeyFile)
+			if err := os.Remove(key); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return err
+			}
+			return os.Remove(h.StatePath)
+		},
 	})
 	return steps
 }

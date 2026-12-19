@@ -1,0 +1,13 @@
+name: Inno Setup
+description: Installs the compiler for Windows installers, checked against its known hash.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe
+        SHA256: 9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732
+      run: |
+        curl -sSfL --proto '=https' -o "$RUNNER_TEMP/inno.exe" "$URL"
+        echo "$SHA256 *$RUNNER_TEMP/inno.exe" | sha256sum -c -
+        MSYS_NO_PATHCONV=1 "$RUNNER_TEMP/inno.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER

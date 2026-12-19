@@ -48,14 +48,16 @@ Orrery needs the version of [Go](https://go.dev) that `go.mod` names.
 
 ```
 go test ./...
-go build -o dist/bin/orrery.exe ./cmd/orrery
-go build -ldflags "-H windowsgui" -o dist/bin/orrery-desktop.exe ./cmd/orrery-desktop
+go run ./cmd/orrery help
 ```
 
-[Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 builds the installer:
+The installer also needs Git Bash and
+[Inno Setup](https://jrsoftware.org/isinfo.php) 6.7:
 
 ```
-iscc installer\orrery.iss
+installer/build.sh 1.2.3
 ```
+
+A tag such as `v1.2.3` makes GitHub Actions build, attest and publish a release.
 
 `core` depends on Go's standard library only, which a test enforces.

@@ -64,16 +64,18 @@ type Input struct {
 	Usage      state.Usage
 	// SleepAfter is when the host goes to sleep by itself; zero is never.
 	SleepAfter time.Duration
+	// KeepAwake says that Orrery keeps the host from doing so.
+	KeepAwake bool
 }
 
 // Evaluate runs every check in a stable order.
 func Evaluate(in Input) []Check {
 	checks := tailnetChecks(in)
 	checks = append(checks, engineChecks(in)...)
-	if in.SleepAfter > 0 {
+	if in.SleepAfter > 0 && !in.KeepAwake {
 		checks = append(checks, newCheck("host.sleep", Warn,
 			"This PC goes to sleep after {minutes} minutes without use, and then no screen can connect.",
-			"In Windows Settings, open System > Power and set sleep to Never.",
+			"Turn on “Keep this PC awake” in Orrery's settings.",
 			"minutes", strconv.Itoa(int(in.SleepAfter.Minutes()))))
 	}
 	return checks
@@ -160,7 +162,7 @@ func Gather(ctx context.Context) Input {
 	in.SleepAfter, _ = sleepAfter()
 	if path, err := state.Path(); err == nil {
 		st, _ := state.Load(path)
-		in.Usage = st.Usage
+		in.Usage, in.KeepAwake = st.Usage, st.Settings.KeepAwake
 	}
 	return in
 }

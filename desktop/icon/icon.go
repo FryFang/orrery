@@ -1,4 +1,5 @@
-package main
+// Package icon draws the icon of the app and of its tray.
+package icon
 
 import (
 	"bytes"
@@ -7,15 +8,16 @@ import (
 	"image/color"
 	"image/png"
 	"math"
+	"sync"
 )
 
-//go:generate go run icon.go gen_icons.go
+//go:generate go run ./gen
 
-// iconResource is the ID of the app icon in the executable's resources.
-const iconResource = 1
+// Resource is the ID of the app icon in the executable's resources.
+const Resource = 1
 
-// iconCorner is the corner radius of the icon's tile as a share of its size.
-const iconCorner = 0.225
+// Corner is the corner radius of the icon's tile as a share of its size.
+const Corner = 0.225
 
 var (
 	space = color.RGBA{0x0e, 0x11, 0x16, 0xff}
@@ -49,19 +51,20 @@ var (
 )
 
 // The tray shows the host's state by the planet's colour: its own when ready,
-// and grey when locked, as nothing can connect then.
+// and grey when locked, as nothing can connect then. They are drawn when the
+// tray first needs them.
 var (
-	iconReady     = trayIcon(brassPalette)
-	iconStreaming = trayIcon(bluePalette)
-	iconLocked    = trayIcon(greyPalette)
-	iconAttention = trayIcon(orangePalette)
+	Ready     = sync.OnceValue(func() []byte { return trayIcon(brassPalette) })
+	Streaming = sync.OnceValue(func() []byte { return trayIcon(bluePalette) })
+	Locked    = sync.OnceValue(func() []byte { return trayIcon(greyPalette) })
+	Attention = sync.OnceValue(func() []byte { return trayIcon(orangePalette) })
 )
 
 // trayIcon is the icon as a 32 × 32 ICO file holding a PNG image, with the
 // detail of a smaller one because Windows shrinks it for the tray.
 func trayIcon(p palette) []byte {
 	const size = 32
-	pngData := encodePNG(drawIcon(size, iconCorner, p, smallDetail))
+	pngData := encodePNG(drawIcon(size, Corner, p, smallDetail))
 	var ico bytes.Buffer
 	binary.Write(&ico, binary.LittleEndian, []uint16{0, 1, 1})
 	ico.Write([]byte{size, size, 0, 0})
@@ -71,9 +74,9 @@ func trayIcon(p palette) []byte {
 	return ico.Bytes()
 }
 
-// appIcon is the icon as a PNG. Phones round the corners of a square tile
+// App is the icon as a PNG. Phones round the corners of a square tile
 // themselves, so theirs has corner 0.
-func appIcon(size int, corner float64) []byte {
+func App(size int, corner float64) []byte {
 	d := largeDetail
 	switch {
 	case size <= 24:

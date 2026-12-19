@@ -57,7 +57,6 @@ const (
 	maxReason      = 2000
 	maxWait        = 25 * time.Second
 	checkTimeout   = 2 * time.Minute
-	installTimeout = 10 * time.Minute
 	findTime       = 3 * time.Second
 )
 
@@ -71,8 +70,6 @@ type Addons struct {
 	CheckDevice func(ctx context.Context, kind, address string, progress func(string)) error
 	// Program is the orrery program, which AI clients start to use add-ons.
 	Program string
-	// Tool is the program add-ons need to reach devices.
-	Tool Tool
 	// AuditPath is the file every change to a device is recorded in.
 	AuditPath string
 
@@ -80,12 +77,6 @@ type Addons struct {
 	runs []*Run
 	// running keeps add-ons from working on devices at the same time.
 	running sync.Mutex
-}
-
-// Tool is a program from another maker that the owner can have installed.
-type Tool struct {
-	Installed func() bool
-	Install   func(context.Context) error
 }
 
 // RunRequest asks for an add-on command.
@@ -152,15 +143,6 @@ func (a *Addons) check(device state.Device) Run {
 		func(ctx context.Context, progress func(string)) error {
 			return a.CheckDevice(ctx, device.Kind, device.Address, progress)
 		})
-}
-
-// installTool starts a run that installs the tool.
-func (a *Addons) installTool() (Run, error) {
-	run := Run{Command: "install-tool", Title: "Install adb"}
-	if err := a.audit("requested", run); err != nil {
-		return Run{}, fmt.Errorf("nothing was installed because it could not be recorded: %w", err)
-	}
-	return a.task(run, installTimeout, func(ctx context.Context, _ func(string)) error { return a.Tool.Install(ctx) }), nil
 }
 
 // task runs Orrery's own work on devices as a run that can be followed.
@@ -351,17 +333,6 @@ func (s *Server) addonRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/addons/runs/{id}", s.getRun)
 	mux.HandleFunc("POST /v1/addons/runs/{id}/approve", s.postDecision(true))
 	mux.HandleFunc("POST /v1/addons/runs/{id}/deny", s.postDecision(false))
-	mux.HandleFunc("POST /v1/addons/tool", s.postInstallTool)
-}
-
-// postInstallTool starts installing the tool and returns the run to follow.
-func (s *Server) postInstallTool(w http.ResponseWriter, _ *http.Request) {
-	run, err := s.Addons.installTool()
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	writeJSON(w, http.StatusAccepted, run)
 }
 
 func (s *Server) getAddons(w http.ResponseWriter, _ *http.Request) {
@@ -376,8 +347,7 @@ func (s *Server) getAddons(w http.ResponseWriter, _ *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"addons": rows, "devices": append([]state.Device{}, st.Devices...), "waiting": s.Addons.waiting(),
-		"toolMissing": !s.Addons.Tool.Installed(),
-		"program":     s.Addons.Program,
+		"program": s.Addons.Program,
 	})
 }
 

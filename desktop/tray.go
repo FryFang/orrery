@@ -1,6 +1,6 @@
 //go:build windows
 
-package main
+package desktop
 
 import (
 	"context"
@@ -23,6 +23,7 @@ import (
 	"github.com/yulunwang/orrery/core/setup"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/words"
+	"github.com/yulunwang/orrery/desktop/icon"
 )
 
 // runTray runs the background service and the tray icon until the user quits. It
@@ -35,14 +36,14 @@ func runTray(logger *log.Logger, opening string) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {
-		program, err := orreryProgram()
+		program, err := os.Executable()
 		installed, addonErr := addons.Installed(program)
 		err = errors.Join(err, addonErr)
 		if err != nil {
 			logger.Printf("add-ons are unavailable: %v", err)
 		}
 		autostart := setup.Autostart{Sys: setup.OS{}, App: filepath.Join(filepath.Dir(program), "orrery-desktop.exe")}
-		err = server.RunHost(ctx, logger, version, autostart, &server.Addons{Program: program, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice, Tool: addons.Tool})
+		err = server.RunHost(ctx, logger, version, autostart, &server.Addons{Program: program, Installed: installed, CheckAddress: addons.CheckAddress, CheckDevice: addons.CheckDevice})
 		if errors.Is(err, server.ErrAlreadyRunning) {
 			logger.Print("another Orrery service is running; the tray shows its state")
 		} else if err != nil {
@@ -52,14 +53,8 @@ func runTray(logger *log.Logger, opening string) {
 	systray.Run(func() { onTrayReady(ctx, logger, opening) }, cancel)
 }
 
-// orreryProgram is the orrery program beside this one, which runs add-ons.
-func orreryProgram() (string, error) {
-	exe, err := os.Executable()
-	return filepath.Join(filepath.Dir(exe), "orrery.exe"), err
-}
-
 func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
-	systray.SetIcon(iconReady)
+	systray.SetIcon(icon.Ready())
 	systray.SetTooltip("Orrery")
 	status := systray.AddMenuItem("", "")
 	status.Disable()
@@ -88,7 +83,7 @@ func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
 		systray.SetIcon(st.icon)
 		systray.SetTooltip("Orrery: " + words.Translate(st.language, st.title))
 	}
-	show(trayStatus{title: "Starting…", icon: iconReady, language: systemLanguage()})
+	show(trayStatus{title: "Starting…", icon: icon.Ready(), language: systemLanguage()})
 	openPanel(logger, opening)
 
 	go func() {
@@ -131,7 +126,7 @@ type trayStatus struct {
 
 // trayState summarizes the host's state for the tray menu and icon.
 func trayState(ctx context.Context) trayStatus {
-	st := trayStatus{title: "Orrery service unavailable", icon: iconAttention, language: systemLanguage()}
+	st := trayStatus{title: "Orrery service unavailable", icon: icon.Attention(), language: systemLanguage()}
 	resp, err := local(ctx, http.MethodGet, "/v1/status")
 	if err != nil {
 		return st
@@ -155,13 +150,13 @@ func trayState(ctx context.Context) trayStatus {
 	case status.Waiting > 0:
 		st.title = "A change is waiting for your approval"
 	case status.Locked:
-		st.title, st.icon = "Locked: paired devices are blocked", iconLocked
+		st.title, st.icon = "Locked: paired devices are blocked", icon.Locked()
 	case status.Engine == nil:
 		st.title = "Streaming engine not running"
 	case status.Streaming:
-		st.title, st.icon = "Streaming", iconStreaming
+		st.title, st.icon = "Streaming", icon.Streaming()
 	default:
-		st.title, st.icon = "Ready", iconReady
+		st.title, st.icon = "Ready", icon.Ready()
 	}
 	return st
 }
@@ -200,6 +195,15 @@ func post(ctx context.Context, path string) error {
 	return nil
 }
 
+// command is a command of this program. It opens windows of its own but no
+// console.
+func command(exe string, args ...string) *exec.Cmd {
+	const createNoWindow = 0x08000000
+	cmd := exec.Command(exe, args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}
+	return cmd
+}
+
 // openPanel shows the panel on a page, or as it is when page is empty. It does
 // nothing when page is "background".
 func openPanel(logger *log.Logger, page string) {
@@ -211,7 +215,7 @@ func openPanel(logger *log.Logger, page string) {
 		logger.Print(err)
 		return
 	}
-	cmd := exec.Command(exe, "panel", page)
+	cmd := command(exe, "desktop", "panel", page)
 	if err := cmd.Start(); err != nil {
 		logger.Printf("opening the panel: %v", err)
 		return

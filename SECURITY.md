@@ -42,6 +42,7 @@ until the owner unlocks the PC.
 
 - The engine's login and Orrery's access token are encrypted with the Windows
   Data Protection API. The token covers only the calls that Orrery makes.
+- The key that an Android TV knows the PC by is encrypted the same way.
 - The connection to the engine uses HTTPS with a pinned certificate.
 - Session history and the audit log of add-ons stay on the PC. Orrery has no
   telemetry.
@@ -50,7 +51,7 @@ until the owner unlocks the PC.
 
 - Vibepollo is downloaded from its GitHub releases and installed only if its
   SHA-256 matches the one built into Orrery.
-- Tailscale and adb are installed with winget, at the owner's request.
+- Tailscale is installed with winget, at the owner's request.
 - Releases are built by GitHub Actions from the tagged source, with build
   provenance.
 

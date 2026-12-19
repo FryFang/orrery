@@ -80,17 +80,3 @@ func TestModuleAllowlist(t *testing.T) {
 		}
 	}
 }
-
-// TestCLIHasNoThirdPartyCode keeps the orrery command free of third-party
-// modules; only the desktop app uses them.
-func TestCLIHasNoThirdPartyCode(t *testing.T) {
-	out, err := exec.Command("go", "list", "-deps", "-f", "{{with .Module}}{{.Path}}{{end}}", "../cmd/orrery").Output()
-	if err != nil {
-		t.Fatalf("go list: %v", err)
-	}
-	for _, m := range strings.Fields(string(out)) {
-		if m != module && !strings.HasPrefix(m, "golang.org/x/") {
-			t.Errorf("orrery depends on %s", m)
-		}
-	}
-}
