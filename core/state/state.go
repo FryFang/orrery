@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/secret"
@@ -106,7 +107,12 @@ type Device struct {
 	Address string `json:"address,omitempty"`
 	// Addons are the IDs of the add-ons the owner installed for it.
 	Addons []string `json:"addons,omitempty"`
+	// Until is when its access ends. Nil is never.
+	Until *time.Time `json:"until,omitempty"`
 }
+
+// Ended reports whether the device's time is up.
+func (d Device) Ended(now time.Time) bool { return d.Until != nil && !now.Before(*d.Until) }
 
 // Path returns the state file location in the user's config directory.
 func Path() (string, error) {

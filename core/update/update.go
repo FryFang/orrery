@@ -50,9 +50,32 @@ var (
 	ErrOffline = errors.New("GitHub could not be reached. Check this PC's internet connection")
 	// ErrNotGenuine means a download did not come from Orrery's makers.
 	ErrNotGenuine = errors.New("the download is not a genuine Orrery release, so nothing was installed")
+	// ErrRestart means an installation went well and needs Windows to restart.
+	ErrRestart = errors.New("Restart this PC to finish the update")
+	// ErrBusy means Windows is installing something else.
+	ErrBusy = errors.New("Windows is busy with another installation. Try again in a few minutes")
 	// ErrRefused means the owner did not let the installer start.
 	ErrRefused = errors.New("Windows did not get permission, so nothing was installed")
 )
+
+// Exit codes of Windows Installer.
+const (
+	installRunning        = 1618
+	successRebootRequired = 3010
+)
+
+// ExitError explains the exit code of an installer. It is nil for 0.
+func ExitError(code int) error {
+	switch code {
+	case 0:
+		return nil
+	case installRunning:
+		return ErrBusy
+	case successRebootRequired:
+		return ErrRestart
+	}
+	return fmt.Errorf("the installer ended with code %d", code)
+}
 
 // Release is a version of Orrery.
 type Release struct {
@@ -108,7 +131,7 @@ func (s Source) Newer(ctx context.Context, current string) (*Release, error) {
 	if err := json.Unmarshal(descriptor, &r); err != nil {
 		return nil, ErrNotGenuine
 	}
-	if !newer(r.Version, current) {
+	if !Later(r.Version, current) {
 		return nil, nil
 	}
 	return &r, nil
@@ -180,13 +203,13 @@ func (s Source) Download(ctx context.Context, r Release, dir string) (string, er
 	return path, nil
 }
 
-// genuine reports whether the file is the installer r names.
-func genuine(f io.Reader, r Release) error {
+// genuine reports whether a file has the given hash.
+func genuine(f io.Reader, sha string) error {
 	h := sha256.New()
 	if _, err := io.Copy(h, f); err != nil {
 		return err
 	}
-	if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), r.SHA256) {
+	if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), sha) {
 		return ErrNotGenuine
 	}
 	return nil
@@ -205,9 +228,9 @@ func parse(version string) (v [3]int, ok bool) {
 	return v, true
 }
 
-// newer reports whether a is a later version than b. Nothing is newer than a
-// build without a version.
-func newer(a, b string) bool {
+// Later reports whether a is a later version than b. Nothing is later than
+// something that has no version.
+func Later(a, b string) bool {
 	x, okA := parse(a)
 	y, okB := parse(b)
 	if !okA || !okB {

@@ -162,6 +162,7 @@ func (s *Server) deviceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/devices/{id}/role", s.postRole)
 	mux.HandleFunc("POST /v1/devices/{id}/screen", s.postScreen)
 	mux.HandleFunc("POST /v1/devices/{id}/remove", s.postRemove)
+	mux.HandleFunc("POST /v1/devices/{id}/until", s.postUntil)
 	mux.HandleFunc("GET /v1/devices/{id}/diagnosis", s.getDiagnosis)
 	mux.HandleFunc("GET /v1/sessions", s.getSessions)
 	if s.Addons != nil {

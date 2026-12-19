@@ -27,7 +27,10 @@ const (
 
 // Status is the subset of the local node's state that Orrery uses.
 type Status struct {
-	Installed    bool     `json:"installed"`
+	Installed bool   `json:"installed"`
+	Version   string `json:"version,omitempty"`
+	// Latest is a newer version of Tailscale, or empty.
+	Latest       string   `json:"latest,omitempty"`
 	BackendState string   `json:"backendState,omitempty"`
 	HostName     string   `json:"hostName,omitempty"`
 	DNSName      string   `json:"dnsName,omitempty"`
@@ -83,13 +86,19 @@ func parseStatus(data []byte) (Status, error) {
 			UserID  int64
 			Tags    []string
 		}
-		User        map[string]struct{ LoginName string }
-		CertDomains []string
+		User          map[string]struct{ LoginName string }
+		CertDomains   []string
+		Version       string
+		ClientVersion *struct{ LatestVersion string }
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return Status{Installed: true}, fmt.Errorf("tailscale status: %w", err)
 	}
 	s := Status{Installed: true, BackendState: raw.BackendState, Peers: len(raw.Peer), HTTPS: len(raw.CertDomains) > 0}
+	s.Version, _, _ = strings.Cut(raw.Version, "-")
+	if raw.ClientVersion != nil {
+		s.Latest = raw.ClientVersion.LatestVersion
+	}
 	if raw.Self != nil {
 		s.HostName = raw.Self.HostName
 		s.DNSName = raw.Self.DNSName
@@ -109,6 +118,10 @@ func parseStatus(data []byte) (Status, error) {
 	}
 	return s, nil
 }
+
+// Program is the Tailscale that only an administrator can change, and so the
+// only one that may run with administrator rights.
+func Program() string { return filepath.Join(os.Getenv("ProgramFiles"), "Tailscale", "tailscale.exe") }
 
 func cliPath() (string, bool) {
 	if p, err := exec.LookPath("tailscale"); err == nil {

@@ -48,6 +48,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		StartEngine:  setup.StartEngine,
 		Sessions:     OpenSessions(filepath.Join(dataDir, "sessions.json")),
 		Addons:       addons,
+		Software:     NewSoftware(),
 		Autostart:    autostart,
 		Version:      version,
 	}
@@ -63,6 +64,7 @@ func RunHost(ctx context.Context, logger *log.Logger, version string, autostart 
 		remote.run(ctx)
 	}()
 	go remote.srv.watchPaused(ctx, logger)
+	go remote.srv.watchGuests(ctx, logger)
 	go remote.srv.keepAwake(ctx)
 	if remote.srv.Updates != nil {
 		go remote.srv.watchUpdates(ctx)

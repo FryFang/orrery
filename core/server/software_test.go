@@ -1,0 +1,99 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/yulunwang/orrery/core/doctor"
+	"github.com/yulunwang/orrery/core/setup"
+	"github.com/yulunwang/orrery/core/update"
+)
+
+func TestSoftware(t *testing.T) {
+	defer func(r setup.Release) { setup.EngineRelease = r }(setup.EngineRelease)
+	setup.EngineRelease.Version = "2.18.9"
+	for _, c := range []struct{ name, version, next, tested string }{
+		{"Vibepollo", "2.18.8", "2.18.9", "2.18.9"},
+		{"Vibepollo", "2.18.9", "", "2.18.9"},
+		{"Vibepollo", "2.24.34", "", "2.18.9"},
+		{"Sunshine", "1.0.0", "", ""},
+		{"", "", "", ""},
+	} {
+		if got := softwareIn(doctor.Input{EngineName: c.name, EngineVersion: c.version})[softwareEngine]; got.Next != c.next || got.Tested != c.tested {
+			t.Errorf("%s %s: %+v", c.name, c.version, got)
+		}
+	}
+
+	var mu sync.Mutex
+	in := doctor.Input{EngineName: "Vibepollo", EngineVersion: "2.18.8"}
+	in.Tailnet.Version, in.Tailnet.Latest = "1.0.0", "1.0.1"
+	s, _ := newDeviceServer(t)
+	s.Gather = func(context.Context) doctor.Input { mu.Lock(); defer mu.Unlock(); return in }
+	s.Software = &Software{Update: map[string]func(context.Context) error{
+		softwareEngine: func(context.Context) error { return update.ErrRestart },
+		softwareTailscale: func(context.Context) error {
+			// It goes on after its command has ended.
+			time.AfterFunc(100*time.Millisecond, func() { mu.Lock(); defer mu.Unlock(); in.Tailnet.Version, in.Tailnet.Latest = "1.0.1", "" })
+			return nil
+		},
+	}}
+	local, phone := s.LocalHandler(), s.RemoteHandler([]string{"host"})
+	post := func(h http.Handler, id string) int {
+		req := httptest.NewRequest("POST", "/v1/software/"+id+"/update", nil)
+		req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	settle := func(id string) (p SoftwareStatus) {
+		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+			rec := httptest.NewRecorder()
+			local.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/software", nil))
+			var all map[string]SoftwareStatus
+			json.Unmarshal(rec.Body.Bytes(), &all)
+			if p = all[id]; !p.Working {
+				break
+			}
+		}
+		return p
+	}
+
+	if code := post(phone, softwareTailscale); code < 400 {
+		t.Errorf("a phone could update: %d", code)
+	}
+	if code := post(local, "other"); code != http.StatusConflict {
+		t.Errorf("an unknown program: %d", code)
+	}
+	s.Sessions.list = []Session{{Client: "u-tv"}}
+	if code := post(local, softwareTailscale); code != http.StatusConflict {
+		t.Errorf("during a stream: %d", code)
+	}
+	s.Sessions.list = nil
+	if code := post(local, softwareTailscale); code != http.StatusAccepted {
+		t.Fatalf("tailscale: %d", code)
+	}
+	if code := post(local, softwareEngine); code != http.StatusConflict {
+		t.Errorf("two at once: %d", code)
+	}
+	if p := settle(softwareTailscale); p.Working || p.Error != "" || p.Version != "1.0.1" || p.Next != "" {
+		t.Errorf("tailscale: %+v", p)
+	}
+	if code := post(local, softwareTailscale); code != http.StatusConflict {
+		t.Errorf("updating again: %d", code)
+	}
+	post(local, softwareEngine)
+	if p := settle(softwareEngine); !p.Restart || p.Error != "" {
+		t.Errorf("engine: %+v", p)
+	}
+	s.Software.Update[softwareEngine] = func(context.Context) error { return errors.New("broken") }
+	post(local, softwareEngine)
+	if p := settle(softwareEngine); p.Error != "broken" || p.Restart {
+		t.Errorf("a failure: %+v", p)
+	}
+}

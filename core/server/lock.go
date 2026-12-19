@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/state"
@@ -72,7 +73,7 @@ func Unlock(ctx context.Context, admin *engine.Admin, statePath string) (LockRes
 	var still []string
 	for _, uuid := range st.Locked {
 		name, paired := names[uuid]
-		if !paired {
+		if d := findDevice(&st, uuid); !paired || d != nil && d.Ended(time.Now()) {
 			continue
 		}
 		if err := admin.SetEnabled(ctx, uuid, true); err != nil {

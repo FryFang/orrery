@@ -94,10 +94,10 @@ func TestDownload(t *testing.T) {
 	}
 	f, _ := os.Open(path)
 	defer f.Close()
-	if err := genuine(f, r); err != nil {
+	if err := genuine(f, r.SHA256); err != nil {
 		t.Error(err)
 	}
-	if err := genuine(strings.NewReader("other"), r); !errors.Is(err, ErrNotGenuine) {
+	if err := genuine(strings.NewReader("other"), r.SHA256); !errors.Is(err, ErrNotGenuine) {
 		t.Errorf("another file: %v", err)
 	}
 	if _, err := s.Download(t.Context(), Release{Version: "9.9.9"}, dir); err == nil {
@@ -111,6 +111,17 @@ func TestInstallChecksFirst(t *testing.T) {
 	os.WriteFile(path, []byte("not the installer"), 0o700)
 	if err := Install(path, Release{Version: "1.2.3", SHA256: "00"}); !errors.Is(err, ErrNotGenuine) && !errors.Is(err, errors.ErrUnsupported) {
 		t.Fatalf("got %v", err)
+	}
+}
+
+func TestExitError(t *testing.T) {
+	for code, want := range map[int]error{0: nil, 1618: ErrBusy, 3010: ErrRestart} {
+		if err := ExitError(code); err != want {
+			t.Errorf("%d: %v", code, err)
+		}
+	}
+	if err := ExitError(1603); err == nil || !strings.Contains(err.Error(), "1603") {
+		t.Errorf("1603: %v", err)
 	}
 }
 

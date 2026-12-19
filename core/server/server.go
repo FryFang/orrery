@@ -45,6 +45,8 @@ type Server struct {
 	Version   string
 	// Updates is nil in a build that cannot update itself.
 	Updates *Updates
+	// Software updates the engine and Tailscale. It is nil where Orrery cannot.
+	Software *Software
 
 	// Sessions is the history of sessions.
 	Sessions *Sessions
@@ -77,6 +79,9 @@ func (s *Server) LocalHandler() http.Handler {
 	if s.Updates != nil {
 		mux.HandleFunc("POST /v1/update/install", s.postUpdateInstall)
 	}
+	if s.Software != nil {
+		mux.HandleFunc("POST /v1/software/{id}/update", s.postSoftwareUpdate)
+	}
 	return mux
 }
 
@@ -103,6 +108,9 @@ func (s *Server) routes() *http.ServeMux {
 	s.deviceRoutes(mux)
 	if s.Updates != nil {
 		mux.HandleFunc("POST /v1/update/check", s.postUpdateCheck)
+	}
+	if s.Software != nil {
+		mux.HandleFunc("GET /v1/software", s.getSoftware)
 	}
 	if s.Addons != nil {
 		s.addonRoutes(mux)

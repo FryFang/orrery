@@ -8,9 +8,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/yulunwang/orrery/core/update"
 )
 
 // Release is an engine installer pinned by version and SHA-256. Orrery only
@@ -26,6 +29,23 @@ var EngineRelease = Release{
 	Version: "2.18.9",
 	URL:     "https://github.com/Nonary/Vibepollo/releases/download/2.18.9/VibepolloSetup-v2.18.9.exe",
 	SHA256:  "cc840f867ed4b4462f10d12a5572e8a17748e75aefd495b5af54951a81278bed",
+}
+
+// EngineName is the engine that EngineRelease is a version of.
+const EngineName = "Vibepollo"
+
+// UpdateEngine replaces an older engine with EngineRelease. Its settings and
+// paired devices stay. Windows asks the owner for permission.
+func UpdateEngine(ctx context.Context) error {
+	installer, err := download(ctx, EngineRelease, os.TempDir())
+	if network := new(url.Error); errors.As(err, &network) {
+		return update.ErrOffline
+	}
+	if err != nil {
+		return err
+	}
+	defer os.Remove(installer)
+	return update.RunChecked(ctx, installer, EngineRelease.SHA256, "/qn /norestart")
 }
 
 const maxInstallerSize = 512 << 20

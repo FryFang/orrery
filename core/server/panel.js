@@ -292,6 +292,7 @@ let place = { page: setup.page || "home", step: 1 };
 function go(next, replace) {
   place = next;
   if (next.page === "status") fresh = false;
+  if (next.page === "software") software = null;
   // The desktop app's page has no address, so only a browser keeps history.
   if (!onHost) history[replace ? "replaceState" : "pushState"](next, "");
   draw();
@@ -309,14 +310,14 @@ function keepFocus(change) {
 }
 
 function draw() {
-  const pages = { home, device, add, status: statusPage, settings };
+  const pages = { home, device, add, status: statusPage, settings, software: softwarePage };
   const main = document.getElementById("main"), key = JSON.stringify(place);
   // Keep a form the owner is filling in.
   if (place.page !== "add" || place.step !== pinPage || main.dataset.place !== key) {
     main.dataset.place = key;
     keepFocus(() => main.replaceChildren(...pages[place.page]().filter(Boolean)));
   }
-  const current = pages[place.page] === statusPage || place.page === "settings" ? place.page : "home";
+  const current = { status: "status", settings: "settings", software: "settings" }[place.page] || "home";
   keepFocus(() => document.getElementById("nav").replaceChildren(
     ...[["home", say("Devices")], ["status", say("Status")], ["settings", say("Settings")]].map(([page, text]) => {
       const b = press("", "nav " + page, () => go({ page }), t(text));
@@ -428,11 +429,16 @@ const deviceCard = d => press("card device", "device " + d.id, () => go({ page: 
   el("span", "", el("span", "name", d.name), el("br"), el("span", "sub", ...deviceState(d))),
   el("span", "chip", t("It may: ") + (d.role ? t(roles[d.role][0]) : t("Its own set of permissions"))));
 
+// ended reports whether the time of a guest's device is up.
+const ended = d => !!d.until && new Date(d.until) <= new Date();
+
 function deviceState(d) {
+  const limit = d.until && !ended(d) ? " · " + fill("until {time}", { time: when(d.until) }) : "";
+  if (ended(d)) return [t("Its time is up")];
   if (status.locked) return [t("Locked")];
-  if (d.active && status.engine) return [el("span", "live", t("Streaming now")), quality(d.active) ? " · " + quality(d.active) : ""];
+  if (d.active && status.engine) return [el("span", "live", t("Streaming now")), (quality(d.active) ? " · " + quality(d.active) : "") + limit];
   if (!d.enabled) return [t("Blocked")];
-  return [d.last ? t("Last used: ") + when(d.last.end) : t("Not used yet")];
+  return [(d.last ? t("Last used: ") + when(d.last.end) : t("Not used yet")) + limit];
 }
 
 function quality(s) {
@@ -441,11 +447,13 @@ function quality(s) {
 }
 
 function when(iso) {
-  const at = new Date(iso), today = new Date(), yesterday = new Date();
+  const at = new Date(iso), today = new Date(), yesterday = new Date(), tomorrow = new Date();
   yesterday.setDate(today.getDate() - 1);
+  tomorrow.setDate(today.getDate() + 1);
   const time = at.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
   if (at.toDateString() === today.toDateString()) return t("today") + " " + time;
   if (at.toDateString() === yesterday.toDateString()) return t("yesterday") + " " + time;
+  if (at.toDateString() === tomorrow.toDateString()) return t("tomorrow") + " " + time;
   return at.toLocaleDateString(locale, { month: "short", day: "numeric" }) + " " + time;
 }
 
@@ -491,6 +499,7 @@ function device() {
       d.active && d.active.route && !d.active.route.near ? el("p", "sub", connection(d.active.route)) : null)),
     el("h2", "", t("What it may do")),
     options(say("What it may do"), roles, Object.keys(roles), d.role, choose),
+    el("div", "card", untilRow(d)),
     ...screenSection(d),
     el("h2", "", t("Where it works")),
     el("div", "card",
@@ -610,6 +619,31 @@ async function change(d, what, body) {
   return ok;
 }
 
+// untilRow says how long a device may connect.
+const untilRow = d => row(t("How long it may connect"),
+  ended(d) ? fill("Its time was up {time}. It cannot connect.", { time: when(d.until) })
+    : d.until ? cap(fill("until {time}", { time: when(d.until) })) + "." : t("Always."),
+  button(ended(d) ? "Let it in again" : "Change", "quiet", "until", () => chooseUntil(d)));
+
+// chooseUntil sets when a device's access ends, such as a guest's.
+function chooseUntil(d) {
+  const set = async until => { closeSheet(); await change(d, "until", { until: until && until.toISOString() }); };
+  const hours = n => () => set(new Date(Date.now() + n * 3600e3));
+  const input = el("input");
+  input.type = "datetime-local";
+  // The field takes local time, without a zone.
+  const local = at => new Date(at - at.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+  input.min = local(new Date());
+  input.value = local(new Date(d.until && !ended(d) ? d.until : Date.now() + 3 * 3600e3));
+  const form = el("form", "until", el("label", "field", t("Or until"), input), el("button", "btn", t("Set")));
+  form.addEventListener("submit", ev => { ev.preventDefault(); if (input.value) set(new Date(input.value)); });
+  openSheet(fill("How long may {name} connect?", { name: d.name }), () => [
+    el("p", "sub", t("When the time is up, Orrery disconnects it. It cannot connect again until you let it in.")),
+    el("div", "presets", button("2 hours", "quiet", "until 2", hours(2)), button("1 day", "quiet", "until 24", hours(24)),
+      button("1 week", "quiet", "until 168", hours(168)), button("Always", "quiet", "until always", () => set(null))),
+    form]);
+}
+
 function rename(d) {
   const input = el("input");
   input.maxLength = 64;
@@ -667,7 +701,7 @@ function add() {
   if (step === 5) {
     return wizard(5, t("Connected"), t("Go back to Moonlight and choose Desktop. You will see this PC."),
       [el("div", "card", row(t("How to leave the stream"), t(leaving[adding.type])), adding.type === "phone" ? touchHelp(false) : null),
-        adding.type === "phone" && onHost ? el("div", "card", manageRow()) : null, doneCard(), sleepNote()],
+        adding.type === "phone" && onHost ? el("div", "card", manageRow()) : null, doneCard(), guestCard(), sleepNote()],
       [button("Add another", "quiet", "wizard again", startAdding), button("Done", "", "wizard done", () => go({ page: "home" }))]);
   }
   return wizard(1, t("What do you want to add?"), "", [el("div", "stack", ...Object.entries(types).map(([type, [name, text]]) =>
@@ -724,6 +758,15 @@ function awayInstallStep(to) {
       t("The next step shows digits on the device and asks for them here. Open this page on your phone and continue there."),
       button("Show me how", "quiet", "page steps", showPageSteps))) : null,
   ], foot);
+}
+
+// guestCard offers to limit the time of a device that was just added. A TV is
+// hardly ever a guest's.
+function guestCard() {
+  const d = (devices || []).find(x => x.name === adding.name);
+  if (!d || adding.type === "tv") return null;
+  return el("div", "card", row(t("Is it a guest's?"), d.until ? cap(fill("until {time}", { time: when(d.until) })) + "." : t("Set when its access ends. Orrery then disconnects it by itself."),
+    button(d.until ? "Change" : "Set a time", "quiet", "until", () => chooseUntil(d))));
 }
 
 function doneCard() {
@@ -816,6 +859,7 @@ function pinStep(back) {
     try {
       await post("/v1/devices/pair", { pin, name: name.value.trim(), type: adding.type, role: adding.type === "pc" ? adding.role : "" });
       await load();
+      adding.name = name.value.trim();
       go({ page: "add", step: 5 });
     } catch (e) {
       fail(sentence(e.message));
@@ -1229,11 +1273,8 @@ function settings() {
       away ? row(t("Add it to your phone"), t("Lock this PC, approve requests and see your devices from the phone."), button("Show me how", "quiet", "page steps", showPageSteps)) : null,
       (devices || []).length ? row(t("Streaming away from home"), t("This is set up for each device. Open the device and look under “Where it works”.")) : null),
     el("h2", "", t("About")),
-    el("div", "card", row("Orrery", fill("Version {version}", { version: saved.version || "?" })),
-      ...(status && status.update ? [updateRow(),
-        row(t("Look for updates every day"), t("Orrery asks GitHub for the newest version. It installs nothing without you."),
-          toggle("update check", say("Look for updates every day"), !saved.noUpdateCheck, on => save({ noUpdateCheck: !on })))]
-        : [row(t("Get the newest version"), t("Download OrrerySetup and run it on the PC. Your devices and settings stay."), outside("releases"))]),
+    el("div", "card",
+      row(t("Versions and updates"), "Orrery " + (saved.version || "?") + updatesReady(), button("Open", "quiet", "software", () => go({ page: "software" }))),
       row(t("Report a problem"), t("On GitHub, where everyone can read it."), outside("issues"))),
   ];
 }
@@ -1280,13 +1321,89 @@ function updateRow() {
     : u.error ? sentence(u.error)
       : u.version ? t(!onHost ? "Update it at the PC, because Windows asks for permission there."
         : status.streaming ? "A device is streaming. Update when it is done." : "It takes about a minute. Your devices and settings stay.")
-        : u.checked ? fill("This is the newest version. Checked {time}.", { time: when(u.checked) }) : t("Not checked yet.");
+        : versionText(saved && saved.version) + " · " + (u.checked ? fill("This is the newest version. Checked {time}.", { time: when(u.checked) }) : t("Not checked yet."));
   const buttons = u.version ? [outside("releases", "What is new"), onHost ? button("Update", "", "update", act("install")) : null]
     : [button("Check now", "quiet", "update", act("check"))];
   for (const b of buttons) if (b && b.dataset.id === "update") b.disabled = working || !!u.version && status.streaming;
-  const r = row(u.version ? fill("Orrery {version} is ready", { version: u.version }) : t("Updates"), text, ...buttons);
+  const r = row(u.version ? fill("{name} {version} is ready", { name: "Orrery", version: u.version }) : "Orrery", text, ...buttons);
   r.classList.add("two");
   if (u.error && !working) r.querySelector(".sub").classList.add("fail");
+  return r;
+}
+
+/* Versions and updates */
+
+// software are the engine and Tailscale, as the service last described them.
+let software = null;
+
+async function loadSoftware() {
+  software = await get("/v1/software").catch(() => software || {});
+  draw();
+}
+
+const versionText = version => fill("Version {version}", { version: version || "?" });
+
+// updatesReady names what can be updated, for the settings page.
+function updatesReady() {
+  const u = status && status.update, tn = (status && status.tailnet) || {};
+  const ready = [u && u.version ? ["Orrery", u.version] : null, tn.latest ? ["Tailscale", tn.latest] : null].filter(Boolean);
+  return ready.map(([name, version]) => " · " + fill("{name} {version} is ready", { name, version })).join("");
+}
+
+function softwarePage() {
+  const back = press("back", "back", () => go({ page: "settings" }), "‹ " + t("Settings"));
+  if (offline || !status) return [back, ...home()];
+  if (!saved) setTimeout(loadSettings);
+  if (!software) setTimeout(loadSoftware);
+  if (!saved || !software) return [back, hero(t("Versions and updates"), t("Checking…"))];
+  return [back, hero(t("Versions and updates"), t("Orrery installs nothing without you, and nothing during a stream.")),
+    el("div", "card",
+      status.update ? updateRow() : row("Orrery", versionText(saved.version), outside("releases", "Get the newest version")),
+      softwareRow("engine", t("Streaming engine") + (software.engine && software.engine.name ? " · " + software.engine.name : "")),
+      softwareRow("tailscale", "Tailscale")),
+    el("div", "space"),
+    status.update ? el("div", "card", row(t("Look for updates every day"), t("Orrery asks GitHub for its newest version. This sends nothing about your PC."),
+      toggle("update check", say("Look for updates every day"), !saved.noUpdateCheck, on => save({ noUpdateCheck: !on })))) : null,
+  ];
+}
+
+// softwareRow shows a program Orrery works with, and offers its update.
+function softwareRow(id, name) {
+  const p = software[id] || {}, busy = Object.values(software).some(x => x.working);
+  const about = () => {
+    if (!p.version) return t(id === "engine" ? "Not found on this PC. Run OrrerySetup again." : "Not installed. You only need it away from home.");
+    const now = versionText(p.version) + (p.next ? " → " + p.next : "") + " · ";
+    if (p.next) {
+      return now + t(!onHost ? say("Update it at the PC, because Windows asks for permission there.")
+        : status.streaming ? say("A device is streaming. Update when it is done.")
+          : id === "engine" ? say("Streaming stops for a few minutes. Your devices and settings stay.") : say("Devices away from home lose the connection for a moment."));
+    }
+    if (id === "engine") {
+      return now + (!p.tested ? t("Orrery leaves the updates of this engine to you.")
+        : p.tested === p.version ? t("Orrery is tested with this version.") : fill("It is newer than {version}, which Orrery is tested with.", { version: p.tested }));
+    }
+    return (status.tailnet || {}).backendState === "Running" ? now + t("This is the newest version.") : versionText(p.version);
+  };
+  const text = p.working ? t("Updating. This can take a few minutes. If Windows asks for permission, choose Yes.")
+    : p.restart ? t("Restart this PC to finish the update.")
+      : p.error ? sentence(p.error) : about();
+  const update = p.next && onHost ? button("Update", "", "update " + id, async () => {
+    try {
+      await post("/v1/software/" + id + "/update");
+    } catch (e) {
+      tell(t("That did not work"), sentence(e.message));
+    }
+    do {
+      await loadSoftware();
+      await new Promise(r => setTimeout(r, 1500));
+    } while (Object.values(software).some(x => x.working) && !offline);
+    await loadSoftware();
+    load();
+  }) : null;
+  if (update) update.disabled = busy || status.streaming;
+  const r = row(name, text, update);
+  r.classList.add("two");
+  if (p.error && !p.working) r.querySelector(".sub").classList.add("fail");
   return r;
 }
 

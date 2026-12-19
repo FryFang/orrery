@@ -21,6 +21,7 @@ import (
 	"github.com/yulunwang/orrery/core/secret"
 	"github.com/yulunwang/orrery/core/state"
 	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/yulunwang/orrery/core/update"
 )
 
 // runKey and runValue start the desktop app when the user signs in.
@@ -294,9 +295,16 @@ func SetupPlan(h Host, r *Run) []Step {
 			}
 			defer os.Remove(installer)
 			err = r.Sys.Exec(ctx, installer, "/qn", "/norestart")
-			if needsRestart(err) {
+			var exit interface{ ExitCode() int }
+			if !errors.As(err, &exit) {
+				return err
+			}
+			switch known := update.ExitError(exit.ExitCode()); known {
+			case update.ErrRestart:
 				r.windowsRestart = true
 				return nil
+			case update.ErrBusy:
+				return known
 			}
 			return err
 		},
@@ -645,14 +653,6 @@ func certFingerprint(installDir string) ([32]byte, error) {
 		return [32]byte{}, errors.New("engine certificate is not a PEM certificate")
 	}
 	return sha256.Sum256(block.Bytes), nil
-}
-
-// needsRestart reports whether an installer ended well and asks for a restart
-// of Windows.
-func needsRestart(err error) bool {
-	const successRebootRequired = 3010
-	var exit interface{ ExitCode() int }
-	return errors.As(err, &exit) && exit.ExitCode() == successRebootRequired
 }
 
 // settingsWait is how long a new engine has to write its settings.

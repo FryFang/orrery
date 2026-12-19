@@ -58,10 +58,13 @@ type Input struct {
 	TailnetErr error
 	Engine     engine.ServerInfo
 	EngineErr  error
-	EnginePort int
-	Config     engine.Config
-	ConfigErr  error
-	Usage      state.Usage
+	// EngineName and EngineVersion are those of the installed engine. A running
+	// one only tells the version of the protocol it speaks.
+	EngineName, EngineVersion string
+	EnginePort                int
+	Config                    engine.Config
+	ConfigErr                 error
+	Usage                     state.Usage
 	// SleepAfter is when the host goes to sleep by itself; zero is never.
 	SleepAfter time.Duration
 	// KeepAwake says that Orrery keeps the host from doing so.
@@ -124,7 +127,11 @@ func engineChecks(in Input) []Check {
 		checks = append(checks, newCheck("engine.reachable", Fail, "No streaming engine answered on 127.0.0.1:{port}.",
 			"Restart this PC. If that does not help, run OrrerySetup again.", "port", strconv.Itoa(in.EnginePort)))
 	} else {
-		checks = append(checks, newCheck("engine.reachable", OK, "The streaming engine on {host} is running (version {version}).", "", "host", in.Engine.HostName, "version", in.Engine.AppVersion))
+		version := in.EngineVersion
+		if version == "" {
+			version = in.Engine.AppVersion
+		}
+		checks = append(checks, newCheck("engine.reachable", OK, "The streaming engine on {host} is running (version {version}).", "", "host", in.Engine.HostName, "version", version))
 		if ready := in.Engine.VirtualDisplayDriverReady; ready != nil {
 			c := newCheck("engine.virtual-display", OK, "The virtual display driver is ready.", "")
 			if !*ready {
@@ -157,6 +164,7 @@ func Gather(ctx context.Context) Input {
 	var in Input
 	in.Tailnet, in.TailnetErr = tailnet.Query(ctx)
 	in.Config, in.ConfigErr = engine.FindConfig()
+	in.EngineName, in.EngineVersion = engine.Installed(in.Config)
 	in.EnginePort = in.Config.Port()
 	in.Engine, in.EngineErr = engine.Probe(ctx, in.EnginePort)
 	in.SleepAfter, _ = sleepAfter()
