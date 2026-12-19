@@ -15,7 +15,8 @@
 <p align="center">
   <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
   <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-5fb3d9" alt="License"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
 Orrery connects your TVs, phones, tablets and computers to one Windows PC, on the local network or remotely. With that PC as its base, an AI can read and change the systems of the connected devices directly.
@@ -35,7 +36,26 @@ Orrery connects your TVs, phones, tablets and computers to one Windows PC, on th
 - **Permissions per device.** View only, gamepad, touch, or full control.
 - **Remote management.** Control Orrery from the PC or from your phone, and disconnect and lock all devices at once. Built-in diagnostics show where a slow stream comes from.
 
-<p align="center"><img src="docs/images/device.png" width="720" alt="A device's page, with its permissions and display mode"></p>
+<details>
+<summary>Permissions in detail</summary>
+
+| Role | Watch and open apps | Gamepad | Touch and mouse | Keyboard |
+| --- | :-: | :-: | :-: | :-: |
+| Only see | ✓ | – | – | – |
+| See and use a gamepad | ✓ | ✓ | – | – |
+| See and tap | ✓ | – | ✓ | – |
+| Full control | ✓ | ✓ | ✓ | ✓ |
+
+No role can use the clipboard, transfer files or run server commands.
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/device-dark.png">
+    <img src="docs/images/device-light.png" width="720" alt="A device's page, with its permissions and display mode">
+  </picture>
+</p>
 
 ### Control devices with AI
 
@@ -45,7 +65,12 @@ The AI on your PC gets direct access to the systems of your devices through add-
 - **You approve every change.** Orrery shows exactly what will run. Nothing is changed before you agree.
 - **Extensible.** Each add-on gives the AI new abilities for a platform.
 
-<p align="center"><img src="docs/images/approve.png" width="720" alt="A change that the AI asks for, waiting for approval"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/approve-dark.png">
+    <img src="docs/images/approve-light.png" width="720" alt="A change that the AI asks for, waiting for approval">
+  </picture>
+</p>
 
 | Add-on | Platform | Purpose |
 | --- | --- | --- |
@@ -58,11 +83,12 @@ To build one, see the [add-on protocol](sdk/PROTOCOL.md).
 
 Requirements: Windows 10 or 11 (64-bit) and a graphics card with a hardware video encoder.
 
-1. Download `OrrerySetup.exe` from the [latest release](https://github.com/yulunwang/orrery/releases/latest) and run it. If SmartScreen appears, choose **More info**, then **Run anyway**.
+1. Download `OrrerySetup.exe` (6 MB) from the [latest release](https://github.com/yulunwang/orrery/releases/latest) and run it. If SmartScreen appears, choose **More info**, then **Run anyway**.
 2. Follow the setup. It installs the streaming engine, and Tailscale if you want remote access.
 3. Choose **Add a device** and follow the steps for your device.
 
-Existing Sunshine, Apollo and Vibepollo installations are supported, and paired devices are kept.
+> [!TIP]
+> Existing Sunshine, Apollo and Vibepollo installations are supported, and paired devices are kept.
 
 ## Built on
 

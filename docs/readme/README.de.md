@@ -15,7 +15,8 @@
 <p align="center">
   <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
   <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-5fb3d9" alt="License"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
 Orrery verbindet Fernseher, Handys, Tablets und Computer mit einem Windows-PC, im lokalen Netzwerk oder aus der Ferne. Mit diesem PC als Basis kann eine KI die Systeme der verbundenen Geräte direkt auslesen und ändern.
@@ -35,7 +36,26 @@ Orrery verbindet Fernseher, Handys, Tablets und Computer mit einem Windows-PC, i
 - **Rechte pro Gerät.** Nur ansehen, Gamepad, Touch oder volle Steuerung.
 - **Verwaltung aus der Ferne.** Steuere Orrery am PC oder vom Handy aus und trenne und sperre alle Geräte auf einmal. Eine eingebaute Diagnose zeigt, woher ein langsamer Stream kommt.
 
-<p align="center"><img src="../../docs/images/device.png" width="720" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus"></p>
+<details>
+<summary>Die Rechte im Einzelnen</summary>
+
+| Rechte | Ansehen und Apps öffnen | Gamepad | Touch und Maus | Tastatur |
+| --- | :-: | :-: | :-: | :-: |
+| Nur sehen | ✓ | – | – | – |
+| Sehen und Gamepad | ✓ | ✓ | – | – |
+| Sehen und tippen | ✓ | – | ✓ | – |
+| Volle Kontrolle | ✓ | ✓ | ✓ | ✓ |
+
+Zwischenablage, Dateiübertragung und Serverbefehle sind mit keinem Recht möglich.
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
+    <img src="../../docs/images/device-light.png" width="720" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
+  </picture>
+</p>
 
 ### Geräte mit KI steuern
 
@@ -45,7 +65,12 @@ Orrery verbindet Fernseher, Handys, Tablets und Computer mit einem Windows-PC, i
 - **Du genehmigst jede Änderung.** Orrery zeigt genau, was ausgeführt wird. Ohne deine Zustimmung ändert sich nichts.
 - **Erweiterbar.** Jedes Add-on gibt der KI neue Fähigkeiten für eine Plattform.
 
-<p align="center"><img src="../../docs/images/approve.png" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
+    <img src="../../docs/images/approve-light.png" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
+  </picture>
+</p>
 
 | Add-on | Plattform | Zweck |
 | --- | --- | --- |
@@ -58,11 +83,12 @@ Wie du selbst eines entwickelst, steht im [Add-on-Protokoll](../../sdk/PROTOCOL.
 
 Voraussetzungen: Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Hardware-Videoencoder.
 
-1. Lade `OrrerySetup.exe` aus dem [neuesten Release](https://github.com/yulunwang/orrery/releases/latest) herunter und führe sie aus. Erscheint SmartScreen, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+1. Lade `OrrerySetup.exe` (6 MB) aus dem [neuesten Release](https://github.com/yulunwang/orrery/releases/latest) herunter und führe sie aus. Erscheint SmartScreen, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
 2. Folge der Einrichtung. Sie installiert die Streaming-Engine und, wenn du Fernzugriff möchtest, Tailscale.
 3. Wähle **Gerät hinzufügen** und folge den Schritten für dein Gerät.
 
-Vorhandene Installationen von Sunshine, Apollo und Vibepollo werden unterstützt, gekoppelte Geräte bleiben erhalten.
+> [!TIP]
+> Vorhandene Installationen von Sunshine, Apollo und Vibepollo werden unterstützt, gekoppelte Geräte bleiben erhalten.
 
 ## Grundlage
 

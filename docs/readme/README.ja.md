@@ -15,7 +15,8 @@
 <p align="center">
   <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
   <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-5fb3d9" alt="License"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
 Orrery は、テレビ、スマホ、タブレット、ほかのパソコンを、ローカルまたはリモートで 1 台の Windows PC につなぎます。その PC を基盤に、AI が接続先デバイスのシステムを直接読み取り、変更できます。
@@ -35,7 +36,26 @@ Orrery は、テレビ、スマホ、タブレット、ほかのパソコンを�
 - **デバイスごとの権限**：表示のみ、ゲームパッド、タッチ、フルコントロール。
 - **どこからでも管理**：PC でもスマホでも管理でき、すべてのデバイスを一度に切断してロックできます。遅延の原因を調べる診断機能も内蔵しています。
 
-<p align="center"><img src="../../docs/images/device.png" width="720" alt="デバイスのページ：権限と表示モード"></p>
+<details>
+<summary>権限の詳細</summary>
+
+| 権限 | 表示とアプリの起動 | ゲームパッド | タッチとマウス | キーボード |
+| --- | :-: | :-: | :-: | :-: |
+| 画面だけ | ✓ | – | – | – |
+| 画面とゲームパッド | ✓ | ✓ | – | – |
+| 画面とタップ | ✓ | – | ✓ | – |
+| すべて操作 | ✓ | ✓ | ✓ | ✓ |
+
+どの権限でも、クリップボード、ファイル転送、サーバーコマンドは使えません。
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
+    <img src="../../docs/images/device-light.png" width="720" alt="デバイスのページ：権限と表示モード">
+  </picture>
+</p>
 
 ### AI でデバイスを制御
 
@@ -45,7 +65,12 @@ PC 上の AI は、アドオンを通じてデバイスのシステムに直接�
 - **変更は必ず承認制**：Orrery は実行する内容をそのまま表示します。承認するまで何も変わりません。
 - **拡張可能**：アドオンごとに、各プラットフォーム向けの機能を AI に追加します。
 
-<p align="center"><img src="../../docs/images/approve.png" width="720" alt="承認を待つ、AI からの変更の申請"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
+    <img src="../../docs/images/approve-light.png" width="720" alt="承認を待つ、AI からの変更の申請">
+  </picture>
+</p>
 
 | アドオン | プラットフォーム | 用途 |
 | --- | --- | --- |
@@ -58,11 +83,12 @@ PC 上の AI は、アドオンを通じてデバイスのシステムに直接�
 
 必要なもの：64 ビットの Windows 10 または 11 と、ハードウェア動画エンコードに対応したグラフィックカード。
 
-1. [最新リリース](https://github.com/yulunwang/orrery/releases/latest)から `OrrerySetup.exe` をダウンロードして実行します。SmartScreen が表示されたら、**詳細情報**、**実行** の順に選びます。
+1. [最新リリース](https://github.com/yulunwang/orrery/releases/latest)から `OrrerySetup.exe`（6 MB） をダウンロードして実行します。SmartScreen が表示されたら、**詳細情報**、**実行** の順に選びます。
 2. 画面の案内に沿って設定します。ストリーミングエンジンと、リモート接続を使う場合は Tailscale もインストールされます。
 3. **デバイスを追加** を選び、デバイスに合わせた手順に進みます。
 
-既存の Sunshine、Apollo、Vibepollo にも対応し、ペアリング済みのデバイスはそのまま残ります。
+> [!TIP]
+> 既存の Sunshine、Apollo、Vibepollo にも対応し、ペアリング済みのデバイスはそのまま残ります。
 
 ## 使用しているソフトウェア
 

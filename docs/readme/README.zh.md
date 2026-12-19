@@ -15,7 +15,8 @@
 <p align="center">
   <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
   <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-5fb3d9" alt="License"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
 Orrery 把电视、手机、平板和其他电脑，从本地或远程连接到你的 Windows 主机。以这台主机为支撑，AI 可以直接读取和修改这些设备的系统。
@@ -35,7 +36,26 @@ Orrery 把电视、手机、平板和其他电脑，从本地或远程连接到�
 - **按设备设置权限**：仅观看、手柄、触控或完全控制。
 - **随时管理**：在主机或手机上管理所有设备，可以一键全部断开并锁定。内置诊断，能查出串流卡顿的来源。
 
-<p align="center"><img src="../../docs/images/device.png" width="720" alt="设备页面：权限和显示方式"></p>
+<details>
+<summary>各权限的具体范围</summary>
+
+| 权限 | 观看和打开应用 | 手柄 | 触摸和鼠标 | 键盘 |
+| --- | :-: | :-: | :-: | :-: |
+| 只看画面 | ✓ | – | – | – |
+| 看画面和用手柄 | ✓ | ✓ | – | – |
+| 看画面和点按 | ✓ | – | ✓ | – |
+| 完全控制 | ✓ | ✓ | ✓ | ✓ |
+
+任何权限都不能使用剪贴板、传输文件或执行服务器命令。
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
+    <img src="../../docs/images/device-light.png" width="720" alt="设备页面：权限和显示方式">
+  </picture>
+</p>
 
 ### 用 AI 控制设备
 
@@ -45,7 +65,12 @@ Orrery 把电视、手机、平板和其他电脑，从本地或远程连接到�
 - **每次修改都由你批准**：Orrery 会列出将要执行的具体内容，你同意之前不会做任何改动。
 - **可以扩展**：每个 Add-on 都为 AI 增加一项针对某个平台的能力。
 
-<p align="center"><img src="../../docs/images/approve.png" width="720" alt="AI 申请的修改，等待批准"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
+    <img src="../../docs/images/approve-light.png" width="720" alt="AI 申请的修改，等待批准">
+  </picture>
+</p>
 
 | Add-on | 平台 | 用途 |
 | --- | --- | --- |
@@ -58,11 +83,12 @@ Orrery 把电视、手机、平板和其他电脑，从本地或远程连接到�
 
 系统要求：64 位 Windows 10 或 11，以及支持硬件视频编码的显卡。
 
-1. 从[最新版本](https://github.com/yulunwang/orrery/releases/latest)下载 `OrrerySetup.exe` 并运行。如果出现 SmartScreen 提示，选择**更多信息**，再选择**仍要运行**。
+1. 从[最新版本](https://github.com/yulunwang/orrery/releases/latest)下载 `OrrerySetup.exe`（6 MB） 并运行。如果出现 SmartScreen 提示，选择**更多信息**，再选择**仍要运行**。
 2. 按照向导完成设置。它会安装串流引擎；需要远程连接时，还会安装 Tailscale。
 3. 点击**添加设备**，按照对应设备的步骤操作。
 
-支持已有的 Sunshine、Apollo 和 Vibepollo，已配对的设备会保留。
+> [!TIP]
+> 支持已有的 Sunshine、Apollo 和 Vibepollo，已配对的设备会保留。
 
 ## 基于
 

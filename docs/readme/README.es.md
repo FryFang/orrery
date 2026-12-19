@@ -15,7 +15,8 @@
 <p align="center">
   <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
   <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-5fb3d9" alt="License"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
 Orrery conecta tus teles, móviles, tabletas y ordenadores a un PC con Windows, en la red local o a distancia. Con ese PC como base, una IA puede leer y cambiar directamente los sistemas de los dispositivos conectados.
@@ -35,7 +36,26 @@ Orrery conecta tus teles, móviles, tabletas y ordenadores a un PC con Windows, 
 - **Permisos por dispositivo.** Solo ver, mando, táctil o control total.
 - **Gestión a distancia.** Controla Orrery desde el PC o el móvil, y desconecta y bloquea todos los dispositivos a la vez. Un diagnóstico integrado muestra de dónde viene una transmisión lenta.
 
-<p align="center"><img src="../../docs/images/device.png" width="720" alt="La página de un dispositivo, con sus permisos y su modo de pantalla"></p>
+<details>
+<summary>Los permisos en detalle</summary>
+
+| Permiso | Ver y abrir aplicaciones | Mando | Táctil y ratón | Teclado |
+| --- | :-: | :-: | :-: | :-: |
+| Solo ver | ✓ | – | – | – |
+| Ver y usar un mando | ✓ | ✓ | – | – |
+| Ver y tocar | ✓ | – | ✓ | – |
+| Control total | ✓ | ✓ | ✓ | ✓ |
+
+Ningún permiso da acceso al portapapeles, a la transferencia de archivos ni a comandos del servidor.
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
+    <img src="../../docs/images/device-light.png" width="720" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
+  </picture>
+</p>
 
 ### Controla los dispositivos con IA
 
@@ -45,7 +65,12 @@ Mediante complementos, la IA de tu PC accede directamente a los sistemas de tus 
 - **Tú apruebas cada cambio.** Orrery muestra exactamente lo que se va a ejecutar. Nada cambia sin tu aprobación.
 - **Ampliable.** Cada complemento da a la IA nuevas capacidades para una plataforma.
 
-<p align="center"><img src="../../docs/images/approve.png" width="720" alt="Un cambio que pide la IA, a la espera de aprobación"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
+    <img src="../../docs/images/approve-light.png" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
+  </picture>
+</p>
 
 | Complemento | Plataforma | Uso |
 | --- | --- | --- |
@@ -58,11 +83,12 @@ Para crear uno, consulta el [protocolo de complementos](../../sdk/PROTOCOL.md).
 
 Requisitos: Windows 10 u 11 (64 bits) y una tarjeta gráfica con codificador de vídeo por hardware.
 
-1. Descarga `OrrerySetup.exe` de la [última versión](https://github.com/yulunwang/orrery/releases/latest) y ejecútalo. Si aparece SmartScreen, elige **Más información** y luego **Ejecutar de todas formas**.
+1. Descarga `OrrerySetup.exe` (6 MB) de la [última versión](https://github.com/yulunwang/orrery/releases/latest) y ejecútalo. Si aparece SmartScreen, elige **Más información** y luego **Ejecutar de todas formas**.
 2. Sigue la configuración. Instala el motor de transmisión y, si quieres acceso remoto, Tailscale.
 3. Elige **Añadir un dispositivo** y sigue los pasos para el tuyo.
 
-Se admiten instalaciones existentes de Sunshine, Apollo y Vibepollo, y se conservan los dispositivos emparejados.
+> [!TIP]
+> Se admiten instalaciones existentes de Sunshine, Apollo y Vibepollo, y se conservan los dispositivos emparejados.
 
 ## Basado en
 

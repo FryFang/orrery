@@ -15,7 +15,8 @@
 <p align="center">
   <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
   <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-5fb3d9" alt="License"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
 Orrery connecte vos télés, téléphones, tablettes et ordinateurs à un PC Windows, sur le réseau local ou à distance. À partir de ce PC, une IA peut lire et modifier directement les systèmes des appareils connectés.
@@ -35,7 +36,26 @@ Orrery connecte vos télés, téléphones, tablettes et ordinateurs à un PC Win
 - **Autorisations par appareil.** Affichage seul, manette, tactile ou contrôle total.
 - **Gestion à distance.** Pilotez Orrery depuis le PC ou le téléphone, déconnectez et verrouillez tous les appareils d’un coup. Un diagnostic intégré montre d’où vient un streaming lent.
 
-<p align="center"><img src="../../docs/images/device.png" width="720" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage"></p>
+<details>
+<summary>Les autorisations en détail</summary>
+
+| Autorisation | Voir et ouvrir des applications | Manette | Tactile et souris | Clavier |
+| --- | :-: | :-: | :-: | :-: |
+| Voir seulement | ✓ | – | – | – |
+| Voir et jouer à la manette | ✓ | ✓ | – | – |
+| Voir et toucher | ✓ | – | ✓ | – |
+| Contrôle total | ✓ | ✓ | ✓ | ✓ |
+
+Aucune autorisation ne donne accès au presse-papiers, au transfert de fichiers ni aux commandes du serveur.
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
+    <img src="../../docs/images/device-light.png" width="720" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
+  </picture>
+</p>
 
 ### Contrôler les appareils avec l’IA
 
@@ -45,7 +65,12 @@ Grâce aux modules, l’IA de votre PC accède directement aux systèmes de vos 
 - **Vous approuvez chaque changement.** Orrery montre exactement ce qui sera exécuté. Rien ne change sans votre accord.
 - **Extensible.** Chaque module donne à l’IA de nouvelles capacités pour une plateforme.
 
-<p align="center"><img src="../../docs/images/approve.png" width="720" alt="Un changement demandé par l’IA, en attente d’approbation"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
+    <img src="../../docs/images/approve-light.png" width="720" alt="Un changement demandé par l’IA, en attente d’approbation">
+  </picture>
+</p>
 
 | Module | Plateforme | Rôle |
 | --- | --- | --- |
@@ -58,11 +83,12 @@ Pour en créer un, consultez le [protocole des modules](../../sdk/PROTOCOL.md).
 
 Configuration requise : Windows 10 ou 11 (64 bits) et une carte graphique avec encodeur vidéo matériel.
 
-1. Téléchargez `OrrerySetup.exe` depuis la [dernière version](https://github.com/yulunwang/orrery/releases/latest) et lancez-le. Si SmartScreen s’affiche, choisissez **Informations complémentaires**, puis **Exécuter quand même**.
+1. Téléchargez `OrrerySetup.exe` (6 Mo) depuis la [dernière version](https://github.com/yulunwang/orrery/releases/latest) et lancez-le. Si SmartScreen s’affiche, choisissez **Informations complémentaires**, puis **Exécuter quand même**.
 2. Suivez l’installation. Elle met en place le moteur de streaming et, si vous voulez un accès à distance, Tailscale.
 3. Choisissez **Ajouter un appareil** et suivez les étapes pour le vôtre.
 
-Les installations existantes de Sunshine, Apollo et Vibepollo sont prises en charge, et les appareils associés sont conservés.
+> [!TIP]
+> Les installations existantes de Sunshine, Apollo et Vibepollo sont prises en charge, et les appareils associés sont conservés.
 
 ## Composants
 
