@@ -32,7 +32,7 @@ const (
 // Every role can launch, because a device needs that to open the desktop.
 var Roles = map[string]Perm{
 	"tv":      PermController | PermList | PermView | PermLaunch,
-	"pc":      PermController | PermMouse | PermKeyboard | PermList | PermView | PermLaunch,
+	"pc":      PermController | PermTouch | PermMouse | PermKeyboard | PermList | PermView | PermLaunch,
 	"monitor": PermList | PermView | PermLaunch,
 	"mobile":  PermTouch | PermMouse | PermList | PermView | PermLaunch,
 }
@@ -83,8 +83,12 @@ func (p Perm) String() string {
 }
 
 // RoleOf names the role whose permissions equal p, or returns "" when p
-// matches no role.
+// matches no role. Touch counts as granted with the mouse, which can do the
+// same, so a computer paired without it still has its role.
 func RoleOf(p Perm) string {
+	if p&PermMouse != 0 {
+		p |= PermTouch
+	}
 	for _, name := range RoleNames() {
 		if Roles[name] == p {
 			return name

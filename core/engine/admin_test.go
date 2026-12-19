@@ -132,6 +132,9 @@ func TestRolesNeverGrantDangerousPermsToScreens(t *testing.T) {
 			t.Errorf("role %s grants %s", name, p&dangerous)
 		}
 	}
+	if Roles["pc"]&PermTouch == 0 {
+		t.Error("full control cannot use touch")
+	}
 	if Roles["tv"]&(PermKeyboard|PermMouse) != 0 {
 		t.Error("tv role must not grant keyboard or mouse")
 	}
@@ -182,6 +185,9 @@ func TestRoleOf(t *testing.T) {
 		if RoleOf(p) != name {
 			t.Errorf("RoleOf(%s) = %q", name, RoleOf(p))
 		}
+	}
+	if RoleOf(Roles["pc"]&^PermTouch) != "pc" {
+		t.Error("a computer paired without touch lost its role")
 	}
 	if RoleOf(PermView|PermKeyboard) != "" {
 		t.Error("a custom mask matched a role")
