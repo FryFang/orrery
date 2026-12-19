@@ -14,6 +14,18 @@ concurrency:
   group: engines
 
 jobs:
+  # GitHub stops the schedule of a repository in which nothing happened for 60
+  # days, unless its workflow is turned on again.
+  stay:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable engines.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
   find:
     runs-on: ubuntu-latest
     outputs:
