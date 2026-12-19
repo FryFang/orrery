@@ -37,8 +37,8 @@ Der Studio PC ist dein stärkster Windows-Computer. Die KI darauf kümmert sich 
 | **[Hol dir deinen Google TV zurück](#frühjahrsputz-für-deinen-google-tv-mit-claude-code)** | Die KI findet die mitgelieferten Apps, die du nie öffnest, und schaltet sie ab, sobald du zustimmst. Das Ergebnis: ein aufgeräumter Startbildschirm, freier Speicher und ein Android TV nur mit dem, was du nutzt. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.png">
-  <img src="../../docs/images/home-light.png" alt="Die Geräteliste von Orrery">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
+  <img src="../../docs/images/home-light.webp" alt="Die Geräteliste von Orrery">
 </picture>
 
 ## Zu Hause oder unterwegs, derselbe PC
@@ -54,12 +54,12 @@ Bis zu 4K mit 120 Bildern pro Sekunde und HDR.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
-    <img src="../../docs/images/device-light.png" width="560" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
+    <img src="../../docs/images/device-light.webp" width="560" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.png">
-    <img src="../../docs/images/touchpad-light.png" width="213" alt="Das Handy als Touchpad und Tastatur">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
+    <img src="../../docs/images/touchpad-light.webp" width="213" alt="Das Handy als Touchpad und Tastatur">
   </picture>
 </p>
 
@@ -112,14 +112,14 @@ Was bleibt: ein aufgeräumter Startbildschirm, freier Speicher und die Apps, die
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.png">
-    <img src="../../docs/images/addons-light.png" width="720" alt="Der Bericht eines Fernsehers mit wenig freiem Speicher und das Add-on, das ihn aufräumt">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
+    <img src="../../docs/images/addons-light.webp" width="720" alt="Der Bericht eines Fernsehers mit wenig freiem Speicher und das Add-on, das ihn aufräumt">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
-    <img src="../../docs/images/approve-light.png" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
+    <img src="../../docs/images/approve-light.webp" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
   </picture>
 </p>
 

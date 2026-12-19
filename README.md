@@ -37,8 +37,8 @@ The Studio PC is your most powerful Windows computer. The AI on it can also look
 | **[Make your Google TV yours again](#spring-clean-your-google-tv-with-claude-code)** | The AI finds the bundled apps you never open and turns them off once you agree. You get a clean home screen, free memory, and an Android TV with only what you use. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
-  <img src="docs/images/home-light.png" alt="Orrery's list of devices">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
+  <img src="docs/images/home-light.webp" alt="Orrery's list of devices">
 </picture>
 
 ## At home or away, the same PC
@@ -54,12 +54,12 @@ Up to 4K at 120 frames per second, with HDR.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/device-dark.png">
-    <img src="docs/images/device-light.png" width="560" alt="A device's page, with its permissions and display mode">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/device-dark.webp">
+    <img src="docs/images/device-light.webp" width="560" alt="A device's page, with its permissions and display mode">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/touchpad-dark.png">
-    <img src="docs/images/touchpad-light.png" width="213" alt="The phone as a touchpad and keyboard">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/touchpad-dark.webp">
+    <img src="docs/images/touchpad-light.webp" width="213" alt="The phone as a touchpad and keyboard">
   </picture>
 </p>
 
@@ -112,14 +112,14 @@ What remains is a clean home screen, free memory and the apps you chose. The oth
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/addons-dark.png">
-    <img src="docs/images/addons-light.png" width="720" alt="A TV's report with little free memory, and the add-on that clears it out">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/addons-dark.webp">
+    <img src="docs/images/addons-light.webp" width="720" alt="A TV's report with little free memory, and the add-on that clears it out">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/approve-dark.png">
-    <img src="docs/images/approve-light.png" width="720" alt="A change that the AI asks for, waiting for approval">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/approve-dark.webp">
+    <img src="docs/images/approve-light.webp" width="720" alt="A change that the AI asks for, waiting for approval">
   </picture>
 </p>
 

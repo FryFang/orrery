@@ -37,8 +37,8 @@ Studio PC 就是你那台最強的 Windows 電腦。上面的 AI 還能照看它
 | **[讓 Google TV 重新聽你的](#用-claude-code-幫-google-tv-做一次大掃除)** | AI 找出你從來不開的內建應用程式，等你同意後關掉。桌面清爽，記憶體空出來，這台 Android 電視上只留你要用的。 |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.png">
-  <img src="../../docs/images/home-light.png" alt="Orrery 的裝置清單">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
+  <img src="../../docs/images/home-light.webp" alt="Orrery 的裝置清單">
 </picture>
 
 ## 在家或出門，都是同一台主機
@@ -54,12 +54,12 @@ Studio PC 就是你那台最強的 Windows 電腦。上面的 AI 還能照看它
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
-    <img src="../../docs/images/device-light.png" width="560" alt="裝置頁面：權限和顯示方式">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
+    <img src="../../docs/images/device-light.webp" width="560" alt="裝置頁面：權限和顯示方式">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.png">
-    <img src="../../docs/images/touchpad-light.png" width="213" alt="手機當觸控板和鍵盤">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
+    <img src="../../docs/images/touchpad-light.webp" width="213" alt="手機當觸控板和鍵盤">
   </picture>
 </p>
 
@@ -112,14 +112,14 @@ Claude Code 在 Studio PC 上執行。坐在電腦前，或者從任何一塊連
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.png">
-    <img src="../../docs/images/addons-light.png" width="720" alt="一台記憶體所剩不多的電視的報告，以及清理它的 Add-on">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
+    <img src="../../docs/images/addons-light.webp" width="720" alt="一台記憶體所剩不多的電視的報告，以及清理它的 Add-on">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
-    <img src="../../docs/images/approve-light.png" width="720" alt="AI 申請的修改，等待批准">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
+    <img src="../../docs/images/approve-light.webp" width="720" alt="AI 申請的修改，等待批准">
   </picture>
 </p>
 

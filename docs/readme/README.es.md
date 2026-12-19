@@ -37,8 +37,8 @@ El Studio PC es tu ordenador con Windows más potente. Su IA también cuida de l
 | **[Haz que tu Google TV vuelva a ser tuyo](#limpieza-a-fondo-de-tu-google-tv-con-claude-code)** | La IA encuentra las apps de fábrica que nunca abres y las desactiva cuando das el sí. Te queda una pantalla de inicio limpia, memoria libre y un Android TV solo con lo que usas. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.png">
-  <img src="../../docs/images/home-light.png" alt="La lista de dispositivos de Orrery">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
+  <img src="../../docs/images/home-light.webp" alt="La lista de dispositivos de Orrery">
 </picture>
 
 ## En casa o fuera, el mismo PC
@@ -54,12 +54,12 @@ Hasta 4K a 120 fotogramas por segundo, con HDR.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
-    <img src="../../docs/images/device-light.png" width="560" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
+    <img src="../../docs/images/device-light.webp" width="560" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.png">
-    <img src="../../docs/images/touchpad-light.png" width="213" alt="El móvil como panel táctil y teclado">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
+    <img src="../../docs/images/touchpad-light.webp" width="213" alt="El móvil como panel táctil y teclado">
   </picture>
 </p>
 
@@ -112,14 +112,14 @@ Lo que queda es una pantalla de inicio limpia, memoria libre y las apps que eleg
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.png">
-    <img src="../../docs/images/addons-light.png" width="720" alt="El informe de una TV con poca memoria libre y el complemento que la limpia">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
+    <img src="../../docs/images/addons-light.webp" width="720" alt="El informe de una TV con poca memoria libre y el complemento que la limpia">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
-    <img src="../../docs/images/approve-light.png" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
+    <img src="../../docs/images/approve-light.webp" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
   </picture>
 </p>
 

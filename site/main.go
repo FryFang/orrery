@@ -203,7 +203,7 @@ func build(out string, repo fs.FS) error {
 		to   string
 	}{
 		{files, "style.css", ""}, {files, "images/*", "images"},
-		{repo, "docs/images/*", "images"}, {repo, "core/server/icon.png", "images"},
+		{repo, "docs/images/*", "images"}, {repo, "core/server/icon.png", "images"}, {repo, "core/server/sky-*.webp", "images"},
 	}
 	for _, c := range copies {
 		names, err := fs.Glob(c.from, c.glob)

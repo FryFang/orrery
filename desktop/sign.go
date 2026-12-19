@@ -21,11 +21,11 @@ var gdi32 = syscall.NewLazyDLL("gdi32.dll")
 
 // The colors are those of the dark theme, as Windows orders them.
 const (
-	signSurface = 0x221B16
-	signBorder  = 0x4AA5D4
-	signInk     = 0xD8E6EC
-	signButton  = 0x4AA5D4
-	signOnBrass = 0x08141B
+	signSurface = 0x2B201A
+	signBorder  = 0x64BCEC
+	signInk     = 0xF2F6F7
+	signButton  = 0x64BCEC
+	signOnBrass = 0x03151F
 )
 
 // signFaces are the fonts for languages that Segoe UI does not have, which

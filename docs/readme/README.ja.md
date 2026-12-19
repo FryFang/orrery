@@ -37,8 +37,8 @@ Studio PC とは、手持ちの中でいちばん高性能な Windows パソコ�
 | **[Google TV を自分のものに戻す](#claude-code-で-google-tv-を大掃除)** | 開くことのない最初からのアプリを AI が見つけ、あなたが同意したらオフにします。ホーム画面はすっきり、メモリに余裕ができ、使うものだけが残る Android TV になります。 |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.png">
-  <img src="../../docs/images/home-light.png" alt="Orrery のデバイス一覧">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
+  <img src="../../docs/images/home-light.webp" alt="Orrery のデバイス一覧">
 </picture>
 
 ## 家でも外でも、同じ PC
@@ -54,12 +54,12 @@ Studio PC とは、手持ちの中でいちばん高性能な Windows パソコ�
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
-    <img src="../../docs/images/device-light.png" width="560" alt="デバイスのページ：権限と表示モード">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
+    <img src="../../docs/images/device-light.webp" width="560" alt="デバイスのページ：権限と表示モード">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.png">
-    <img src="../../docs/images/touchpad-light.png" width="213" alt="タッチパッドとキーボードとして使うスマホ">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
+    <img src="../../docs/images/touchpad-light.webp" width="213" alt="タッチパッドとキーボードとして使うスマホ">
   </picture>
 </p>
 
@@ -112,14 +112,14 @@ Orrery で「AI に任せる」を選んでもかまいません。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.png">
-    <img src="../../docs/images/addons-light.png" width="720" alt="空きメモリの少ないテレビのレポートと、それを片づけるアドオン">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
+    <img src="../../docs/images/addons-light.webp" width="720" alt="空きメモリの少ないテレビのレポートと、それを片づけるアドオン">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
-    <img src="../../docs/images/approve-light.png" width="720" alt="承認を待つ、AI からの変更の申請">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
+    <img src="../../docs/images/approve-light.webp" width="720" alt="承認を待つ、AI からの変更の申請">
   </picture>
 </p>
 

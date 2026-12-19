@@ -430,7 +430,7 @@ function pausedCard(app) {
     button("End it", "quiet", "end", end)));
 }
 
-const deviceCard = d => press("card device", "device " + d.id, () => go({ page: "device", id: d.id }), picture(d.type),
+const deviceCard = d => press("card device" + (d.active ? " lit" : ""), "device " + d.id, () => go({ page: "device", id: d.id }), picture(d.type),
   el("span", "", el("span", "name", d.name), el("br"), el("span", "sub", ...deviceState(d))),
   el("span", "chip", t("It may: ") + (d.role ? t(roles[d.role][0]) : t("Its own set of permissions"))));
 

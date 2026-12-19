@@ -37,8 +37,8 @@ Studio PC는 가진 것 중 가장 강력한 Windows 컴퓨터를 말합니다. 
 | **[Google TV를 다시 내 것으로](#claude-code로-google-tv-대청소)** | 한 번도 열지 않는 기본 앱을 AI가 찾아내고, 동의하면 끕니다. 깔끔한 홈 화면과 넉넉한 메모리, 쓰는 것만 남은 Android TV가 됩니다. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.png">
-  <img src="../../docs/images/home-light.png" alt="Orrery의 기기 목록">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
+  <img src="../../docs/images/home-light.webp" alt="Orrery의 기기 목록">
 </picture>
 
 ## 집에서도 밖에서도, 같은 PC
@@ -54,12 +54,12 @@ Studio PC는 가진 것 중 가장 강력한 Windows 컴퓨터를 말합니다. 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
-    <img src="../../docs/images/device-light.png" width="560" alt="기기 페이지: 권한과 표시 방식">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
+    <img src="../../docs/images/device-light.webp" width="560" alt="기기 페이지: 권한과 표시 방식">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.png">
-    <img src="../../docs/images/touchpad-light.png" width="213" alt="터치패드와 키보드로 쓰는 휴대폰">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
+    <img src="../../docs/images/touchpad-light.webp" width="213" alt="터치패드와 키보드로 쓰는 휴대폰">
   </picture>
 </p>
 
@@ -112,14 +112,14 @@ Orrery에서 ‘AI에게 맡기기’를 골라도 됩니다.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.png">
-    <img src="../../docs/images/addons-light.png" width="720" alt="남은 메모리가 적은 TV의 보고서와 이를 정리하는 애드온">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
+    <img src="../../docs/images/addons-light.webp" width="720" alt="남은 메모리가 적은 TV의 보고서와 이를 정리하는 애드온">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
-    <img src="../../docs/images/approve-light.png" width="720" alt="승인을 기다리는 AI의 변경 요청">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
+    <img src="../../docs/images/approve-light.webp" width="720" alt="승인을 기다리는 AI의 변경 요청">
   </picture>
 </p>
 

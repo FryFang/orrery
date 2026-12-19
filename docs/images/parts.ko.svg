@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="Studio PC의 Orrery가 스트리밍 엔진, 내 AI, 로컬 네트워크, Tailscale, 각 기기의 Moonlight를 잇는다">
 <style>
-  .card { fill: #0d1015; }
-  .zone { fill: #161b22; stroke: #2a313b; stroke-width: 2; }
-  .frame { fill: #0e1116; stroke: #8b95a3; stroke-width: 3; }
+  .card { fill: #0b1019; }
+  .zone { fill: #18202d; stroke: #323d4e; stroke-width: 2; }
+  .frame { fill: #0d121b; stroke: #97a2b3; stroke-width: 3; }
   .glow { fill: #d4a54a; fill-opacity: .1; stroke: #d4a54a; stroke-width: 2; }
   .one { fill: #5fb3d9; } .two { fill: #d4a54a; }
   .stand, .vent, .base { fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linecap: round; } .base { fill: #8b95a3; stroke: none; }
@@ -10,7 +10,7 @@
   .near path, .far path, .ai path { fill: none; stroke-width: 3; }
   .near path { stroke: #5fb3d9; } .far path { stroke: #d4a54a; stroke-dasharray: 9 7; } .ai path { stroke: #d4a54a; }
   .head { fill: #5fb3d9; } .head.two { fill: #d4a54a; }
-  .part { fill: #0e1116; stroke: #66717f; stroke-width: 2; } .part.core { stroke: #d4a54a; stroke-width: 3; }
+  .part { fill: #0d121b; stroke: #74808f; stroke-width: 2; } .part.core { stroke: #d4a54a; stroke-width: 3; }
   text { fill: #ece6d8; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
   .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #d4a54a; }
   .with { fill: #a39f95; font-size: 17px; font-weight: 400; } .name.left { fill: #a39f95; font-weight: 400; } .with.two { fill: #d4a54a; } .with.one, .name.one { fill: #5fb3d9; } .name.two { fill: #d4a54a; }

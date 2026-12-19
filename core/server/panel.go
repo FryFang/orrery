@@ -30,11 +30,21 @@ var (
 	installJS string
 	//go:embed icon.png
 	iconPNG []byte
+	//go:embed sky-dark.webp
+	skyDark []byte
+	//go:embed sky-light.webp
+	skyLight []byte
 )
+
+// baseCSS is what all pages start with: the colors, the fonts and the sky.
+var baseCSS = strings.NewReplacer(
+	"/*SKY-DARK*/", base64.StdEncoding.EncodeToString(skyDark),
+	"/*SKY-LIGHT*/", base64.StdEncoding.EncodeToString(skyLight),
+).Replace(tokensCSS)
 
 // panelTemplate is the panel before PanelPage adds the owner's settings.
 var panelTemplate = strings.NewReplacer(
-	"/*STYLE*/", tokensCSS+panelCSS,
+	"/*STYLE*/", baseCSS+panelCSS,
 	"/*ICON*/", base64.StdEncoding.EncodeToString(iconPNG),
 	"/*SCRIPT*/", panelJS,
 ).Replace(panelHTML)
@@ -53,7 +63,7 @@ func PanelPage(settings state.Settings, page string) string {
 // program around it provides window.orreryInstall, orreryLanguage and
 // orreryFinish, and calls orreryStep and orreryDone.
 func InstallPage(language, version string, engine, update bool) string {
-	page := strings.NewReplacer("/*STYLE*/", tokensCSS+installCSS, "/*SCRIPT*/", installJS).Replace(installHTML)
+	page := strings.NewReplacer("/*ICON*/", base64.StdEncoding.EncodeToString(iconPNG), "/*STYLE*/", baseCSS+installCSS, "/*SCRIPT*/", installJS).Replace(installHTML)
 	return withSetup(page, map[string]any{"language": language, "version": version, "engine": engine, "update": update})
 }
 
