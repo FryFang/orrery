@@ -31,6 +31,7 @@ type fakeMachine struct {
 	dir                string
 	elevated           bool
 	tailscaleInstalled bool
+	noWinget           bool
 	password           string
 	calls              []string
 	gamestreamPort     int
@@ -53,6 +54,8 @@ func (m *fakeMachine) Elevated() bool { return m.elevated }
 func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error {
 	m.calls = append(m.calls, filepath.Base(name)+" "+strings.Join(args, " "))
 	switch {
+	case name == "winget" && m.noWinget:
+		return errors.New("winget: executable file not found")
 	case name == "winget":
 		m.tailscaleInstalled = true
 	case strings.HasPrefix(filepath.Base(name), "engine-"):
@@ -271,6 +274,31 @@ func TestSetupNeedsElevation(t *testing.T) {
 	}
 	if len(m.calls) != 0 {
 		t.Fatalf("ran commands without elevation: %q", m.calls)
+	}
+}
+
+func TestSetupGoesOnWithoutTailscale(t *testing.T) {
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, noWinget: true}
+	var begun []string
+	var manual []string
+	run := &Run{Sys: m, Usage: state.UsageAnywhere}
+	plan := func(h Host, r *Run) []Step {
+		manual = nil
+		for _, s := range tailscaleSteps(h, r) {
+			if s.Manual && !s.Done {
+				manual = append(manual, s.ID)
+			}
+		}
+		return tailscaleSteps(h, r)
+	}
+	opts := Options{Started: func(s Step) { begun = append(begun, s.ID) }}
+	if _, err := Execute(context.Background(), run, m.observe(0), plan, opts); err != nil || len(begun) != 1 || len(manual) != 2 {
+		t.Fatalf("began %q, left %q, err %v", begun, manual, err)
+	}
+	// An update does not try.
+	begun = nil
+	if _, err := Execute(context.Background(), &Run{Sys: m}, m.observe(0), plan, opts); err != nil || len(begun) != 0 {
+		t.Fatalf("an update began %q, err %v", begun, err)
 	}
 }
 

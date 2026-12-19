@@ -155,6 +155,8 @@ type Run struct {
 	Usage          state.Usage
 	restartPending bool
 	retriedRestart bool
+	// noTailscale means Tailscale could not be installed.
+	noTailscale bool
 	// windowsRestart means the engine's drivers need Windows to restart.
 	windowsRestart bool
 	observe        func(context.Context) (Host, error)
@@ -237,11 +239,15 @@ func (r *Run) usage(h Host) state.Usage {
 // needs.
 func tailscaleSteps(h Host, r *Run) []Step {
 	steps := []Step{{
+		// Streaming at home works without it, so it never holds up the rest,
+		// and only a run in which the owner asks for it installs it.
 		ID: "tailscale.install", Title: "Install Tailscale with winget",
-		Done: h.Tailnet.Installed,
+		Done: h.Tailnet.Installed, Manual: r.Usage == "" || r.noTailscale,
+		Detail: "Or download it from https://tailscale.com/download.",
 		apply: func(ctx context.Context) error {
-			return r.Sys.Exec(ctx, "winget", "install", "--id", "Tailscale.Tailscale", "-e", "--silent",
-				"--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity")
+			r.noTailscale = r.Sys.Exec(ctx, "winget", "install", "--id", "Tailscale.Tailscale", "-e", "--silent",
+				"--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity") != nil
+			return nil
 		},
 	}, {
 		ID: "tailscale.signin", Title: "Sign in to Tailscale",

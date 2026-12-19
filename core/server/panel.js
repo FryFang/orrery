@@ -196,6 +196,7 @@ let sheet = null;
 // so that steps in it follow along.
 function openSheet(title, build) {
   sheet = { title, build };
+  document.getElementById("sheet-close").hidden = false;
   drawSheet();
   const dialog = document.getElementById("sheet");
   if (!dialog.open) dialog.showModal();
@@ -223,6 +224,8 @@ function ask(title, text, agree, act) {
   openSheet(title, () => [el("p", "", text), el("div", "foot",
     button("Cancel", "quiet", "ask no", closeSheet),
     button(agree, "", "ask yes", () => { closeSheet(); act(); }))]);
+  // Cancel already closes a question.
+  document.getElementById("sheet-close").hidden = true;
 }
 
 const tell = (title, ...lines) => openSheet(title, () => lines.map(line => el("p", "", line)));
@@ -334,10 +337,10 @@ const hero = (title, text, ...actions) => el("div", "hero",
 /* Devices */
 
 const roles = {
-  tv: [say("See and use a gamepad"), say("For a TV. No keyboard or mouse.")],
-  mobile: [say("See and tap"), say("For a phone or tablet. Tapping works the PC.")],
   monitor: [say("Only see"), say("An extra screen. It cannot control the PC.")],
-  pc: [say("Full control"), say("Keyboard and mouse, for anything. Only for a computer you trust.")],
+  tv: [say("See and use a gamepad"), say("For a TV. No keyboard or mouse.")],
+  mobile: [say("See and tap"), say("For a phone or tablet. Touch and mouse, but no typing.")],
+  pc: [say("Full control"), say("Keyboard and mouse, for anything. Only for a device you trust.")],
 };
 
 const hostName = () => status && status.engine ? status.engine.hostName : t("This PC");
@@ -352,11 +355,8 @@ function home() {
   if (status.locked) {
     out.push(hero(t("Locked"), t("No device can connect to this PC until you unlock it."), button("Unlock", "", "lock", () => setLock(false))));
   } else if (!status.engine) {
-    const starting = Date.now() < engineWait;
-    const start = onHost ? button("Start it", "", "start engine", startEngine) : null;
-    if (start) start.disabled = starting;
-    out.push(hero(t("Streaming is not working"), t(starting ? say("Starting. If Windows asks for permission, choose Yes.") : say("The streaming engine on this PC is not running.")),
-      start, button("See what is wrong", "quiet", "problems", () => go({ page: "status" }))));
+    out.push(hero(t("Streaming is not working"), t(engineText()),
+      startButton(), button("See what is wrong", "quiet", "problems", () => go({ page: "status" }))));
   } else {
     const lock = press("btn danger", "lock", askLock, el("span", "long", t("Disconnect all and lock")), el("span", "short", t("Lock")));
     out.push(hero(t("Ready to connect"), fill("{host} is ready. Open Moonlight on a device to use it.", { host: hostName() }), devices && devices.length ? lock : null));
@@ -383,6 +383,16 @@ function home() {
 // engineWait is until when the engine gets to start.
 let engineWait = 0;
 
+const engineText = () => Date.now() < engineWait ? say("Starting. If Windows asks for permission, choose Yes.") : say("The streaming engine on this PC is not running.");
+
+// startButton starts the engine. Only someone at this PC can allow that.
+function startButton() {
+  if (!onHost) return null;
+  const b = button("Start it", "", "start engine", startEngine);
+  b.disabled = Date.now() < engineWait;
+  return b;
+}
+
 async function startEngine() {
   try {
     await post("/v1/engine/start");
@@ -397,6 +407,7 @@ async function startEngine() {
     await load();
   }
   engineWait = 0;
+  if (place.page === "status") return loadStatusPage();
   draw();
 }
 
@@ -513,6 +524,19 @@ const verdicts = {
   device: say("This PC and the network are fine"),
 };
 
+// touchHelp makes a phone as handy as a laptop's touchpad.
+const touchHelp = typing => {
+  const r = row(t("Use it like a touchpad"), t("One finger moves the mouse and a tap clicks. Two fingers scroll, and a tap with two is a right click.") + " "
+    + t(typing ? say("Tap with three fingers for the keyboard.") : say("To type, give it full control, then tap with three fingers for the keyboard.")));
+  r.firstChild.append(el("p", "sub", t("On an iPhone or iPad, open Moonlight's settings, set Touch Mode to Touchpad and On-Screen Controls to Off. Android does this by itself.")));
+  return r;
+};
+
+// manageRow leads to this page on the phone. A phone that shows it needs no
+// such hint.
+const manageRow = () => !onHost ? null : row(t("Manage Orrery from this phone"),
+  t("Add devices, even ones in another home, approve requests and lock this PC. It sits on the phone's home screen like an app."), button("Show me how", "quiet", "page steps", showPageSteps));
+
 const partNames = { "stream.pc": say("This PC"), "stream.network": say("Network"), "stream.device": say("Device") };
 
 // connection says how a stream went over the tailnet. Delays are in
@@ -559,13 +583,15 @@ function openDiagnosis(d) {
 function screenSection(d) {
   const slow = row(t("Slow or choppy?"), t("Find out if it is this PC, the network or the device."), button("Find out", "quiet", "diagnose", () => openDiagnosis(d)));
   const leave = row(t("How to leave the stream"), t(leaving[d.type] || leaving.tv));
-  if (d.screen === undefined) return [el("h2", "", t("While streaming")), el("div", "card", slow, leave)];
+  const touch = d.type === "phone" && (d.role === "mobile" || d.role === "pc") ? touchHelp(d.role === "pc") : null;
+  const manage = d.type === "phone" ? manageRow() : null;
+  if (d.screen === undefined) return [el("h2", "", t("While streaming")), el("div", "card", slow, leave, touch, manage)];
   const chosen = d.screen || status.screen;
   return [
     el("h2", "", t("How it shows this PC")),
     options(say("How it shows this PC"), screens, Object.keys(screens), chosen, screen => { if (screen !== chosen || !d.screen) change(d, "screen", { screen }); }),
     d.active ? el("p", "sub", t("A change takes effect the next time it connects.")) : null,
-    el("div", "card", slow, leave,
+    el("div", "card", slow, leave, touch, manage,
       d.type === "pc" && d.role === "pc" && chosen === "extend" ? row(t("See the PC’s other screen"),
         t("While streaming, press Ctrl + Alt + Shift + F1 for the first screen and F2 for the second. On a Mac, Alt is Option.")) : null),
   ];
@@ -639,8 +665,9 @@ function add() {
   if (step === pinPage) return pinStep(to(3));
   if (step === 5) {
     return wizard(5, t("Connected"), t("Go back to Moonlight and choose Desktop. You will see this PC."),
-      [el("div", "card", row(t("How to leave the stream"), t(leaving[adding.type]))), doneCard(), sleepNote()],
-      [button("Add another", "quiet", "wizard again", startAdding), button("Done", adding.away || adding.type === "tv" ? "" : "quiet", "wizard done", () => go({ page: "home" }))]);
+      [el("div", "card", row(t("How to leave the stream"), t(leaving[adding.type])), adding.type === "phone" ? touchHelp(false) : null),
+        adding.type === "phone" && onHost ? el("div", "card", manageRow()) : null, doneCard(), sleepNote()],
+      [button("Add another", "quiet", "wizard again", startAdding), button("Done", "", "wizard done", () => go({ page: "home" }))]);
   }
   return wizard(1, t("What do you want to add?"), "", [el("div", "stack", ...Object.entries(types).map(([type, [name, text]]) =>
     press("card choice", "type " + type, () => { adding.type = type; go({ page: "add", step: 2 }); },
@@ -704,7 +731,7 @@ function doneCard() {
   // A TV usually stays where it is. Its own page offers the rest.
   if (adding.type === "tv") return null;
   return el("div", "card", row(t("Also use it away from home?"),
-    t("It works at home now. To use it when you are out, install Tailscale on it and add one address in Moonlight. Do this once, before you leave home."), awayButton("", adding.type)),
+    t("It works at home now. To use it when you are out, install Tailscale on it and add one address in Moonlight. Do this once, before you leave home."), awayButton("quiet", adding.type)),
     el("p", "sub", t("You can also do this later from the device’s own page.")));
 }
 
@@ -759,6 +786,8 @@ function pinStep(back) {
   const connect = el("button", "btn", t("Connect"));
   const message = el("p", "fail");
   message.setAttribute("role", "alert");
+  message.hidden = true;
+  const fail = text => { message.textContent = text; message.hidden = !text; };
   let choose = null;
   if (adding.type === "pc") {
     choose = options(say("What it may do"), roles, ["monitor", "pc"], adding.role, (role, chosen) => {
@@ -766,29 +795,29 @@ function pinStep(back) {
       for (const o of choose.children) o.setAttribute("aria-checked", String(o === chosen));
     });
   }
-  const form = el("form", "stack gap", el("fieldset", "pin", ...boxes), el("label", "field", t("Give it a name"), name), choose,
+  const form = el("form", "stack gap", el("fieldset", "pin", ...boxes), message, el("label", "field", t("Give it a name"), name), choose,
     el("details", "", el("summary", "", t("No digits on the screen?")), el("div", "stack", ...adding.away
       ? [el("p", "sub", t("Check that Tailscale is on and connected, both on the device and on this PC. Then choose this PC in Moonlight again."))]
       : [el("p", "sub", t("Check that both devices are connected to the same router and that neither uses the guest Wi-Fi. Then close Moonlight and open it again. If this PC does not show up, press + in Moonlight and enter this address:")),
       hostAddress ? el("p", "exact", hostAddress) : null])),
-    message, el("div", "foot", button("Back", "quiet", "wizard back", back), connect));
+    el("div", "foot", button("Back", "quiet", "wizard back", back), connect));
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
     const pin = boxes.map(b => b.value).join("");
     if (pin.length < 4) {
-      message.textContent = t("Enter all 4 digits.");
+      fail(t("Enter all 4 digits."));
       boxes.find(b => !b.value).focus();
       return;
     }
     connect.disabled = true;
     connect.textContent = t("Connecting…");
-    message.textContent = "";
+    fail("");
     try {
       await post("/v1/devices/pair", { pin, name: name.value.trim(), type: adding.type, role: adding.type === "pc" ? adding.role : "" });
       await load();
       go({ page: "add", step: 5 });
     } catch (e) {
-      message.textContent = sentence(e.message);
+      fail(sentence(e.message));
       connect.disabled = false;
       connect.textContent = t("Connect");
       // Moonlight shows new digits for the next try.
@@ -801,8 +830,8 @@ function pinStep(back) {
   return wizard(pinPage, t(types[adding.type][3]), "", [
     adding.away ? steps([
       ...addressSteps(adding.type),
-      [fill("Choose {host}. 4 digits appear. Enter them here.", { host: hostName() }), []],
-    ]) : el("p", "lead", fill("Open Moonlight and choose {host}. 4 digits appear.", { host: hostName() })),
+      [fill("Choose {host}. Enter the 4 digits it shows here.", { host: hostName() }), []],
+    ]) : el("p", "lead", fill("Open Moonlight and choose {host}. It then shows 4 digits.", { host: hostName() })),
     adding.away ? null : el("p", "notice", t("Both must be on the same Wi-Fi or router now.")),
     form]);
 }
@@ -1081,9 +1110,18 @@ function statusPage() {
     return [hero(t("Checking…"), "")];
   }
   if (!checks) return [hero(t("That did not work"), "", button("Check again", "quiet", "check again", loadStatusPage))];
-  const view = c => el("div", "row", el("div", "", el("div", "", fill(c.summaryText, c.args || {})), c.fixText ? el("div", "sub", c.id === "host.sleep" ? t(awakeText) : fill(c.fixText, c.args || {})) : null),
-    c.id === "host.sleep" && c.level !== "ok" ? awakeButton() : null,
-    el("span", "tick small" + (c.level === "ok" ? "" : " bad"), c.level === "ok" ? "✓" : "!"));
+  // remedies are what this page offers in place of a check's own advice.
+  const remedies = {
+    "host.sleep": [t(awakeText), awakeButton],
+    "engine.reachable": [t("If it does not start, restart this PC. If that does not help, run OrrerySetup again."), startButton],
+    "tailscale.installed": [t("Install Tailscale on this PC and sign in."), () => link("tailscale")],
+  };
+  const view = c => {
+    const [text, offer] = c.level !== "ok" && remedies[c.id] || [c.fixText ? fill(c.fixText, c.args || {}) : ""];
+    return el("div", "row", el("div", "", el("div", "", c.id === "engine.reachable" && offer ? t(engineText()) : fill(c.summaryText, c.args || {})), text ? el("div", "sub", text) : null),
+      offer ? offer() : null,
+      el("span", "tick small" + (c.level === "ok" ? "" : " bad"), c.level === "ok" ? "✓" : "!"));
+  };
   const bad = checks.filter(c => c.level !== "ok"), good = checks.filter(c => c.level === "ok");
   const again = button("Check again", "quiet", "check again", loadStatusPage);
   again.disabled = checking;
@@ -1188,7 +1226,7 @@ function settings() {
       // Only this PC may open itself to the outside.
       row(t("Open this page on your phone"), t(remoteTexts[remote.state] || say("One more thing to set up.")), onHost ? toggle("away", say("Open this page on your phone"), away, setAway) : null),
       away ? row(t("Add it to your phone"), t("Lock this PC, approve requests and see your devices from the phone."), button("Show me how", "quiet", "page steps", showPageSteps)) : null,
-      row(t("Streaming away from home"), t("This is set up for each device. Open the device and look under “Where it works”."))),
+      (devices || []).length ? row(t("Streaming away from home"), t("This is set up for each device. Open the device and look under “Where it works”.")) : null),
     el("h2", "", t("About")),
     el("div", "card", row("Orrery", fill("Version {version}", { version: saved.version || "?" })),
       row(t("Get the newest version"), t("Download OrrerySetup and run it on the PC. Your devices and settings stay."), outside("releases")),
@@ -1292,7 +1330,7 @@ function pageSteps() {
       phones.length ? [t("Your phone is connected: ") + phones.map(d => d.name).join(", "), [], true]
         : [fill("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks.", { owner: tn.ownerLogin || t("the one on this PC") }),
           [el("div", "scan", qrCode("tailscale"), link("tailscale"))]],
-      [t("Open this page on the phone, then use the browser's Add to Home Screen. After that the Orrery icon opens it."), [open()]],
+      [t("Open this page on the phone. iPhone: in Safari, tap Share, then Add to Home Screen. Android: open the browser's menu, then Add to Home screen. From then on the Orrery icon opens it like an app."), [open()]],
     ]),
     remote.state === "ready" && ip ? el("details", "", el("summary", "", t("The phone cannot open the page?")), el("div", "stack",
       el("p", "sub", t("Turn Tailscale off and on in its app, then try again. If it still fails, open this address instead:")),

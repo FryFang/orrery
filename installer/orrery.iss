@@ -59,9 +59,15 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 [UninstallRun]
 Filename: "{app}\orrery.exe"; Parameters: "uninstall --yes"; Flags: runhidden; RunOnceId: "engine"
 
+; The window's browser data. What the owner saved goes with "uninstall".
+[UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\Orrery"
+Type: dirifempty; Name: "{userappdata}\Orrery"
+
 [Code]
 const
   BM_CLICK = $00F5;
+  SetupMutex = 'OrrerySetup';
   // The install window's exit codes.
   InstallDone = 0;
   InstallAddDevice = 3;
@@ -71,6 +77,9 @@ var
   // Ended is the exit code of the install window.
   Ended: Integer;
   Update: Boolean;
+
+function SetForegroundWindow(Window: HWND): BOOL;
+external 'SetForegroundWindow@user32.dll stdcall';
 
 procedure StopOrrery;
 var
@@ -82,9 +91,16 @@ end;
 
 function InitializeSetup: Boolean;
 begin
+  // A second start would stop the first one halfway, so show that instead.
+  Result := not CheckForMutexes(SetupMutex);
+  if not Result then
+  begin
+    SetForegroundWindow(FindWindowByWindowName('Orrery'));
+    Exit;
+  end;
+  CreateMutex(SetupMutex);
   // Orrery saves the owner's choices here, so this is an update.
   Update := FileExists(ExpandConstant('{userappdata}\Orrery\state.json'));
-  Result := True;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

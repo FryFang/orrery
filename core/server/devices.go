@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
+	"time"
 	"unicode/utf8"
 
 	"github.com/yulunwang/orrery/core/addonhost"
@@ -72,6 +74,40 @@ func matchClients(st *state.State, clients []engine.Client) bool {
 	return !same
 }
 
+var errEngineStarting = errors.New("the streaming engine is starting. Try again in a moment")
+
+// pairedClients lists the paired clients. An engine that has just started lists
+// none for a while, which must not pass for the owner's devices being gone.
+func pairedClients(ctx context.Context, admin *engine.Admin, st state.State) ([]engine.Client, error) {
+	clients, err := admin.Clients(ctx)
+	if err == nil && len(clients) == 0 && len(st.Devices) > 0 {
+		return nil, errEngineStarting
+	}
+	return clients, err
+}
+
+// silence measures how long the engine has listed no clients.
+type silence struct {
+	mu    sync.Mutex
+	since time.Time
+}
+
+// long reports whether it has gone on for longer than an engine takes to start.
+func (n *silence) long(now time.Time) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.since.IsZero() {
+		n.since = now
+	}
+	return now.Sub(n.since) > time.Minute
+}
+
+func (n *silence) reset() {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.since = time.Time{}
+}
+
 // loadDevices reads the paired clients and brings the saved devices up to
 // date with them.
 func (s *Server) loadDevices(ctx context.Context) ([]Device, error) {
@@ -79,10 +115,15 @@ func (s *Server) loadDevices(ctx context.Context) ([]Device, error) {
 	if err != nil {
 		return nil, err
 	}
-	clients, err := admin.Clients(ctx)
+	clients, err := pairedClients(ctx, admin, s.state())
+	if errors.Is(err, errEngineStarting) && s.noClients.long(time.Now()) {
+		// The engine has had its time, so the devices are gone.
+		clients, err = nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
+	s.noClients.reset()
 	st, err := s.matchDevices(clients)
 	if err != nil {
 		return nil, err

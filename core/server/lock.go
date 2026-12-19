@@ -23,7 +23,7 @@ func Lock(ctx context.Context, admin *engine.Admin, statePath string) (LockResul
 	if err != nil {
 		return LockResult{}, err
 	}
-	clients, err := admin.Clients(ctx)
+	clients, err := pairedClients(ctx, admin, st)
 	if err != nil {
 		return LockResult{}, err
 	}
@@ -60,7 +60,7 @@ func Unlock(ctx context.Context, admin *engine.Admin, statePath string) (LockRes
 	if err != nil {
 		return LockResult{}, err
 	}
-	clients, err := admin.Clients(ctx)
+	clients, err := pairedClients(ctx, admin, st)
 	if err != nil {
 		return LockResult{}, err
 	}

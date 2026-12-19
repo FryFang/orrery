@@ -128,7 +128,7 @@ func engineChecks(in Input) []Check {
 		if ready := in.Engine.VirtualDisplayDriverReady; ready != nil {
 			c := newCheck("engine.virtual-display", OK, "The virtual display driver is ready.", "")
 			if !*ready {
-				c = newCheck(c.ID, Warn, "The virtual display driver is not ready.", "Reinstall the engine with its virtual display driver enabled.")
+				c = newCheck(c.ID, Warn, "The virtual display driver is not ready.", "Restart this PC once, which a new engine needs. If that does not help, reinstall the engine with its virtual display driver.")
 			}
 			checks = append(checks, c)
 		}

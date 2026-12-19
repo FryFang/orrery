@@ -121,6 +121,45 @@ func TestDevicesJoinWhatIsKnown(t *testing.T) {
 	}
 }
 
+// TestStartingEngine has the engine list no devices, as it does for a moment
+// after it starts.
+func TestStartingEngine(t *testing.T) {
+	s, e := newDeviceServer(t)
+	ask(t, s, "GET", "/v1/devices", "", http.StatusOK)
+	s.editState(func(st *state.State) error {
+		st.Devices[0].Kind, st.Devices[0].Address = "android-tv", "192.168.1.2:5555"
+		return nil
+	})
+	ask(t, s, "POST", "/v1/lock", "", http.StatusOK)
+
+	clients := e.clients
+	e.clients = nil
+	for _, call := range [][2]string{{"GET", "/v1/devices"}, {"POST", "/v1/lock"}, {"POST", "/v1/unlock"}} {
+		rec := httptest.NewRecorder()
+		s.LocalHandler().ServeHTTP(rec, httptest.NewRequest(call[0], call[1], nil))
+		if rec.Code == http.StatusOK {
+			t.Errorf("%v worked without devices", call)
+		}
+	}
+
+	e.clients = clients
+	got := ask(t, s, "GET", "/v1/devices", "", http.StatusOK)
+	if len(got) != 2 || got[0].Address == "" || got[0].Enabled {
+		t.Fatalf("devices after the engine started: %+v", got)
+	}
+	ask(t, s, "POST", "/v1/unlock", "", http.StatusOK)
+	if got = ask(t, s, "GET", "/v1/devices", "", http.StatusOK); !got[0].Enabled || !got[1].Enabled {
+		t.Fatalf("still locked: %+v", got)
+	}
+
+	// Devices that stay away are gone.
+	e.clients = nil
+	s.noClients.since = time.Now().Add(-2 * time.Minute)
+	if got = ask(t, s, "GET", "/v1/devices", "", http.StatusOK); len(got) != 0 {
+		t.Fatalf("devices that are gone: %+v", got)
+	}
+}
+
 func TestPairAPhone(t *testing.T) {
 	s, e := newDeviceServer(t)
 	for _, body := range []string{
@@ -141,6 +180,30 @@ func TestPairAPhone(t *testing.T) {
 
 // TestPairWhileThePanelRefreshes has the panel list devices while one is
 // pairing, which shows it before its type is known.
+// TestPairFromThePhone adds a TV in another home. Its owner is there too, with
+// only a phone.
+func TestPairFromThePhone(t *testing.T) {
+	s, _ := newDeviceServer(t)
+	h := s.RemoteHandler([]string{"host"})
+	pair := func(from string) int {
+		req := httptest.NewRequest("POST", "/v1/devices/pair", strings.NewReader(`{"pin":"1234","name":"Far TV","type":"tv"}`))
+		req.Host, req.RemoteAddr = "host", from
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	if code := pair("100.64.0.3:1000"); code != http.StatusForbidden {
+		t.Fatalf("a guest got %d", code)
+	}
+	if code := pair("100.64.0.2:1000"); code != http.StatusOK {
+		t.Fatalf("the owner got %d", code)
+	}
+	got := ask(t, s, "GET", "/v1/devices", "", http.StatusOK)
+	if len(got) != 3 || got[2].Type != "tv" || got[2].Role != "tv" {
+		t.Fatalf("devices: %+v", got)
+	}
+}
+
 func TestPairWhileThePanelRefreshes(t *testing.T) {
 	s, _ := newDeviceServer(t)
 	stop, done := make(chan struct{}), make(chan struct{})

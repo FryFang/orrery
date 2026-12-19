@@ -103,7 +103,8 @@ function donePage() {
   }
   return [el("h1", "", t("Orrery is ready")), el("p", "lead", t("Add your first device now. It takes about 3 minutes, and Orrery guides you through it.")),
     el("p", "lead", t("To open Orrery later, use the Start menu or its icon next to the clock.")),
-    left.includes("tailscale.signin") ? el("div", "note", el("span", "name", t("For use away from home")), el("p", "", t("Sign in to Tailscale on this PC first. You find it next to the clock."))) : null,
+    left.includes("tailscale.signin") ? el("div", "note", el("span", "name", t("For use away from home")), el("p", "", left.includes("tailscale.install")
+      ? t("Install Tailscale on this PC and sign in.") + " https://tailscale.com/download" : t("Sign in to Tailscale on this PC first. You find it next to the clock."))) : null,
     left.includes("windows.restart") ? el("div", "note", el("span", "name", t("Restart this PC once")), el("p", "", t("The streaming engine needs it to finish its virtual display. You can add a device before or after."))) : null,
     el("div", "foot", button("Later", "quiet", () => window.orreryFinish("later")), button("Add a device", "", () => window.orreryFinish("add")))];
 }
