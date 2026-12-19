@@ -99,9 +99,54 @@ footer { margin-top: 24px; padding: 32px 24px 44px; border-top: 1px solid var(--
   .modes, .three { grid-template-columns: 1fr; }
   section { padding: 36px 0; }
   nav { gap: 16px; }
-  nav > a:nth-child(-n+3) { display: none; }
+  nav > a:nth-child(-n+4) { display: none; }
   .planet { aspect-ratio: 16 / 9; object-fit: cover; }
   table { font-size: 14px; }
   thead th { font-size: 13px; }
   th, td { padding: 10px 5px; }
 }
+
+/* The diagrams of pictures/, in the colours of the page */
+.diagram svg { width: 100%; min-width: 760px; }
+.diagram text { fill: var(--ink); font: 600 20px var(--sans); }
+.diagram .where { text-anchor: start; font-size: 22px; }
+.diagram .left { text-anchor: start; }
+.diagram .title { font-size: 30px; fill: var(--brass); }
+.diagram .with, .diagram .left { fill: var(--muted); font-weight: 400; }
+.diagram .with { font-size: 17px; }
+.diagram .with.one, .diagram .name.one, .diagram .head { fill: var(--sky); }
+.diagram .with.two, .diagram .name.two, .diagram .head.two, .diagram .light { fill: var(--brass); }
+.diagram .zone { fill: var(--raised); stroke: var(--orbit); stroke-width: 2; }
+.diagram .frame { stroke-width: 3; }
+.diagram .glow { fill: var(--brass); fill-opacity: .1; stroke: var(--brass); stroke-width: 2; }
+/* These are drawn through <use>, where a selector must not name a parent. */
+.one { fill: var(--sky); }
+.two { fill: var(--brass); }
+.diagram .stand, .diagram .vent { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+.diagram .base { fill: var(--line); }
+.diagram .near path, .diagram .far path, .diagram .ai path { fill: none; stroke: var(--brass); stroke-width: 3; }
+.diagram .near path { stroke: var(--sky); }
+.diagram .far path { stroke-dasharray: 9 7; }
+.diagram .part { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.diagram .part.core { stroke: var(--brass); stroke-width: 3; }
+#parts .scroll { margin-top: 28px; }
+
+#uses .shot { margin-top: 28px; }
+a.bright { color: inherit; text-decoration: none; border-color: var(--brass); }
+a.bright h3 { color: var(--brass); }
+.beside { display: grid; grid-template-columns: 1fr 280px; gap: 40px; align-items: center; margin-top: 52px; }
+.beside h3 { margin-top: 0 !important; font: 600 26px/1.25 var(--display); }
+.phone { border-radius: 26px; }
+.figures { margin-bottom: 0; }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.figures dd { margin: 0; font: 600 34px/1.2 var(--display); color: var(--brass); }
+.figures dt { color: var(--muted); font-size: 16px; }
+.clean { margin-top: 64px; padding: 36px; border: 1px solid var(--brass); border-radius: 22px; }
+.clean .steps { grid-template-columns: repeat(4, 1fr); }
+blockquote { margin: 22px 0 0; padding: 16px 20px; border-left: 3px solid var(--brass); border-radius: 0 12px 12px 0; background: var(--raised); font-size: 19px; }
+@media (max-width: 760px) {
+  .beside, .clean .steps { grid-template-columns: 1fr; }
+  .phone { max-width: 260px; margin: 0 auto; }
+  .clean { padding: 22px 16px; }
+}
+.figures dt b { display: block; color: var(--ink); }

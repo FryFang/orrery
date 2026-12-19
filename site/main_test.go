@@ -41,9 +41,13 @@ func TestSite(t *testing.T) {
 
 // TestNoUnusedWords finds translations that no page shows any more.
 func TestNoUnusedWords(t *testing.T) {
-	source, err := files.ReadFile("page.html")
-	if err != nil {
-		t.Fatal(err)
+	var source []byte
+	for _, name := range []string{"page.html", "pictures/screens.svg", "pictures/parts.svg"} {
+		data, err := files.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source = append(source, data...)
 	}
 	for _, l := range words.Languages() {
 		p, err := newPage(l)
@@ -53,6 +57,27 @@ func TestNoUnusedWords(t *testing.T) {
 		for text := range p.words {
 			if !strings.Contains(string(source), `"`+text+`"`) {
 				t.Errorf("words/%s.json: no page uses %q", l.Code, text)
+			}
+		}
+	}
+}
+
+// TestPictures holds the README's diagrams to their sources.
+func TestPictures(t *testing.T) {
+	out := t.TempDir()
+	if err := drawPictures(out); err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range words.Languages() {
+		for _, name := range pictures {
+			file := pictureName(name, l.Code)
+			want, err := os.ReadFile(filepath.Join(out, file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := os.ReadFile(filepath.Join("..", "docs", "images", file))
+			if err != nil || strings.ReplaceAll(string(got), "\r\n", "\n") != strings.ReplaceAll(string(want), "\r\n", "\n") {
+				t.Errorf("docs/images/%s is not up to date. Run: go run ./site pictures", file)
 			}
 		}
 	}

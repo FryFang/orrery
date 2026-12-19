@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="Orrery en el Studio PC une el motor de transmisión, tu IA, la red local, Tailscale y la app Moonlight de cada dispositivo">
+<style>
+  .card { fill: #0d1015; }
+  .zone { fill: #161b22; stroke: #2a313b; stroke-width: 2; }
+  .frame { fill: #0e1116; stroke: #8b95a3; stroke-width: 3; }
+  .glow { fill: #d4a54a; fill-opacity: .1; stroke: #d4a54a; stroke-width: 2; }
+  .one { fill: #5fb3d9; } .two { fill: #d4a54a; }
+  .stand, .vent, .base { fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linecap: round; } .base { fill: #8b95a3; stroke: none; }
+  .light { fill: #d4a54a; }
+  .near path, .far path, .ai path { fill: none; stroke-width: 3; }
+  .near path { stroke: #5fb3d9; } .far path { stroke: #d4a54a; stroke-dasharray: 9 7; } .ai path { stroke: #d4a54a; }
+  .head { fill: #5fb3d9; } .head.two { fill: #d4a54a; }
+  .part { fill: #0e1116; stroke: #66717f; stroke-width: 2; } .part.core { stroke: #d4a54a; stroke-width: 3; }
+  text { fill: #ece6d8; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
+  .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #d4a54a; }
+  .with { fill: #a39f95; font-size: 17px; font-weight: 400; } .name.left { fill: #a39f95; font-weight: 400; } .with.two { fill: #d4a54a; } .with.one, .name.one { fill: #5fb3d9; } .name.two { fill: #d4a54a; }
+</style>
+<rect class="card" width="100%" height="100%" rx="20"/>
+  <defs>
+    <marker id="to" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="ask" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head two" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="zone" x="24" y="24" width="500" height="512" rx="26"/>
+  <text class="where" x="56" y="70">Studio PC</text>
+  <rect class="zone" x="876" y="24" width="300" height="512" rx="26"/>
+  <text class="where" x="906" y="70">Cada dispositivo</text>
+
+  <g class="ai"><path d="M274 162V208" marker-end="url(#ask)"/><path d="M454 262C640 262 640 140 900 140" marker-end="url(#ask)"/></g>
+  <g class="near"><path d="M274 326V388" marker-end="url(#to)"/><path d="M454 428H524C566 428 548 376 586 376" marker-start="url(#to)"/><path d="M524 428C566 428 548 464 586 464"/><path d="M796 376C840 376 826 420 868 420H900" marker-end="url(#to)"/><path d="M796 464C840 464 826 420 868 420"/></g>
+
+  <rect class="part" x="94" y="94" width="360" height="68" rx="14"/><text class="name" x="274" y="123">Tu IA</text><text class="with" x="274" y="147">Claude Code o un cliente MCP</text>
+  <rect class="part core" x="94" y="212" width="360" height="114" rx="16"/><text class="title" x="274" y="256">Orrery</text><text class="with" x="274" y="283">Instalación, permisos, aprobación,</text><text class="with" x="274" y="305">modos de pantalla, diagnóstico</text>
+  <rect class="part" x="94" y="392" width="360" height="72" rx="14"/><text class="name" x="274" y="422">Motor de transmisión</text><text class="with" x="274" y="447">Vibepollo, en tu tarjeta gráfica</text>
+
+  <rect class="part" x="588" y="346" width="208" height="60" rx="14"/><text class="name" x="692" y="382">Red local</text>
+  <rect class="part" x="588" y="434" width="208" height="60" rx="14"/><text class="name" x="692" y="470">Tailscale</text>
+  <text class="with" x="692" y="328">Imagen, sonido y control</text>
+  <text class="with two" x="676" y="126">Complementos: solo lo aprobado</text>
+
+  <rect class="part" x="906" y="102" width="240" height="76" rx="14"/><text class="name" x="1026" y="133">Su sistema</text><text class="with" x="1026" y="158">Apps y ajustes</text>
+  <rect class="part" x="906" y="382" width="240" height="76" rx="14"/><text class="name" x="1026" y="413">Moonlight</text><text class="with" x="1026" y="438">Muestra el Studio PC</text>
+</svg>

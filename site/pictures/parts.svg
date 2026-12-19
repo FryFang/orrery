@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="{{.T "Orrery on the Studio PC joins the streaming engine, your AI, the local network, Tailscale and the Moonlight app on each device"}}">
+  <defs>
+    <marker id="to" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="ask" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head two" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="zone" x="24" y="24" width="500" height="512" rx="26"/>
+  <text class="where" x="56" y="70">Studio PC</text>
+  <rect class="zone" x="876" y="24" width="300" height="512" rx="26"/>
+  <text class="where" x="906" y="70">{{.T "Each device"}}</text>
+
+  <g class="ai"><path d="M274 162V208" marker-end="url(#ask)"/><path d="M454 262C640 262 640 140 900 140" marker-end="url(#ask)"/></g>
+  <g class="near"><path d="M274 326V388" marker-end="url(#to)"/><path d="M454 428H524C566 428 548 376 586 376" marker-start="url(#to)"/><path d="M524 428C566 428 548 464 586 464"/><path d="M796 376C840 376 826 420 868 420H900" marker-end="url(#to)"/><path d="M796 464C840 464 826 420 868 420"/></g>
+
+  <rect class="part" x="94" y="94" width="360" height="68" rx="14"/><text class="name" x="274" y="123">{{.T "Your AI"}}</text><text class="with" x="274" y="147">{{.T "Claude Code, or any MCP client"}}</text>
+  <rect class="part core" x="94" y="212" width="360" height="114" rx="16"/><text class="title" x="274" y="256">Orrery</text><text class="with" x="274" y="283">{{.T "Setup, permissions, approvals,"}}</text><text class="with" x="274" y="305">{{.T "display modes, diagnostics"}}</text>
+  <rect class="part" x="94" y="392" width="360" height="72" rx="14"/><text class="name" x="274" y="422">{{.T "Streaming engine"}}</text><text class="with" x="274" y="447">{{.T "Vibepollo, on your graphics card"}}</text>
+
+  <rect class="part" x="588" y="346" width="208" height="60" rx="14"/><text class="name" x="692" y="382">{{.T "Local network"}}</text>
+  <rect class="part" x="588" y="434" width="208" height="60" rx="14"/><text class="name" x="692" y="470">Tailscale</text>
+  <text class="with" x="692" y="328">{{.T "Picture, sound and input"}}</text>
+  <text class="with two" x="676" y="126">{{.T "Add-ons: only what you approved"}}</text>
+
+  <rect class="part" x="906" y="102" width="240" height="76" rx="14"/><text class="name" x="1026" y="133">{{.T "Its system"}}</text><text class="with" x="1026" y="158">{{.T "Apps and settings"}}</text>
+  <rect class="part" x="906" y="382" width="240" height="76" rx="14"/><text class="name" x="1026" y="413">Moonlight</text><text class="with" x="1026" y="438">{{.T "Shows the Studio PC"}}</text>
+</svg>

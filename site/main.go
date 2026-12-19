@@ -1,5 +1,6 @@
 // Command site writes Orrery's website into a folder, dist/site unless another
-// is given: one page for each language. Run it from the repository's root.
+// is given: one page for each language. With "pictures" it draws the README's
+// diagrams into docs/images instead. Run it from the repository's root.
 package main
 
 import (
@@ -23,7 +24,7 @@ const (
 	repository = "https://github.com/yulunwang/orrery"
 )
 
-//go:embed page.html style.css images words
+//go:embed page.html style.css images words pictures
 var files embed.FS
 
 // page is what the template knows about one language's page.
@@ -76,6 +77,66 @@ func (p page) Link(text, file string) (template.HTML, error) {
 	return template.HTML(bracketed.ReplaceAllString(template.HTMLEscapeString(text), link)), nil
 }
 
+// Picture draws a diagram with its texts in the page's language. The page's
+// style sheet colours it.
+func (p page) Picture(name string) (template.HTML, error) {
+	t, err := template.New(name+".svg").ParseFS(files, "pictures/"+name+".svg")
+	if err != nil {
+		return "", err
+	}
+	var svg strings.Builder
+	err = t.Execute(&svg, p)
+	return template.HTML(svg.String()), err
+}
+
+// pictures are the diagrams, which the README shows too.
+var pictures = []string{"screens", "parts"}
+
+// standalone is a diagram as a file of its own, with its colours in it.
+func (p page) standalone(name string) ([]byte, error) {
+	svg, err := p.Picture(name)
+	if err != nil {
+		return nil, err
+	}
+	style, err := files.ReadFile("pictures/pictures.css")
+	if err != nil {
+		return nil, err
+	}
+	head, body, ok := strings.Cut(string(svg), ">")
+	if !ok {
+		return nil, fmt.Errorf("pictures/%s.svg is empty", name)
+	}
+	return []byte(head + ">\n<style>\n" + string(style) + "</style>\n<rect class=\"card\" width=\"100%\" height=\"100%\" rx=\"20\"/>" + body), nil
+}
+
+// pictureName is a diagram's file in docs/images.
+func pictureName(name, language string) string {
+	if language == words.English {
+		return name + ".svg"
+	}
+	return name + "." + language + ".svg"
+}
+
+// drawPictures writes the README's diagrams.
+func drawPictures(out string) error {
+	for _, l := range words.Languages() {
+		p, err := newPage(l)
+		if err != nil {
+			return err
+		}
+		for _, name := range pictures {
+			svg, err := p.standalone(name)
+			if err != nil {
+				return err
+			}
+			if err := write(out, pictureName(name, l.Code), svg); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func (page) Languages() []words.Language { return words.Languages() }
 func (page) Repository() string          { return repository }
 func (page) Address() string             { return address }
@@ -101,6 +162,12 @@ func (page) Tag(code string) string {
 
 func main() {
 	log.SetFlags(0)
+	if len(os.Args) == 2 && os.Args[1] == "pictures" {
+		if err := drawPictures(filepath.Join("docs", "images")); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	out := filepath.Join("dist", "site")
 	if len(os.Args) > 1 {
 		out = os.Args[1]

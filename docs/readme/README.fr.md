@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Connectez tous vos écrans à votre PC. Laissez l’IA les gérer.</b></p>
+<p align="center"><b>Un PC. Tous les écrans. Et une IA qui s’en occupe.</b></p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,22 +19,49 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Orrery connecte vos télés, téléphones, tablettes et ordinateurs à un PC Windows, sur le réseau local ou à distance. À partir de ce PC, une IA peut lire et modifier directement les systèmes des appareils connectés.
+Gardez la puissance dans un seul Studio PC et envoyez son image partout : la télé du salon, la tablette du canapé, le portable du télétravail, le téléphone dans votre main. Comme un câble HDMI qui traverse les murs et les villes.
+
+Le Studio PC, c’est votre ordinateur Windows le plus puissant. Son IA s’occupe aussi des appareils auxquels il se connecte, par exemple d’une Google TV devenue lente.
+
+<p align="center"><img src="../../docs/images/screens.fr.svg" alt="Le Studio PC, avec son image sur des écrans à la maison, en télétravail, dans une autre maison et sur un téléphone"></p>
+
+## Ce que vous pouvez en faire
+
+| Exemple | Ce qui se passe |
+| --- | --- |
+| **Faites de la télé une console de jeux** | Choisissez Steam sur la télé, et les jeux de votre Studio PC s’ouvrent en mode Big Picture. Prenez une manette et jouez. La télé n’a besoin que de Moonlight, une application gratuite. |
+| **Faites d’une tablette un moniteur** | Posez-la sur le bureau, sans câble. Un vieux portable convient aussi. |
+| **Voyagez léger** | Emportez un portable fin et travaillez avec la carte graphique, les programmes et les fichiers du Studio PC. |
+| **Invitez un ami** | La télé chez un ami peut se joindre à vous. Autorisez seulement une manette, et laissez l’accès expirer dimanche. |
+| **Demandez ce qui ralentit votre télé** | L’IA du Studio PC vérifie sa mémoire, son stockage et ses applications, puis vous dit d’où cela vient. |
+| **[Reprenez la main sur votre Google TV](#grand-ménage-de-votre-google-tv-avec-claude-code)** | L’IA repère les applications préinstallées que vous n’ouvrez jamais et les désactive quand vous dites oui. Vous obtenez un écran d’accueil net, de la mémoire libre et une Android TV avec seulement ce que vous utilisez. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.png">
   <img src="../../docs/images/home-light.png" alt="La liste des appareils d’Orrery">
 </picture>
 
-## Fonctionnalités
+## Chez vous ou ailleurs, le même PC
 
-### Connecter des écrans locaux et distants
+Jusqu’à 4K à 120 images par seconde, avec HDR.
 
-- **En local ou à distance.** Sur le même réseau, l’appareil se connecte directement ; partout ailleurs, par une connexion Tailscale chiffrée. Sans redirection de port.
-- **Haute qualité.** Jusqu’en 4K à 120 images par seconde, avec HDR, sur Android TV, Apple TV, iOS, Android, Windows, macOS et Linux.
-- **Modes d’affichage.** Un appareil peut remplacer, dupliquer ou étendre les écrans du PC. La disposition du PC est ensuite rétablie.
-- **Autorisations par appareil.** Affichage seul, manette, tactile ou contrôle total.
-- **Gestion à distance.** Pilotez Orrery depuis le PC ou le téléphone, déconnectez et verrouillez tous les appareils d’un coup. Un diagnostic intégré montre d’où vient un streaming lent. Le téléphone peut aussi servir de pavé tactile et de clavier au PC.
+- **Chez vous, par votre réseau local (LAN).** En Wi-Fi ou par câble, et rien ne sort de la maison.
+- **Ailleurs, par internet.** Chiffré par Tailscale, sans ouvrir de port sur votre routeur.
+- **L’affichage que vous voulez.** Reprenez l’image du PC, dupliquez-la ou ajoutez un écran. À la déconnexion, le bureau du PC est comme avant.
+- **Des droits pour chaque écran.** Voir seulement, manette, tactile ou contrôle total, avec une date de fin si vous voulez.
+- **Votre téléphone a la main.** Voyez chaque appareil, verrouillez le PC ou utilisez le téléphone comme pavé tactile et clavier.
+- **Compatible avec ce que vous avez.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS et Linux.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
+    <img src="../../docs/images/device-light.png" width="560" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.png">
+    <img src="../../docs/images/touchpad-light.png" width="213" alt="Le téléphone comme pavé tactile et clavier">
+  </picture>
+</p>
 
 <details>
 <summary>Les autorisations en détail</summary>
@@ -50,21 +77,45 @@ Aucune autorisation ne donne accès au presse-papiers, au transfert de fichiers 
 
 </details>
 
+### Quelle rapidité ?
+
+Votre carte graphique a son propre encodeur vidéo, qui compresse chaque image et l’envoie directement à l’écran. À 120 images par seconde, il dispose de 8,3 ms pour chacune. Une image 4K prend environ :
+
+| Carte graphique | Une image 4K | Idéal pour |
+| --- | --- | --- |
+| Série RTX 40 | 3,4 ms | 4K à 120 images par seconde |
+| RTX 3060 | 4–5 ms | 4K à 120 images par seconde |
+| GTX 1060 | 7–8 ms | 4K à 60 ou 1440p à 120 |
+
+Dans une même génération, une petite carte compresse presque aussi vite qu’une grande. Le réseau et l’écran ajoutent leur propre délai. Quand un streaming ralentit, Orrery vous dit si cela vient du PC, du réseau ou de l’appareil. Aucun serveur ne stocke ni ne convertit l’image en chemin.
+
+## L’IA du Studio PC s’occupe aussi de vos appareils
+
+Claude Code tourne sur le Studio PC. Parlez-lui sur place ou depuis n’importe quel écran connecté. Avec des modules, elle comprend le système d’un appareil et peut l’ajuster. Android est assez ouvert pour cela, sans root. Chaque changement attend votre oui.
+
+Une autre IA convient aussi, si elle prend en charge le Model Context Protocol (MCP).
+
+### Grand ménage de votre Google TV avec Claude Code
+
+Beaucoup de télés arrivent pleines de choses que vous n’avez jamais demandées : boutiques, démos, applications d’essai. Elles démarrent seules et occupent le peu de mémoire disponible. Connectez la télé et dites une phrase :
+
+> Aide-moi à nettoyer ma télé avec Orrery.
+
+Ou choisissez **Confier à votre IA** dans Orrery.
+
+1. **Elle fait l’inventaire.** Mémoire, stockage et toutes les applications installées.
+2. **Elle demande ce que vous utilisez.** Ce que vous utilisez reste. Pour le reste, elle explique à quoi sert chaque application et ce que vous perdriez.
+3. **Vous dites oui.** Au plus 10 applications à la fois, chacune avec son nom.
+4. **Elle vérifie que tout va bien.** L’écran d’accueil, le clavier et Moonlight doivent fonctionner avant de continuer.
+
+Il reste un écran d’accueil net, de la mémoire libre et les applications que vous avez choisies. Les autres sont désactivées, pas supprimées, et chacune peut revenir.
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.png">
-    <img src="../../docs/images/device-light.png" width="720" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.png">
+    <img src="../../docs/images/addons-light.png" width="720" alt="Le rapport d’une télé avec peu de mémoire libre, et le module qui la nettoie">
   </picture>
 </p>
-
-### Contrôler les appareils avec l’IA
-
-Grâce aux modules, l’IA de votre PC accède directement aux systèmes de vos appareils. Elle lit l’état d’un appareil, propose des changements et les applique.
-
-- **Avec votre IA.** Claude Code ou tout client Model Context Protocol (MCP).
-- **Vous approuvez chaque changement.** Orrery montre exactement ce qui sera exécuté. Rien ne change sans votre accord.
-- **Extensible.** Chaque module donne à l’IA de nouvelles capacités pour une plateforme.
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.png">
@@ -72,12 +123,24 @@ Grâce aux modules, l’IA de votre PC accède directement aux systèmes de vos 
   </picture>
 </p>
 
+### Modules
+
 | Module | Plateforme | Rôle |
 | --- | --- | --- |
-| [Device insight](../../addons/android-tv/device-insight) | Android TV, Google TV | Lit le matériel, le logiciel, les capacités vidéo et les réglages |
-| [System debloat](../../addons/android-tv/system-debloat) | Android TV, Google TV | Désactive les applications inutiles et les rétablit |
+| [Rapport sur la télé](../../addons/android-tv/device-insight) | Android TV, Google TV | Lit le matériel, le logiciel, les capacités vidéo et les réglages |
+| [Faire le ménage sur une télé](../../addons/android-tv/system-debloat) | Android TV, Google TV | Désactive les applications inutiles et les rétablit |
 
 Pour en créer un, consultez le [protocole des modules](../../sdk/PROTOCOL.md).
+
+## Ce qu’il y a derrière
+
+Vous n’ouvrez qu’Orrery. Il installe les éléments sur le Studio PC, propose leurs mises à jour et vous guide pour chaque appareil.
+
+<p align="center"><img src="../../docs/images/parts.fr.svg" alt="Orrery sur le Studio PC relie le moteur de streaming, votre IA, le réseau local, Tailscale et l’application Moonlight de chaque appareil"></p>
+
+- [Vibepollo](https://github.com/Nonary/Vibepollo), le moteur de streaming sur le PC
+- [Moonlight](https://moonlight-stream.org), l’application sur chaque appareil
+- [Tailscale](https://tailscale.com), la connexion à distance
 
 ## Installation
 
@@ -89,12 +152,6 @@ Configuration requise : Windows 10 ou 11 (64 bits) et une carte graphique avec e
 
 > [!TIP]
 > Les installations existantes de Sunshine, Apollo et Vibepollo sont prises en charge, et les appareils associés sont conservés.
-
-## Composants
-
-- [Vibepollo](https://github.com/Nonary/Vibepollo), le moteur de streaming sur le PC
-- [Moonlight](https://moonlight-stream.org), l’application sur chaque appareil
-- [Tailscale](https://tailscale.com), la connexion à distance
 
 ## Sécurité
 

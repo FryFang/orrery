@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="O Studio PC, com sua imagem em telas em casa, no trabalho remoto, em outra casa e em um celular">
+<style>
+  .card { fill: #0d1015; }
+  .zone { fill: #161b22; stroke: #2a313b; stroke-width: 2; }
+  .frame { fill: #0e1116; stroke: #8b95a3; stroke-width: 3; }
+  .glow { fill: #d4a54a; fill-opacity: .1; stroke: #d4a54a; stroke-width: 2; }
+  .one { fill: #5fb3d9; } .two { fill: #d4a54a; }
+  .stand, .vent, .base { fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linecap: round; } .base { fill: #8b95a3; stroke: none; }
+  .light { fill: #d4a54a; }
+  .near path, .far path, .ai path { fill: none; stroke-width: 3; }
+  .near path { stroke: #5fb3d9; } .far path { stroke: #d4a54a; stroke-dasharray: 9 7; } .ai path { stroke: #d4a54a; }
+  .head { fill: #5fb3d9; } .head.two { fill: #d4a54a; }
+  .part { fill: #0e1116; stroke: #66717f; stroke-width: 2; } .part.core { stroke: #d4a54a; stroke-width: 3; }
+  text { fill: #ece6d8; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
+  .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #d4a54a; }
+  .with { fill: #a39f95; font-size: 17px; font-weight: 400; } .name.left { fill: #a39f95; font-weight: 400; } .with.two { fill: #d4a54a; } .with.one, .name.one { fill: #5fb3d9; } .name.two { fill: #d4a54a; }
+</style>
+<rect class="card" width="100%" height="100%" rx="20"/>
+  <defs>
+    <symbol id="windows" viewBox="0 0 160 90" preserveAspectRatio="none"><rect class="one" x="12" y="11" width="84" height="46" rx="4"/><rect class="two" x="62" y="33" width="86" height="46" rx="4"/></symbol>
+  </defs>
+  <rect class="zone" x="24" y="24" width="664" height="552" rx="26"/><text class="where" x="54" y="66">Casa</text>
+  <rect class="zone" x="812" y="24" width="364" height="168" rx="26"/><text class="where" x="838" y="66">Trabalho remoto</text>
+  <rect class="zone" x="812" y="216" width="364" height="168" rx="26"/><text class="where" x="838" y="258">Outra casa</text>
+  <rect class="zone" x="812" y="408" width="364" height="168" rx="26"/><text class="where" x="838" y="450">Na rua</text>
+
+  <g class="near"><path d="M382 270C320 270 320 154 246 154"/><path d="M382 306H226"/><path d="M382 342C320 342 320 468 234 468"/></g>
+  <text class="name one" x="304" y="294">LAN</text><text class="with one" x="304" y="330">Wi-Fi ou cabo</text>
+  <g class="far"><path d="M656 270C748 270 726 108 812 108"/><path d="M656 306H812"/><path d="M656 342C748 342 726 492 812 492"/></g>
+  <text class="name two" x="750" y="294">Internet</text><text class="with two" x="750" y="330">criptografado</text>
+
+  <rect class="glow" x="382" y="186" width="274" height="236" rx="24"/>
+  <rect class="frame" x="408" y="216" width="158" height="104" rx="8"/><use href="#windows" x="414" y="222" width="146" height="92"/>
+  <path class="stand" d="M487 320v18M458 338h58"/>
+  <rect class="frame" x="582" y="208" width="50" height="132" rx="8"/><circle class="light" cx="607" cy="230" r="5"/><path class="vent" d="M596 258h22M596 270h22M596 282h22"/>
+  <text class="name" x="519" y="376">Studio PC</text><text class="with" x="519" y="400">seu PC, com Orrery</text>
+
+  <rect class="frame" x="64" y="98" width="182" height="106" rx="8"/><use href="#windows" x="70" y="104" width="170" height="94"/><path class="stand" d="M98 204l-8 12M212 204l8 12"/><text class="name" x="155" y="236">TV</text>
+  <rect class="frame" x="84" y="258" width="142" height="98" rx="12"/><use href="#windows" x="93" y="267" width="124" height="80"/><text class="name" x="155" y="382">Tablet</text>
+  <rect class="frame" x="86" y="416" width="138" height="88" rx="8"/><use href="#windows" x="92" y="422" width="126" height="76"/><path class="base" d="M70 508h170l-10 10H80z"/><text class="name" x="155" y="546">Notebook</text>
+
+  <rect class="frame" x="1022" y="62" width="122" height="78" rx="8"/><use href="#windows" x="1028" y="68" width="110" height="66"/><path class="base" d="M1008 144h150l-9 9H1017z"/><text class="name left" x="838" y="160">Computador</text>
+  <rect class="frame" x="1008" y="252" width="148" height="88" rx="8"/><use href="#windows" x="1014" y="258" width="136" height="76"/><path class="stand" d="M1036 340l-7 11M1128 340l7 11"/><text class="name left" x="838" y="352">TV</text>
+  <rect class="frame" x="1012" y="456" width="140" height="72" rx="14"/><use href="#windows" x="1025" y="462" width="114" height="60"/><text class="name left" x="838" y="544">Celular</text>
+</svg>
