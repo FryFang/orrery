@@ -1,0 +1,120 @@
+# Fragen und Antworten
+
+Kurze Antworten auf das, was Leute zu einem PC auf jedem Bildschirm fragen.
+
+## Am Fernseher
+
+### Wie spiele ich die Steam-Spiele meines PCs am Fernseher?
+
+Streame den PC auf den Fernseher. Die Spiele bleiben auf dem PC und laufen dort. Der Fernseher zeigt nur das Bild, er braucht also weder eine Konsole noch eigene Spiele.
+
+1. Installiere Orrery auf deinem Windows-PC.
+2. Installiere die kostenlose App Moonlight aus dem App-Store des Fernsehers.
+3. Wähle in Orrery **Gerät hinzufügen** und gib die 4 Ziffern ein, die der Fernseher zeigt.
+4. Wähle in Moonlight Steam. Steam öffnet sich im Big-Picture-Modus, und ein mit dem Fernseher verbundenes Gamepad steuert es.
+
+Steam muss auf dem PC installiert sein.
+
+### Welche Fernseher funktionieren?
+
+Android TV, Google TV und Apple TV, mit der App Moonlight aus ihrem Store. Ein Google-TV-Stick oder eine Apple-TV-Box bringt sie auf jeden anderen Fernseher mit HDMI.
+
+### Ist Streaming schnell genug für Spiele?
+
+Für die meisten Spiele ja. Eine neuere Grafikkarte bereitet ein Bild in wenigen Millisekunden vor, und ein gutes Heimnetz fügt wenig hinzu. Am meisten helfen zwei Dinge: den PC per Kabel mit dem Router verbinden und den Spielmodus des Fernsehers einschalten. Für Wettkampf-Shooter bleibt ein Bildschirm direkt am PC die bessere Wahl.
+
+### Was kann ich tun, wenn das Bild ruckelt?
+
+Öffne das Gerät in Orrery und wähle **Herausfinden**. Orrery sieht sich den letzten Stream an und sagt dir, ob der PC, das Netzwerk oder das Gerät langsam war und was du ändern kannst. Die häufigste Ursache ist das WLAN: Schließ den PC per Kabel an oder verbinde das Gerät mit dem 5-GHz-WLAN.
+
+## Andere Bildschirme, andere Orte
+
+### Kann ein Tablet oder ein alter Laptop ein zweiter Monitor sein?
+
+Ja. Installiere Moonlight darauf, füge das Gerät in Orrery hinzu und wähle **Ein Bildschirm mehr**. Windows behandelt es dann wie einen weiteren Monitor neben deinem eigenen, ohne Kabel.
+
+### Wie nutze ich meinen PC zu Hause von unterwegs?
+
+Wähle bei der Installation von Orrery **Zu Hause und unterwegs** oder schalte es später in den Einstellungen ein. Deine Geräte erreichen den PC dann über Tailscale, ein verschlüsseltes privates Netzwerk. Du öffnest keinen Port am Router.
+
+Der PC muss an und wach sein. Orrery kann ihn wach halten, aber keinen schlafenden PC wecken.
+
+### Kann ein Freund meinen PC an seinem Fernseher nutzen?
+
+Ja. Teile den PC mit seinem eigenen Tailscale-Konto, das diesen PC erreicht und sonst nichts von dir. Orrery zeigt die Schritte. Erlaube seinem Fernseher nur ein Gamepad und wähle den Tag, an dem der Zugang endet.
+
+### Kann mein Handy Tastatur und Maus des PCs sein?
+
+Ja. Erlaube es einmal in Orrery am PC. Die Orrery-Seite auf dem Handy hat dann ein Touchpad, eine Tastatur und Spracheingabe. Das ist praktisch, wenn das Bild des PCs auf dem Fernseher läuft. Der PC zeigt, wer ihn steuert, und kann es jederzeit beenden.
+
+## Ein langsamer Fernseher und KI
+
+### Warum ist mein Google TV langsam, und was hilft?
+
+Viele Fernseher haben wenig Arbeitsspeicher, und mitgelieferte Apps starten von selbst und füllen ihn. Am meisten hilft es, die abzuschalten, die du nie benutzt. Auch ein Neustart und mehr freier Speicherplatz helfen.
+
+Orrery liest Arbeitsspeicher, Speicherplatz und Apps des Fernsehers aus, und deine KI erklärt, auf welche du verzichten kannst.
+
+### Wie räume ich einen Google TV mit Claude Code auf?
+
+1. Schalte am Fernseher das USB-Debugging ein. Orrery zeigt, wo du es findest.
+2. Öffne den Fernseher in Orrery, wähle **Verbinden** und bestätige die Frage am Fernseher.
+3. Installiere das Add-on **Fernseher aufräumen** und wähle **Deiner KI übergeben**.
+4. Sag Claude Code, wofür du den Fernseher nutzt. Es erklärt jede andere App und bittet Orrery, die entbehrlichen abzuschalten.
+5. Genehmige die Anfrage in Orrery. Sie nennt die genauen Namen, höchstens 10 auf einmal.
+
+Nach jeder Runde prüft Claude Code, ob Startbildschirm und Tastatur noch funktionieren. Schalte das USB-Debugging wieder aus, wenn du fertig bist.
+
+### Kann mein Fernseher dabei kaputtgehen?
+
+Alles ist so gemacht, dass es sich rückgängig machen lässt. Apps werden abgeschaltet, nicht gelöscht, und Orrery kann jede wieder einschalten. Der Fernseher wird nicht gerootet. Orrery weigert sich, abzuschalten, was der Fernseher braucht, etwa Startbildschirm und Tastatur. Nichts ändert sich, bevor du es genehmigst.
+
+### Welche KI kann ich nutzen?
+
+Claude Code oder jede andere KI, die das Model Context Protocol (MCP) unterstützt. Sie läuft auf deinem PC unter deinem eigenen Konto. Orrery selbst enthält keine KI und sendet auch nichts an eine.
+
+## Die Wahl
+
+### Was unterscheidet Orrery von Moonlight und Sunshine?
+
+Es baut auf ihnen auf. Moonlight ist die App auf jedem Bildschirm. Vibepollo, ein Verwandter von Sunshine, ist die Engine auf dem PC. Orrery richtet beides ein und ergänzt, was für ein ganzes Zuhause fehlt: Rechte und Enddaten für jedes Gerät, eine Seite fürs Handy, die Verbindung von unterwegs, eine Diagnose für langsame Streams und Add-ons für deine KI.
+
+Wenn du Sunshine gern selbst einrichtest und nur einen Bildschirm hast, brauchst du Orrery nicht.
+
+### Orrery, Steam Link, Parsec oder Chrome Remote Desktop?
+
+Das hängt vom Bildschirm ab und davon, was du dort tust.
+
+| | Orrery | Steam Link | Parsec | Chrome Remote Desktop |
+| --- | --- | --- | --- | --- |
+| App für Fernseher | Android TV, Google TV, Apple TV | Android TV, Apple TV | keine | keine |
+| App für iPhone und iPad | ja | ja | keine | ja |
+| Läuft im Browser | nein | nein | ja | ja |
+| Preis | kostenlos, Open Source | kostenlos | privat kostenlos, mehr im Abo | kostenlos |
+| Am besten für | ein Zuhause voller Bildschirme und die KI, die sich darum kümmert | nur Steam-Spiele | Arbeiten von einem anderen Computer aus | schnelle Hilfe am Computer anderer |
+
+Nach den Seiten der Hersteller, Dezember 2026.
+
+### Wann sollte ich etwas anderes wählen?
+
+- Dein Hauptcomputer läuft mit macOS oder Linux. Orrery braucht einen Windows-PC.
+- Du möchtest dich im Browser verbinden, ohne eine App zu installieren.
+- Du musst Dateien oder die Zwischenablage zwischen den Computern austauschen. Darauf verzichtet Orrery mit Absicht.
+
+## Privatsphäre, Preis und der PC
+
+### Läuft mein Bild über fremde Server?
+
+Zu Hause nicht. Es geht vom PC über dein eigenes Netzwerk zum Bildschirm. Von unterwegs verbindet Tailscale beide direkt, wo immer es kann. Manche Netzwerke erlauben das nicht. Dann läuft das Bild über einen Server von Tailscale, verschlüsselt, sodass es dort niemand sehen kann. Orrery zeigt, was davon gerade gilt. Es selbst hat keine Server, kein Konto und keine Telemetrie.
+
+### Was kostet es?
+
+Nichts. Orrery ist Open Source unter der Apache License 2.0. Auch Moonlight und Vibepollo sind kostenlos, und Tailscale hat einen kostenlosen Tarif für den privaten Gebrauch.
+
+### Welchen PC brauche ich?
+
+Windows 10 oder 11 mit 64 Bit und eine Grafikkarte mit Video-Encoder, den fast alle Karten der letzten zehn Jahre haben. Auch die Home-Edition von Windows reicht. Eine RTX 3060 genügt für 4K mit 120 Bildern pro Sekunde, eine GTX 1060 für 4K mit 60.
+
+### Ich nutze schon Sunshine, Apollo oder Vibepollo. Was passiert damit?
+
+Orrery behält es bei, mit allen gekoppelten Geräten. Du kannst es weiter nutzen wie bisher.

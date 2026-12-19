@@ -1,0 +1,120 @@
+# Perguntas e respostas
+
+Respostas curtas para o que as pessoas perguntam sobre usar um só PC em todas as telas.
+
+## Na TV
+
+### Como jogo na TV os jogos Steam do meu PC?
+
+Transmita o PC para a TV. Os jogos ficam no PC e rodam lá. A TV só mostra a imagem, então não precisa de videogame nem de jogos próprios.
+
+1. Instale o Orrery no seu PC com Windows.
+2. Instale o app gratuito Moonlight pela loja de apps da TV.
+3. No Orrery, escolha **Adicionar dispositivo** e digite os 4 números que a TV mostra.
+4. Escolha Steam no Moonlight. O Steam abre no modo Big Picture, e um controle conectado à TV o comanda.
+
+O Steam precisa estar instalado no PC.
+
+### Quais TVs funcionam?
+
+Android TV, Google TV e Apple TV, com o app Moonlight da loja delas. Um dispositivo Google TV ou um Apple TV leva o app a qualquer outra TV com HDMI.
+
+### A transmissão é rápida o bastante para jogos?
+
+Para a maioria dos jogos, sim. Uma placa de vídeo recente prepara um quadro em poucos milissegundos, e uma boa rede doméstica acrescenta pouco. Duas coisas ajudam mais: ligar o PC ao roteador por cabo e ativar o modo de jogo da TV. Para jogos de tiro competitivos, uma tela junto ao PC continua sendo a melhor escolha.
+
+### O que faço quando a imagem trava?
+
+Abra o dispositivo no Orrery e escolha **Descobrir**. O Orrery analisa a última transmissão e diz se o lento foi o PC, a rede ou o dispositivo, e o que mudar. A causa mais comum é o Wi-Fi: ligue o PC por cabo ou passe o dispositivo para o Wi-Fi de 5 GHz.
+
+## Outras telas, outros lugares
+
+### Um tablet ou um notebook antigo pode ser um segundo monitor?
+
+Sim. Instale o Moonlight nele, adicione-o no Orrery e escolha **Uma tela a mais**. O Windows passa a tratá-lo como mais um monitor ao lado do seu, sem cabo.
+
+### Como uso o PC de casa quando estou em outro lugar?
+
+Escolha **Em casa e fora** ao instalar o Orrery, ou ative isso depois nas configurações. Seus dispositivos chegam ao PC pelo Tailscale, uma rede privada criptografada. Você não abre nenhuma porta no roteador.
+
+O PC precisa estar ligado e acordado. O Orrery pode mantê-lo acordado, mas não consegue acordar um PC em suspensão.
+
+### Um amigo pode usar meu PC na TV dele?
+
+Sim. Compartilhe o PC com a conta do Tailscale dele, que alcança este PC e nada mais seu. O Orrery mostra os passos. Permita à TV dele só um controle e escolha o dia em que o acesso termina.
+
+### Meu celular pode ser o teclado e o mouse do PC?
+
+Sim. Permita isso uma vez no Orrery no PC. A página do Orrery no celular passa a ter touchpad, teclado e ditado, o que é prático quando a imagem do PC está na TV. O PC mostra quem está no controle e pode encerrar a qualquer momento.
+
+## Uma TV lenta, e a IA
+
+### Por que minha Google TV está lenta, e o que ajuda?
+
+Muitas TVs têm pouca memória, e os apps de fábrica iniciam sozinhos e a enchem. O que mais ajuda é desativar os que você nunca usa. Reiniciar e liberar armazenamento também ajudam.
+
+O Orrery lê a memória, o armazenamento e os apps da TV, e sua IA explica quais você pode dispensar.
+
+### Como limpo uma Google TV com o Claude Code?
+
+1. Ative a depuração USB na TV. O Orrery mostra onde fica.
+2. Abra a TV no Orrery, escolha **Conectar** e aceite a pergunta na TV.
+3. Instale o complemento **Limpar uma TV** e escolha **Passar para sua IA**.
+4. Diga ao Claude Code para que você usa a TV. Ele explica cada um dos outros apps e pede ao Orrery para desativar os que você pode dispensar.
+5. Aprove o pedido no Orrery. Ele lista os nomes exatos, no máximo 10 por vez.
+
+Depois de cada rodada, o Claude Code confere se a tela inicial e o teclado ainda funcionam. Desative a depuração USB de novo quando terminar.
+
+### Isso pode estragar minha TV?
+
+Tudo foi feito para poder ser desfeito. Os apps são desativados, não apagados, e o Orrery pode reativar cada um. A TV não passa por root. O Orrery se recusa a desativar o que a TV precisa para funcionar, como a tela inicial e o teclado, e nada muda antes da sua aprovação.
+
+### Qual IA posso usar?
+
+O Claude Code ou qualquer outra IA compatível com o Model Context Protocol (MCP). Ela roda no seu PC, com a sua própria conta. O Orrery em si não contém nenhuma IA e não envia nada a nenhuma.
+
+## Como escolher
+
+### Qual é a diferença entre o Orrery, o Moonlight e o Sunshine?
+
+O Orrery se apoia neles. O Moonlight é o app em cada tela. O Vibepollo, parente do Sunshine, é o mecanismo no PC. O Orrery configura os dois e acrescenta o que falta para uma casa inteira: permissões e datas de término para cada dispositivo, uma página para o celular, a conexão de outros lugares, um diagnóstico para transmissões lentas e complementos para sua IA.
+
+Se você gosta de configurar o Sunshine à mão e tem uma só tela, não precisa do Orrery.
+
+### Orrery, Steam Link, Parsec ou Chrome Remote Desktop?
+
+Depende da tela e do que você faz nela.
+
+| | Orrery | Steam Link | Parsec | Chrome Remote Desktop |
+| --- | --- | --- | --- | --- |
+| App para TV | Android TV, Google TV, Apple TV | Android TV, Apple TV | nenhum | nenhum |
+| App para iPhone e iPad | sim | sim | nenhum | sim |
+| Funciona no navegador | não | não | sim | sim |
+| Preço | grátis, código aberto | grátis | grátis para uso pessoal, mais com assinatura | grátis |
+| Melhor para | uma casa cheia de telas, e a IA que cuida delas | só jogos do Steam | trabalhar de outro computador | ajudar rápido no computador de alguém |
+
+Segundo as páginas dos fabricantes, dezembro de 2026.
+
+### Quando devo escolher outra coisa?
+
+- Seu computador principal usa macOS ou Linux. O Orrery precisa de um PC com Windows.
+- Você quer se conectar pelo navegador, sem instalar um app.
+- Você precisa trocar arquivos ou a área de transferência entre os computadores. O Orrery deixa isso de fora de propósito.
+
+## Privacidade, preço e o PC
+
+### Minha imagem passa pelo servidor de outra pessoa?
+
+Em casa, não. Ela vai do PC para a tela pela sua própria rede. De outros lugares, o Tailscale conecta os dois diretamente sempre que pode. Algumas redes não permitem isso, e a imagem passa então por um servidor do Tailscale, criptografada, de modo que ninguém lá consegue vê-la. O Orrery mostra qual dos dois casos é. Ele não tem servidores, conta nem telemetria.
+
+### Quanto custa?
+
+Nada. O Orrery é de código aberto, sob a licença Apache 2.0. O Moonlight e o Vibepollo também são gratuitos, e o Tailscale tem um plano gratuito para uso pessoal.
+
+### De qual PC eu preciso?
+
+Windows 10 ou 11 de 64 bits e uma placa de vídeo com codificador de vídeo, que quase todas as dos últimos dez anos têm. A edição Home do Windows serve. Uma RTX 3060 basta para 4K a 120 quadros por segundo, e uma GTX 1060 para 4K a 60.
+
+### Já uso Sunshine, Apollo ou Vibepollo. O que acontece com ele?
+
+O Orrery o mantém, com todos os dispositivos pareados. Você pode continuar usando como antes.

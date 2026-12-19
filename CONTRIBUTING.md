@@ -26,8 +26,9 @@ An add-on lives in `addons/<platform>/<feature>` and follows the
 ## Translations
 
 A language is one file in [`core/words`](core/words), which maps each English
-text to its translation, one in [`site/words`](site/words) for the website, and
-one README in [`docs/readme`](docs/readme).
+text to its translation, one in [`site/words`](site/words) for the website, the
+questions and answers in [`site/questions`](site/questions), and one README in
+[`docs/readme`](docs/readme).
 
 To correct a text, change the part after the colon. Keep placeholders such as
 `{name}` as they are.
@@ -37,7 +38,8 @@ To add a language:
 1. Copy `core/words/de.json` to `<code>.json` and translate it. `"language"` is
    the language's name for itself.
 2. Add it to `[Languages]` in [`installer/orrery.iss`](installer/orrery.iss).
-3. Translate `site/words/de.json` in the same way.
+3. Translate `site/words/de.json` in the same way, and `site/questions/en.md`. Until
+   there is a translation, the website links to the English questions.
 4. Run `go test ./...`, which lists every text that is missing.
 5. Translate the README, and add the language to the row of links in each one.
 
