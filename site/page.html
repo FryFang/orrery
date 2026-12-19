@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="{{.Tag .Language.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery · {{.T "Connect every screen to your PC."}}</title>
+<meta name="description" content="{{.T "Orrery connects your TVs, phones, tablets and computers to one Windows PC, on the local network or remotely. With that PC as its base, an AI can read and change the systems of the connected devices directly."}}">
+<meta property="og:title" content="Orrery">
+<meta property="og:description" content="{{.T "Connect every screen to your PC."}} {{.T "Let AI manage them."}}">
+<link rel="canonical" href="{{.Address}}{{.Path .Language.Code}}">
+{{range .Languages}}<link rel="alternate" hreflang="{{$.Tag .Code}}" href="{{$.Address}}{{$.Path .Code}}">
+{{end}}<link rel="alternate" hreflang="x-default" href="{{.Address}}">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="{{.Root}}images/icon.png">
+<link rel="stylesheet" href="{{.Root}}style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="{{.Root}}images/icon.png" width="32" height="32" alt="">Orrery</a>
+  <nav>
+    <a href="#screens">{{.T "Screens"}}</a>
+    <a href="#ai">{{.T "AI"}}</a>
+    <a href="#security">{{.T "Security"}}</a>
+    <a href="{{.Repository}}">GitHub</a>
+    <details class="languages">
+      <summary aria-label="{{.T "Language"}}">{{.Language.Name}}</summary>
+      <div>
+        {{range .Languages}}<a href="{{if or $.Root (ne .Code "en")}}{{$.Root}}{{$.Path .Code}}{{else}}./{{end}}" lang="{{$.Tag .Code}}"{{if eq .Code $.Language.Code}} aria-current="page"{{end}}>{{.Name}}</a>
+        {{end}}
+      </div>
+    </details>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <img class="planet" src="{{.Root}}images/hero.svg" alt="" width="1280" height="420">
+    <h1>{{.T "Connect every screen to your PC."}}<br>{{.T "Let AI manage them."}}</h1>
+    <p class="lead">{{.T "Orrery connects your TVs, phones, tablets and computers to one Windows PC, on the local network or remotely. With that PC as its base, an AI can read and change the systems of the connected devices directly."}}</p>
+    <p class="actions">
+      <a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a>
+      <a class="btn quiet" href="{{.Repository}}">{{.T "View on GitHub"}}</a>
+    </p>
+    <p class="note">{{.T "Windows 10 or 11 · 6 MB installer · Free and open source"}}</p>
+  </section>
+
+  <section>
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="{{.Root}}images/phone-light.png" width="780" height="1560">
+      <source media="(max-width: 600px)" srcset="{{.Root}}images/phone-dark.png" width="780" height="1560">
+      <source media="(prefers-color-scheme: light)" srcset="{{.Root}}images/home-light.png">
+      <img class="shot" src="{{.Root}}images/home-dark.png" width="2000" height="1120" alt="{{.T "Orrery's list of devices, with a TV that is streaming"}}">
+    </picture>
+  </section>
+
+  <section id="screens">
+    <h2>{{.T "Local and remote screens"}}</h2>
+    <p class="lead">{{.T "Up to 4K at 120 frames per second, with HDR. Devices connect directly on the same network, and through an encrypted Tailscale connection from anywhere else."}}</p>
+
+    <div class="modes">
+      <div role="radiogroup" aria-label="{{.T "Display mode"}}" class="choices">
+        <label><input type="radio" name="mode" value="only" checked><span><b>{{.T "Only this screen"}}</b>{{.T "All windows open on the device. The PC's own screens turn off."}}</span></label>
+        <label><input type="radio" name="mode" value="mirror"><span><b>{{.T "Same as the PC"}}</b>{{.T "The device shows the PC's main screen."}}</span></label>
+        <label><input type="radio" name="mode" value="extend"><span><b>{{.T "One more screen"}}</b>{{.T "The device sits beside the PC's own screens."}}</span></label>
+      </div>
+      <svg viewBox="0 0 520 250" role="img" aria-label="{{.T "What the PC and the device show in this mode"}}">
+        <g class="pc"><rect class="frame" x="20" y="50" width="220" height="136" rx="10"/><g class="windows"><rect class="a" x="38" y="68" width="112" height="66" rx="6"/><rect class="b" x="112" y="100" width="110" height="68" rx="6"/></g><text x="130" y="214">{{.T "PC"}}</text></g>
+        <g class="device"><rect class="frame" x="280" y="50" width="220" height="136" rx="10"/><g class="windows"><rect class="a" x="298" y="68" width="112" height="66" rx="6"/><rect class="b" x="372" y="100" width="110" height="68" rx="6"/></g><text x="390" y="214">{{.T "Device"}}</text></g>
+      </svg>
+    </div>
+    <p class="after">{{.T "When a device disconnects, the PC returns to its own layout."}}</p>
+
+    <h3>{{.T "Each device gets only what it needs"}}</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>{{.T "Permission"}}</th><th>{{.T "Watch"}}</th><th>{{.T "Gamepad"}}</th><th>{{.T "Touch and mouse"}}</th><th>{{.T "Keyboard"}}</th></tr></thead>
+      <tbody>
+        <tr><th>{{.T "Only see"}}</th><td>✓</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th>{{.T "See and use a gamepad"}}</th><td>✓</td><td>✓</td><td>–</td><td>–</td></tr>
+        <tr><th>{{.T "See and tap"}}</th><td>✓</td><td>–</td><td>✓</td><td>–</td></tr>
+        <tr><th>{{.T "Full control"}}</th><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      </tbody>
+    </table></div>
+    <p class="after">{{.T "Manage every device from the PC or your phone, and disconnect and lock them all at once."}}</p>
+  </section>
+
+  <section id="ai">
+    <h2>{{.T "An AI that asks first"}}</h2>
+    <p class="lead">{{.T "The AI on your PC reads the state of a device, suggests changes, and carries them out. Nothing changes before you approve it."}}</p>
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="{{.Root}}images/phone-approve-light.png" width="780" height="1200">
+      <source media="(max-width: 600px)" srcset="{{.Root}}images/phone-approve-dark.png" width="780" height="1200">
+      <source media="(prefers-color-scheme: light)" srcset="{{.Root}}images/approve-light.png">
+      <img class="shot" src="{{.Root}}images/approve-dark.png" width="2000" height="1200" loading="lazy" alt="{{.T "A change that the AI asks for, with exactly what will run and the buttons Approve and Deny"}}">
+    </picture>
+    <div class="cards three">
+      <div><h3>{{.T "Your own AI"}}</h3><p>{{.T "Claude Code, or any client of the Model Context Protocol."}}</p></div>
+      <div><h3>{{.T "Direct access"}}</h3><p>{{.T "Add-ons work on the device's system itself. The first two are for Android TV and Google TV."}}</p></div>
+      <div><h3>{{.T "Open to more"}}</h3><p>{{.Link "An add-on gives the AI new abilities. [Build one] for any platform." "sdk/PROTOCOL.md"}}</p></div>
+    </div>
+  </section>
+
+  <section id="security">
+    <h2>{{.T "Built to be trusted"}}</h2>
+    <div class="cards three">
+      <div><h3>{{.T "No port forwarding"}}</h3><p>{{.T "The router stays closed. Remote devices come through your own private network."}}</p></div>
+      <div><h3>{{.T "No account, no telemetry"}}</h3><p>{{.T "Orrery runs no servers and collects nothing."}}</p></div>
+      <div><h3>{{.T "Verified owners"}}</h3><p>{{.T "Tailscale confirms who opens Orrery from another device, on every request."}}</p></div>
+      <div><h3>{{.T "Sealed credentials"}}</h3><p>{{.T "Keys and passwords are encrypted for your Windows account."}}</p></div>
+      <div><h3>{{.T "Checked downloads"}}</h3><p>{{.T "The streaming engine is installed only if its SHA-256 matches."}}</p></div>
+      <div><h3>{{.T "Public builds"}}</h3><p>{{.Link "Every release is built on GitHub from the published source, and [can be verified]." "SECURITY.md#verify-a-download"}}</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>{{.T "Three steps"}}</h2>
+    <ol class="cards three steps">
+      <li><h3>{{.T "Run OrrerySetup"}}</h3><p>{{.T "It installs the streaming engine. Sunshine, Apollo and Vibepollo installations are kept."}}</p></li>
+      <li><h3>{{.T "Choose where you stream"}}</h3><p>{{.T "At home only, or also from elsewhere. You can change this later."}}</p></li>
+      <li><h3>{{.T "Add a device"}}</h3><p>{{.T "Install Moonlight on it and enter the 4 digits it shows."}}</p></li>
+    </ol>
+    <p class="platforms">Android TV · Google TV · Apple TV · iPhone · iPad · Android · Windows · macOS · Linux</p>
+    <p class="actions"><a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>{{.T "Built on"}} <a href="https://github.com/Nonary/Vibepollo">Vibepollo</a> · <a href="https://moonlight-stream.org">Moonlight</a> · <a href="https://tailscale.com">Tailscale</a></p>
+  <p><a href="{{.Repository}}/blob/main/LICENSE">Apache License 2.0</a> · <a href="{{.Repository}}/blob/main/SECURITY.md">{{.T "Security"}}</a> · <a href="{{.Repository}}/issues">{{.T "Issues"}}</a></p>
+</footer>
+</body>
+</html>

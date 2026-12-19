@@ -26,7 +26,8 @@ An add-on lives in `addons/<platform>/<feature>` and follows the
 ## Translations
 
 A language is one file in [`core/words`](core/words), which maps each English
-text to its translation, and one README in [`docs/readme`](docs/readme).
+text to its translation, one in [`site/words`](site/words) for the website, and
+one README in [`docs/readme`](docs/readme).
 
 To correct a text, change the part after the colon. Keep placeholders such as
 `{name}` as they are.
@@ -36,8 +37,9 @@ To add a language:
 1. Copy `core/words/de.json` to `<code>.json` and translate it. `"language"` is
    the language's name for itself.
 2. Add it to `[Languages]` in [`installer/orrery.iss`](installer/orrery.iss).
-3. Run `go test ./core/...`, which lists every text that is missing.
-4. Translate the README, and add the language to the row of links in each one.
+3. Translate `site/words/de.json` in the same way.
+4. Run `go test ./...`, which lists every text that is missing.
+5. Translate the README, and add the language to the row of links in each one.
 
 Write for someone at home, not for a technician: short sentences and everyday
 words.
@@ -59,5 +61,7 @@ installer/build.sh 1.2.3
 ```
 
 A tag such as `v1.2.3` makes GitHub Actions build, attest and publish a release.
+
+`go run ./site` writes the website to `dist/site`.
 
 `core` depends on Go's standard library only, which a test enforces.
