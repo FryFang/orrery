@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,7 +29,9 @@ jobs:
       - run: go test ./...
       - name: Vulnerability scan
         if: runner.os == 'Linux'
-        run: GOOS=windows go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          GOOS=windows "$(go env GOPATH)/bin/govulncheck" ./...
       - uses: ./.github/actions/inno-setup
         if: runner.os == 'Windows'
       - name: Build the installer
