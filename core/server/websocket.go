@@ -161,7 +161,12 @@ func (s *socket) close(code uint16) {
 func (s *socket) finish() {
 	s.conn.SetReadDeadline(time.Now().Add(time.Second))
 	for {
-		if op, _, err := s.frame(); err != nil || op == opClose {
+		op, _, err := s.frame()
+		if err != nil {
+			// Closing with data unread would take the code back.
+			io.Copy(io.Discard, s.in)
+		}
+		if err != nil || op == opClose {
 			break
 		}
 	}

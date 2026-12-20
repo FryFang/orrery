@@ -280,7 +280,8 @@ func TestControl(t *testing.T) {
 	p.say(`nonsense`)
 	ended(p, closeOff)
 	p = connect()
-	p.say(strings.Repeat("x", maxMessage+1))
+	p.say(strings.Repeat("x", 60000)) // more than the PC takes in at once
+	time.Sleep(100 * time.Millisecond) // a slow phone still hears why
 	ended(p, closeOff)
 
 	// The phone goes away.
