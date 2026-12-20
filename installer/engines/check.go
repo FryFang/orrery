@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/server"
-	"github.com/yulunwang/orrery/core/setup"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/server"
+	"github.com/orrery-app/orrery/core/setup"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // check sets up this PC with program, an orrery.exe, pairs devices, updates the

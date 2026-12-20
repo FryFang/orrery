@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 type lockEngine struct {

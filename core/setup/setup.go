@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/secret"
-	"github.com/yulunwang/orrery/core/state"
-	"github.com/yulunwang/orrery/core/tailnet"
-	"github.com/yulunwang/orrery/core/update"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/secret"
+	"github.com/orrery-app/orrery/core/state"
+	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/update"
 )
 
 // runKey and runValue start the desktop app when the user signs in.

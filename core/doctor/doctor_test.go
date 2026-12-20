@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/state"
-	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/state"
+	"github.com/orrery-app/orrery/core/tailnet"
 )
 
 func healthy() Input {

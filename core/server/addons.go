@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yulunwang/orrery/core/addonhost"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/addonhost"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // RunState is how far an add-on run has got.

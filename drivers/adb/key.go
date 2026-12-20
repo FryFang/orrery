@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/yulunwang/orrery/core/secret"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/secret"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // keyBits is the size Android expects.

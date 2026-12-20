@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orrery · {{.T "Your PC stays home. Your desktop roams."}}</title>
+<title>Orrery · {{.T "Your PC stays home. Everything on it comes along."}}</title>
 <meta name="description" content="{{.T "Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on."}}">
 <meta property="og:title" content="Orrery">
-<meta property="og:description" content="{{.T "Your PC stays home. Your desktop roams."}} {{.T "Every screen it meets, made new."}}">
+<meta property="og:description" content="{{.T "Your PC stays home. Everything on it comes along."}} {{.T "Every screen you meet, made new."}}">
 <link rel="canonical" href="{{.Address}}{{.Path .Language.Code}}">
 {{range .Languages}}<link rel="alternate" hreflang="{{$.Tag .Code}}" href="{{$.Address}}{{$.Path .Code}}">
 {{end}}<link rel="alternate" hreflang="x-default" href="{{.Address}}">
@@ -14,7 +14,7 @@
 {{template "top" .}}<main>
   <section class="hero">
     <img class="planet" src="{{.Root}}images/hero.svg" alt="" width="1280" height="420">
-    <h1><span>{{.T "Your PC stays home. Your desktop roams."}}</span> <span>{{.T "Every screen it meets, made new."}}</span></h1>
+    <h1>{{range .Sentences "Your PC stays home. Everything on it comes along."}}<span>{{.}}</span> {{end}}<span>{{.T "Every screen you meet, made new."}}</span></h1>
     <p class="subtitle"><span>{{.T "Your Studio goes where you go."}}</span> <span>{{.T "Behind every screen, your best PC and your AI."}}</span></p>
     <p class="lead">{{.T "Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on."}}</p>
     <p class="actions">
@@ -164,7 +164,7 @@
     <pre>{{.T "Help me install Orrery on this Windows PC. Read this guide first and follow it step by step. Tell me what each step does before you run it."}}
 
 {{.Address}}install.md</pre>
-    <p class="actions"><button class="btn" type="button" autofocus data-done="{{.T "Copied"}}" onclick="navigator.clipboard.writeText(this.closest('dialog').querySelector('pre').textContent).then(() => this.textContent = this.dataset.done)">{{.T "Copy"}}</button> <button class="btn quiet" type="button" popovertarget="with-ai" popovertargetaction="hide">{{.T "Close"}}</button></p>
+    <p class="actions"><button class="btn" type="button" autofocus data-done="{{.T "Copied"}}" onclick="const text = this.closest('dialog').querySelector('pre'); navigator.clipboard.writeText(text.textContent).then(() => this.textContent = this.dataset.done, () => getSelection().selectAllChildren(text))">{{.T "Copy"}}</button> <button class="btn quiet" type="button" popovertarget="with-ai" popovertargetaction="hide">{{.T "Close"}}</button></p>
     <p class="note">{{.Link "The AI follows [this guide], and Windows asks you before anything is installed." "blob/main/site/install.md"}}</p>
   </dialog>
 </main>

@@ -6,7 +6,7 @@ that only the owner's devices reach it, each with no more access than it needs.
 ## Reporting a vulnerability
 
 Report vulnerabilities in private through
-[GitHub Security Advisories](https://github.com/yulunwang/orrery/security/advisories/new),
+[GitHub Security Advisories](https://github.com/orrery-app/orrery/security/advisories/new),
 with the impact and the steps to reproduce it. Fixes are released for the latest
 version.
 
@@ -88,7 +88,7 @@ This is off until the owner turns it on at the PC. A phone cannot turn it on.
 With the [GitHub CLI](https://cli.github.com):
 
 ```
-gh attestation verify OrrerySetup.exe --repo yulunwang/orrery
+gh attestation verify OrrerySetup.exe --repo orrery-app/orrery
 ```
 
 ## Add-ons

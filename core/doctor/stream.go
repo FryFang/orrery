@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/tailnet"
 )
 
 // StreamInput is what is known about one stream.

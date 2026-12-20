@@ -16,9 +16,9 @@ import (
 	webview2 "github.com/jchv/go-webview2"
 	"github.com/jchv/go-webview2/webviewloader"
 
-	"github.com/yulunwang/orrery/core/server"
-	"github.com/yulunwang/orrery/core/state"
-	"github.com/yulunwang/orrery/desktop/icon"
+	"github.com/orrery-app/orrery/core/server"
+	"github.com/orrery-app/orrery/core/state"
+	"github.com/orrery-app/orrery/desktop/icon"
 )
 
 // panelTitle is the panel window's title.

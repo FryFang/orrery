@@ -6,13 +6,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/yulunwang/orrery/core/addonhost"
-	"github.com/yulunwang/orrery/core/doctor"
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/setup"
-	"github.com/yulunwang/orrery/core/state"
-	"github.com/yulunwang/orrery/core/tailnet"
-	"github.com/yulunwang/orrery/core/update"
+	"github.com/orrery-app/orrery/core/addonhost"
+	"github.com/orrery-app/orrery/core/doctor"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/setup"
+	"github.com/orrery-app/orrery/core/state"
+	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/update"
 )
 
 // RunHost serves the local API and, when the owner also uses this host away

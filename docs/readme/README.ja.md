@@ -13,8 +13,8 @@
   <a href="README.pt.md">Português</a>
 </p>
 <p align="center">
-  <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ Claude Code、Codex、Cursor のほか、MCP（Model Context Protocol）に対�
 | [テレビレポート](../../addons/android-tv/device-insight) | Android TV、Google TV | ハードウェア、ソフトウェア、映像性能、設定を読み取る |
 | [テレビを整理](../../addons/android-tv/system-debloat) | Android TV、Google TV | 不要なアプリを無効にし、元に戻す |
 
-アドオンづくりには誰でも参加でき、プラットフォームも問いません。[自分で作る](../../sdk/PROTOCOL.md)のも、[あなたの画面に足りないものを教える](https://github.com/yulunwang/orrery/issues)のも歓迎です。
+アドオンづくりには誰でも参加でき、プラットフォームも問いません。[自分で作る](../../sdk/PROTOCOL.md)のも、[あなたの画面に足りないものを教える](https://github.com/orrery-app/orrery/issues)のも歓迎です。
 
 ### Claude Code で Google TV を大掃除
 
@@ -150,7 +150,7 @@ Orrery で「AI に任せる」を選んでもかまいません。
 
 必要なもの：64 ビットの Windows 10 または 11 と、ハードウェア動画エンコードに対応したグラフィックカード。いまのところ対応しているのは Windows だけです。今後、ほかの OS に対応する可能性もあります。
 
-1. [最新リリース](https://github.com/yulunwang/orrery/releases/latest)から `OrrerySetup.exe`（6 MB） をダウンロードして実行します。SmartScreen が表示されたら、**詳細情報**、**実行** の順に選びます。
+1. [最新リリース](https://github.com/orrery-app/orrery/releases/latest)から `OrrerySetup.exe`（6 MB） をダウンロードして実行します。SmartScreen が表示されたら、**詳細情報**、**実行** の順に選びます。
 2. 画面の案内に沿って設定します。ストリーミングエンジンと、リモート接続を使う場合は Tailscale もインストールされます。
 3. **デバイスを追加** を選び、デバイスに合わせた手順に進みます。
 
@@ -164,7 +164,7 @@ Claude Code、Codex、Cursor など、あなたの PC でコマンドを実行�
 ```text
 この Windows PC に Orrery をインストールするのを手伝ってください。まず下のガイドを読み、順番どおりに進めてください。実行する前に、その手順で何をするのかを教えてください。
 
-https://yulunwang.github.io/orrery/install.md
+https://orrery-app.github.io/orrery/install.md
 ```
 
 ## セキュリティ
@@ -173,10 +173,10 @@ Orrery にはアカウントもテレメトリーもありません。ネット�
 
 ## 貢献
 
-不具合の報告やアイデアは [Issues](https://github.com/yulunwang/orrery/issues) へ、アドオンと翻訳はプルリクエストでお寄せください。詳しくは [CONTRIBUTING.md](../../CONTRIBUTING.md) をご覧ください。
+不具合の報告やアイデアは [Issues](https://github.com/orrery-app/orrery/issues) へ、アドオンと翻訳はプルリクエストでお寄せください。詳しくは [CONTRIBUTING.md](../../CONTRIBUTING.md) をご覧ください。
 
 ## ライセンス
 
 [Apache License 2.0](../../LICENSE)
 
-<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Orrery がお役に立ったら、GitHub のスターがほかの人に届く助けになります。</p>
+<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Orrery がお役に立ったら、GitHub のスターがほかの人に届く助けになります。</p>

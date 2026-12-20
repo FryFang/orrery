@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"io"
 
-	deviceinsight "github.com/yulunwang/orrery/addons/android-tv/device-insight"
-	systemdebloat "github.com/yulunwang/orrery/addons/android-tv/system-debloat"
-	"github.com/yulunwang/orrery/core/addonhost"
-	"github.com/yulunwang/orrery/drivers/adb"
-	"github.com/yulunwang/orrery/sdk"
+	deviceinsight "github.com/orrery-app/orrery/addons/android-tv/device-insight"
+	systemdebloat "github.com/orrery-app/orrery/addons/android-tv/system-debloat"
+	"github.com/orrery-app/orrery/core/addonhost"
+	"github.com/orrery-app/orrery/drivers/adb"
+	"github.com/orrery-app/orrery/sdk"
 )
 
 // addon is an add-on's manifest, guide and commands.

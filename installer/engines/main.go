@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yulunwang/orrery/core/setup"
-	"github.com/yulunwang/orrery/core/update"
+	"github.com/orrery-app/orrery/core/setup"
+	"github.com/orrery-app/orrery/core/update"
 )
 
 func main() {

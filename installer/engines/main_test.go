@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yulunwang/orrery/core/setup"
+	"github.com/orrery-app/orrery/core/setup"
 )
 
 func TestChoose(t *testing.T) {

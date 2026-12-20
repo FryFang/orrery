@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yulunwang/orrery/core/addonhost"
+	"github.com/orrery-app/orrery/core/addonhost"
 )
 
 func TestParseInterspersedFlags(t *testing.T) {

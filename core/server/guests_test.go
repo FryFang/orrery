@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 func TestGuest(t *testing.T) {

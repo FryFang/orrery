@@ -17,12 +17,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/yulunwang/orrery/core/words"
+	"github.com/orrery-app/orrery/core/words"
 )
 
 const (
-	address    = "https://yulunwang.github.io/orrery/"
-	repository = "https://github.com/yulunwang/orrery"
+	address    = "https://orrery-app.github.io/orrery/"
+	repository = "https://github.com/orrery-app/orrery"
 )
 
 //go:embed page.html questions.html shared.html style.css install.md images words pictures questions
@@ -62,6 +62,13 @@ func (p page) T(text string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("words/%s.json has no %q", p.Language.Code, text)
+}
+
+// Sentences translates text and splits it into its sentences, so that a headline
+// can give each a line of its own.
+func (p page) Sentences(text string) ([]string, error) {
+	text, err := p.T(text)
+	return strings.SplitAfter(text, ". "), err
 }
 
 var bracketed = regexp.MustCompile(`\[(.+?)\]`)

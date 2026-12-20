@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/tailnet"
 )
 
 // stream makes a minute of samples and lets each case change them.

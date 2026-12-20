@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yulunwang/orrery/drivers/adb"
-	"github.com/yulunwang/orrery/sdk"
+	"github.com/orrery-app/orrery/drivers/adb"
+	"github.com/orrery-app/orrery/sdk"
 )
 
 // Manifest is the add-on's addon.json.

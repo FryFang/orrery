@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yulunwang/orrery/core/input"
-	"github.com/yulunwang/orrery/core/state"
-	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/input"
+	"github.com/orrery-app/orrery/core/state"
+	"github.com/orrery-app/orrery/core/tailnet"
 )
 
 // fakeInput passes on what it is told to do.

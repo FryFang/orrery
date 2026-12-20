@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-const module = "github.com/yulunwang/orrery"
+const module = "github.com/orrery-app/orrery"
 
 // allowedModules lists every third-party module the repository may depend
 // on. Adding one requires a reason in the pull request.

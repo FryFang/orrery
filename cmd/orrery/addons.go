@@ -16,11 +16,11 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/yulunwang/orrery/addons"
-	"github.com/yulunwang/orrery/core/addonhost"
-	"github.com/yulunwang/orrery/core/mcp"
-	"github.com/yulunwang/orrery/core/server"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/addons"
+	"github.com/orrery-app/orrery/core/addonhost"
+	"github.com/orrery-app/orrery/core/mcp"
+	"github.com/orrery-app/orrery/core/server"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // callService sends one request to the running Orrery service.

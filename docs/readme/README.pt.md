@@ -13,8 +13,8 @@
   <b>Português</b>
 </p>
 <p align="center">
-  <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ Os dois primeiros são para Android TV e Google TV: um lê o hardware e o sistem
 | [Relatório da TV](../../addons/android-tv/device-insight) | Android TV, Google TV | Lê hardware, software, capacidades de vídeo e configurações |
 | [Limpar uma TV](../../addons/android-tv/system-debloat) | Android TV, Google TV | Desativa apps desnecessários e os restaura |
 
-Os complementos são abertos a todos, para qualquer plataforma. [Escreva o seu](../../sdk/PROTOCOL.md) ou [conte o que falta na sua tela](https://github.com/yulunwang/orrery/issues).
+Os complementos são abertos a todos, para qualquer plataforma. [Escreva o seu](../../sdk/PROTOCOL.md) ou [conte o que falta na sua tela](https://github.com/orrery-app/orrery/issues).
 
 ### Faxina na sua Google TV com o Claude Code
 
@@ -150,7 +150,7 @@ Você só abre o Orrery. Ele instala o resto, avisa quando há atualização e g
 
 Requisitos: Windows 10 ou 11 (64 bits) e uma placa de vídeo com codificador de vídeo por hardware. Por enquanto, só o Windows é compatível; outros sistemas podem vir depois.
 
-1. Baixe o `OrrerySetup.exe` (6 MB) da [versão mais recente](https://github.com/yulunwang/orrery/releases/latest) e execute-o. Se o SmartScreen aparecer, escolha **Mais informações** e depois **Executar assim mesmo**.
+1. Baixe o `OrrerySetup.exe` (6 MB) da [versão mais recente](https://github.com/orrery-app/orrery/releases/latest) e execute-o. Se o SmartScreen aparecer, escolha **Mais informações** e depois **Executar assim mesmo**.
 2. Siga a configuração. Ela instala o mecanismo de transmissão e, se você quiser acesso remoto, o Tailscale.
 3. Escolha **Adicionar dispositivo** e siga as etapas para o seu.
 
@@ -164,7 +164,7 @@ Cole isto no Claude Code, no Codex, no Cursor ou em qualquer outra IA que possa 
 ```text
 Me ajude a instalar o Orrery neste PC com Windows. Leia primeiro este guia e siga-o passo a passo. Antes de cada passo, me diga o que ele faz.
 
-https://yulunwang.github.io/orrery/install.md
+https://orrery-app.github.io/orrery/install.md
 ```
 
 ## Segurança
@@ -173,10 +173,10 @@ O Orrery não tem conta nem telemetria. A exposição na rede, as permissões e 
 
 ## Contribuir
 
-Relatos de erros e ideias são bem-vindos nas [Issues](https://github.com/yulunwang/orrery/issues); complementos e traduções, como pull requests. Consulte [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Relatos de erros e ideias são bem-vindos nas [Issues](https://github.com/orrery-app/orrery/issues); complementos e traduções, como pull requests. Consulte [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Licença
 
 [Apache License 2.0](../../LICENSE)
 
-<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Se o Orrery ajuda você, uma estrela no GitHub ajuda outras pessoas a encontrá-lo.</p>
+<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Se o Orrery ajuda você, uma estrela no GitHub ajuda outras pessoas a encontrá-lo.</p>

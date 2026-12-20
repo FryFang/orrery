@@ -13,8 +13,8 @@
   <a href="README.pt.md">Português</a>
 </p>
 <p align="center">
-  <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ Die ersten beiden sind für Android TV und Google TV: Eines liest Hardware und S
 | [Fernseher-Bericht](../../addons/android-tv/device-insight) | Android TV, Google TV | Liest Hardware, Software, Videofähigkeiten und Einstellungen aus |
 | [Fernseher aufräumen](../../addons/android-tv/system-debloat) | Android TV, Google TV | Schaltet nicht benötigte Apps ab und wieder ein |
 
-Bei Add-ons kann jeder mitmachen, für jede Plattform. [Schreib dein eigenes](../../sdk/PROTOCOL.md) oder [sag uns, was deinem Bildschirm fehlt](https://github.com/yulunwang/orrery/issues).
+Bei Add-ons kann jeder mitmachen, für jede Plattform. [Schreib dein eigenes](../../sdk/PROTOCOL.md) oder [sag uns, was deinem Bildschirm fehlt](https://github.com/orrery-app/orrery/issues).
 
 ### Frühjahrsputz für deinen Google TV mit Claude Code
 
@@ -150,7 +150,7 @@ Du öffnest nur Orrery. Es installiert alles Weitere, meldet sich bei Updates un
 
 Voraussetzungen: Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Hardware-Videoencoder. Derzeit wird nur Windows unterstützt, andere Systeme kommen vielleicht später dazu.
 
-1. Lade `OrrerySetup.exe` (6 MB) aus dem [neuesten Release](https://github.com/yulunwang/orrery/releases/latest) herunter und führe sie aus. Erscheint SmartScreen, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+1. Lade `OrrerySetup.exe` (6 MB) aus dem [neuesten Release](https://github.com/orrery-app/orrery/releases/latest) herunter und führe sie aus. Erscheint SmartScreen, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
 2. Folge der Einrichtung. Sie installiert die Streaming-Engine und, wenn du Fernzugriff möchtest, Tailscale.
 3. Wähle **Gerät hinzufügen** und folge den Schritten für dein Gerät.
 
@@ -164,7 +164,7 @@ Füge das in Claude Code, Codex, Cursor oder eine andere KI ein, die auf deinem 
 ```text
 Hilf mir, Orrery auf diesem Windows-PC zu installieren. Lies zuerst diese Anleitung und folge ihr Schritt für Schritt. Sag mir vor jedem Schritt, was er bewirkt.
 
-https://yulunwang.github.io/orrery/install.md
+https://orrery-app.github.io/orrery/install.md
 ```
 
 ## Sicherheit
@@ -173,10 +173,10 @@ Orrery hat kein Konto und keine Telemetrie. Erreichbarkeit im Netzwerk, Rechte u
 
 ## Mitmachen
 
-Fehlermeldungen und Ideen sind in den [Issues](https://github.com/yulunwang/orrery/issues) willkommen, Add-ons und Übersetzungen als Pull Request. Siehe [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Fehlermeldungen und Ideen sind in den [Issues](https://github.com/orrery-app/orrery/issues) willkommen, Add-ons und Übersetzungen als Pull Request. Siehe [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Lizenz
 
 [Apache License 2.0](../../LICENSE)
 
-<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Wenn Orrery dir hilft, hilft ein Stern auf GitHub anderen, es zu finden.</p>
+<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Wenn Orrery dir hilft, hilft ein Stern auf GitHub anderen, es zu finden.</p>

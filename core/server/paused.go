@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/tailnet"
 )
 
 // When a device disconnects, the engine keeps what it streamed open, and with

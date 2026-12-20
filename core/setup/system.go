@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yulunwang/orrery/core/proc"
+	"github.com/orrery-app/orrery/core/proc"
 )
 
 // System performs the privileged operations setup needs. It is an interface

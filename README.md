@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Your PC stays home. Your desktop roams. Every screen it meets, made new.</b><br>Your Studio goes where you go. Behind every screen, your best PC and your AI.</p>
+<p align="center"><b>Your PC stays home. Everything on it comes along. Every screen you meet, made new.</b><br>Your Studio goes where you go. Behind every screen, your best PC and your AI.</p>
 <p align="center">
   <b>English</b> ·
   <a href="docs/readme/README.zh.md">简体中文</a> ·
@@ -13,8 +13,8 @@
   <a href="docs/readme/README.pt.md">Português</a>
 </p>
 <p align="center">
-  <a href="https://github.com/yulunwang/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/yulunwang/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/yulunwang/orrery/actions/workflows/ci.yml"><img src="https://github.com/yulunwang/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ The first two are for Android TV and Google TV: one reads the hardware and the s
 | [TV report](addons/android-tv/device-insight) | Android TV, Google TV | Reads the TV's hardware, software, video formats and settings |
 | [Clear out a TV](addons/android-tv/system-debloat) | Android TV, Google TV | Turns off apps you don't need, and can turn them back on |
 
-Add-ons are open to everyone, for any platform. [Write your own](sdk/PROTOCOL.md), or [tell us what your screen could use](https://github.com/yulunwang/orrery/issues).
+Add-ons are open to everyone, for any platform. [Write your own](sdk/PROTOCOL.md), or [tell us what your screen could use](https://github.com/orrery-app/orrery/issues).
 
 ### Spring-clean your Google TV with Claude Code
 
@@ -150,7 +150,7 @@ Orrery is all you open. It installs the rest, tells you when there's an update, 
 
 Requirements: Windows 10 or 11 (64-bit) and a graphics card with a hardware video encoder. Only Windows is supported for now, and other systems may follow.
 
-1. Download `OrrerySetup.exe` (6 MB) from the [latest release](https://github.com/yulunwang/orrery/releases/latest) and run it. If SmartScreen appears, choose **More info**, then **Run anyway**.
+1. Download `OrrerySetup.exe` (6 MB) from the [latest release](https://github.com/orrery-app/orrery/releases/latest) and run it. If SmartScreen appears, choose **More info**, then **Run anyway**.
 2. Follow the setup. It installs the streaming engine, and Tailscale if you want remote access.
 3. Choose **Add a device** and follow the steps for your device.
 
@@ -164,7 +164,7 @@ Paste this into Claude Code, Codex, Cursor or any other AI that can run commands
 ```text
 Help me install Orrery on this Windows PC. Read this guide first and follow it step by step. Tell me what each step does before you run it.
 
-https://yulunwang.github.io/orrery/install.md
+https://orrery-app.github.io/orrery/install.md
 ```
 
 ## Security
@@ -173,10 +173,10 @@ Orrery has no accounts and collects nothing about you. [SECURITY.md](SECURITY.md
 
 ## Contributing
 
-Found a bug, or have an idea? Open an [issue](https://github.com/yulunwang/orrery/issues). Add-ons and translations are welcome as pull requests, and [CONTRIBUTING.md](CONTRIBUTING.md) shows how.
+Found a bug, or have an idea? Open an [issue](https://github.com/orrery-app/orrery/issues). Add-ons and translations are welcome as pull requests, and [CONTRIBUTING.md](CONTRIBUTING.md) shows how.
 
 ## License
 
 [Apache License 2.0](LICENSE)
 
-<p align="center"><a href="https://github.com/yulunwang/orrery"><img src="docs/images/star.svg" width="44" alt=""></a><br>If Orrery helps you, a star on GitHub helps others find it.</p>
+<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="docs/images/star.svg" width="44" alt=""></a><br>If Orrery helps you, a star on GitHub helps others find it.</p>

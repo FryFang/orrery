@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/tailnet"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/tailnet"
 )
 
 // Session is one time a device streamed.

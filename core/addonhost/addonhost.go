@@ -16,8 +16,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/yulunwang/orrery/core/proc"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/proc"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // API is the protocol version this host speaks.

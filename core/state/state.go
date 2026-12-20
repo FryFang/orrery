@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/yulunwang/orrery/core/engine"
-	"github.com/yulunwang/orrery/core/secret"
+	"github.com/orrery-app/orrery/core/engine"
+	"github.com/orrery-app/orrery/core/secret"
 )
 
 // TVKeyFile is the file beside the state file with the key that TVs know this

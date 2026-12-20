@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yulunwang/orrery/core/addonhost"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/addonhost"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // TestMain lets the test binary stand in for an add-on, which records each

@@ -16,7 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yulunwang/orrery/core/proc"
+	"github.com/orrery-app/orrery/core/proc"
 )
 
 // Pages the owner visits to finish setting up Tailscale.

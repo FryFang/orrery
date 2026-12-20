@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yulunwang/orrery/core/input"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/input"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 // Control lets the owner's phone be this PC's mouse and keyboard. Only this PC

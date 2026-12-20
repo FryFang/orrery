@@ -11,7 +11,7 @@ import (
 	"os"
 	"unicode/utf16"
 
-	"github.com/yulunwang/orrery/desktop/icon"
+	"github.com/orrery-app/orrery/desktop/icon"
 )
 
 func main() {

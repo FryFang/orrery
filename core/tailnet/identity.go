@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/yulunwang/orrery/core/proc"
+	"github.com/orrery-app/orrery/core/proc"
 )
 
 // ErrNotInstalled means the tailscale CLI was not found.

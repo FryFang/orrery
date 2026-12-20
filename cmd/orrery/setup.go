@@ -10,8 +10,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/yulunwang/orrery/core/setup"
-	"github.com/yulunwang/orrery/core/state"
+	"github.com/orrery-app/orrery/core/setup"
+	"github.com/orrery-app/orrery/core/state"
 )
 
 func runSetup(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {

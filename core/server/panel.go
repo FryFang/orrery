@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/yulunwang/orrery/core/state"
-	"github.com/yulunwang/orrery/core/words"
+	"github.com/orrery-app/orrery/core/state"
+	"github.com/orrery-app/orrery/core/words"
 )
 
 // The panel's parts.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yulunwang/orrery/core/words"
+	"github.com/orrery-app/orrery/core/words"
 )
 
 // TestQuestions holds every language that has the questions to the same ones.
