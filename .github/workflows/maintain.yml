@@ -1,0 +1,122 @@
+name: Maintenance
+
+# Releases the latest version of Orrery again when a known vulnerability in Go or
+# in a dependency affects it and has been fixed. Nothing else in it changes.
+on:
+  schedule:
+    - cron: "10 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maintain
+
+jobs:
+  # GitHub stops the schedule of a repository in which nothing happened for 60
+  # days, unless its workflow is turned on again.
+  stay:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable maintain.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.fix.outputs.version }}
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName || true)
+          if [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "There is no release of Orrery yet."
+          fi
+      - if: steps.tag.outputs.tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+      - if: steps.tag.outputs.tag
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - if: steps.tag.outputs.tag
+        id: fix
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          # A newer Go may be the fix.
+          GOTOOLCHAIN: auto
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          PATH="$PATH:$(go env GOPATH)/bin" go run ./installer/maintain "${TAG#v}" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.fix.outputs.version
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATES: ${{ steps.fix.outputs.updates }}
+          FIXES: ${{ steps.fix.outputs.fixes }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update to $UPDATES" -m "Fixes $FIXES." go.mod go.sum
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/maintenance
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: fix
+    if: needs.fix.outputs.commit
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.fix.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go vet ./...
+      - run: go test ./...
+      - if: runner.os == 'Windows'
+        uses: ./.github/actions/inno-setup
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: installer/build.sh 0.0.0
+
+  # A tag that a workflow makes does not start other workflows, so this starts
+  # the release itself. It also brings the update to the main branch.
+  release:
+    needs: [fix, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.fix.outputs.version }}
+      COMMIT: ${{ needs.fix.outputs.commit }}
+    steps:
+      - run: gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT"
+      - run: gh workflow run release.yml --ref "$TAG"
+      - run: gh api "repos/$GH_REPO/merges" -f base=main -f head="$COMMIT" -f commit_message="Merge the updates of $TAG"
+      - run: gh api -X DELETE "repos/$GH_REPO/git/refs/heads/maintenance"
+      - run: gh workflow run ci.yml --ref main

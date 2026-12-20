@@ -77,8 +77,11 @@ This is off until the owner turns it on at the PC. A phone cannot turn it on.
 - Releases are built by GitHub Actions from the tagged source, with build
   provenance.
 - Orrery installs an update only when its owner asks for it at the PC, and only
-  if it is signed with the release key. The public half of that key is built
-  into Orrery.
+  if it is signed with the release key or its spare. The public halves of both
+  are built into Orrery.
+- Every day GitHub Actions looks for known vulnerabilities in Go and in the
+  dependencies that the latest release can reach. A version without them is
+  tested and released without waiting for a person.
 
 ### Verify a download
 
