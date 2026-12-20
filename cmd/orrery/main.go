@@ -33,7 +33,7 @@ Commands:
   setup [--for home|anywhere]   Install and configure what this PC needs; --dry-run only shows it
   mobile-data                   Let phones on mobile data reach the engine
   uninstall                     Undo setup's changes to the engine
-  desktop [background|add]      Open the desktop app
+  desktop [background|add]      Open the desktop app (Windows only)
   serve                         Run the background service (local API and tailnet panel)
   hook <session-start|session-end>  Report a session event (called by the engine)
   version                       Print the Orrery version

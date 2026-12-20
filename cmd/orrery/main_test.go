@@ -5,6 +5,7 @@ import (
 	"flag"
 	"io"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -57,7 +58,7 @@ func TestUsageListsRegisteredCommands(t *testing.T) {
 		if strings.HasPrefix(line, "  ") {
 			name := strings.Fields(line)[0]
 			listed[name] = true
-			if _, ok := commands[name]; !ok {
+			if _, ok := commands[name]; !ok && (name != "desktop" || runtime.GOOS == "windows") {
 				t.Errorf("usage lists %q but it is not registered", name)
 			}
 		}
