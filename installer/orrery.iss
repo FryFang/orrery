@@ -160,7 +160,7 @@ begin
     SetUp;
   if CurStep <> ssDone then
     Exit;
-  if Update or (Ended = InstallDone) or (Ended = InstallAddDevice) then
+  if Update or (Ended = InstallDone) or (Ended = InstallAddDevice) or (Ended = InstallOpen) then
   begin
     Args := 'background';
     if Ended = InstallAddDevice then

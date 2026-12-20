@@ -20,6 +20,9 @@ for dir in "${LOCALAPPDATA:-}/Programs" "${PROGRAMFILES:-}" 'C:/Program Files (x
 done
 : "${iscc:?Inno Setup 6 is not installed}"
 
+# The programs' icon and version, which the Go linker picks up.
+(cd desktop/icon && go run ./gen "$version")
+
 export CGO_ENABLED=0 GOOS=windows GOARCH=amd64
 mkdir -p dist/bin
 go build -trimpath -ldflags "-s -w -X main.version=$version" -o dist/bin/orrery.exe ./cmd/orrery

@@ -163,6 +163,10 @@ func (s *sign) place() {
 	width := s.press.right + s.px(8)
 
 	screen, _, _ := user32.NewProc("GetSystemMetrics").Call(0)
+	// A long name is cut, so that the button stays on the screen.
+	if over := width - (int32(screen) - s.px(24)); over > 0 {
+		s.press.left, s.press.right, width = s.press.left-over, s.press.right-over, width-over
+	}
 	const top, noActivate, show = ^uintptr(0), 0x10, 0x40 // above all windows
 	user32.NewProc("SetWindowPos").Call(s.window, top, uintptr((int32(screen)-width)/2), uintptr(s.px(12)), uintptr(width), uintptr(height), noActivate|show)
 	user32.NewProc("InvalidateRect").Call(s.window, 0, 1)
@@ -205,7 +209,7 @@ func (s *sign) paint() {
 
 	const transparent = 1
 	gdi32.NewProc("SetBkMode").Call(dc, transparent)
-	s.write(dc, s.font, signInk, s.text, rect{left: s.px(18), right: s.press.left, bottom: all.bottom}, 0)
+	s.write(dc, s.font, signInk, s.text, rect{left: s.px(18), right: s.press.left - s.px(8), bottom: all.bottom}, 0)
 	const center = 1
 	s.write(dc, s.bold, signOnBrass, s.button, s.press, center)
 }
@@ -214,8 +218,8 @@ func (s *sign) write(dc, font, color uintptr, text string, where rect, align uin
 	gdi32.NewProc("SelectObject").Call(dc, font)
 	gdi32.NewProc("SetTextColor").Call(dc, color)
 	t, _ := syscall.UTF16PtrFromString(text)
-	const middle, oneLine, noPrefix = 0x4, 0x20, 0x800
-	user32.NewProc("DrawTextW").Call(dc, uintptr(unsafe.Pointer(t)), ^uintptr(0), uintptr(unsafe.Pointer(&where)), align|middle|oneLine|noPrefix)
+	const middle, oneLine, noPrefix, endEllipsis = 0x4, 0x20, 0x800, 0x8000
+	user32.NewProc("DrawTextW").Call(dc, uintptr(unsafe.Pointer(t)), ^uintptr(0), uintptr(unsafe.Pointer(&where)), align|middle|oneLine|noPrefix|endEllipsis)
 }
 
 // onButton reports whether a point in the window, as Windows passes it, is on

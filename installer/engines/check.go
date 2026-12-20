@@ -130,10 +130,11 @@ func keepRunning(ctx context.Context) {
 			since = time.Time{}
 		case own == nil && time.Since(since) > 5*time.Second:
 			out, _ := exec.CommandContext(ctx, "tasklist.exe", "/fi", "imagename eq sunshine.exe", "/nh").Output()
-			program := filepath.Join(os.Getenv("ProgramFiles"), "Apollo", "sunshine.exe")
-			if strings.Contains(string(out), "sunshine.exe") {
+			config, err := engine.FindConfig()
+			if strings.Contains(string(out), "sunshine.exe") || err != nil {
 				continue
 			}
+			program := filepath.Join(filepath.Dir(filepath.Dir(config.Path)), "sunshine.exe")
 			c := exec.Command(program)
 			c.Dir = filepath.Dir(program)
 			if c.Start() == nil {
