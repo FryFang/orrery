@@ -161,6 +161,7 @@ func (s *Server) deviceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/devices/{id}/name", s.postName)
 	mux.HandleFunc("POST /v1/devices/{id}/role", s.postRole)
 	mux.HandleFunc("POST /v1/devices/{id}/screen", s.postScreen)
+	mux.HandleFunc("POST /v1/devices/{id}/disconnect", s.postDisconnect)
 	mux.HandleFunc("POST /v1/devices/{id}/remove", s.postRemove)
 	mux.HandleFunc("POST /v1/devices/{id}/until", s.postUntil)
 	mux.HandleFunc("GET /v1/devices/{id}/diagnosis", s.getDiagnosis)
@@ -367,6 +368,48 @@ func (s *Server) postScreen(w http.ResponseWriter, r *http.Request) {
 	if ok {
 		writeJSON(w, http.StatusOK, map[string]engine.Screen{"screen": req.Screen})
 	}
+}
+
+// postDisconnect ends a device's stream. The device may connect again.
+func (s *Server) postDisconnect(w http.ResponseWriter, r *http.Request) {
+	ok := s.changeClient(w, r, func(ctx context.Context, admin *engine.Admin, clients []engine.Client, id string) error {
+		if err := admin.Disconnect(ctx, id); err != nil {
+			return err
+		}
+		name := clients[slices.IndexFunc(clients, func(c engine.Client) bool { return c.UUID == id })].Name
+		if err := waitUntilGone(ctx, admin, name); err != nil {
+			return err
+		}
+		s.Sessions.leave(id, time.Now().UTC())
+		// Nobody expects the device to come back, so the PC gets its screens back
+		// at once. Any other app may have unsaved work.
+		if running, err := admin.Running(ctx); err == nil && running.Paused && running.App == engine.DesktopApp {
+			admin.CloseApp(ctx) // watchPaused tries again if this fails
+		}
+		return nil
+	})
+	if ok {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	}
+}
+
+var errStillStreaming = errors.New("the stream did not stop, so try again")
+
+// waitUntilGone waits until the engine no longer streams to a device.
+func waitUntilGone(ctx context.Context, admin *engine.Admin, name string) error {
+	for range 20 {
+		active, err := admin.ActiveStreams(ctx)
+		// An engine that cannot tell has taken the request all the same.
+		if err != nil || !slices.ContainsFunc(active, func(a engine.Stream) bool { return a.Device == name }) {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+	return errStillStreaming
 }
 
 // postRemove ends a device's session and takes back its access.

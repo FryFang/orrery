@@ -501,7 +501,8 @@ function device() {
   return [
     back,
     el("div", "hero", picture(d.type), el("div", "", el("h1", "", d.name), el("p", "sub", ...deviceState(d)),
-      d.active && d.active.route && !d.active.route.near ? el("p", "sub", connection(d.active.route)) : null)),
+      d.active && d.active.route && !d.active.route.near ? el("p", "sub", connection(d.active.route)) : null),
+      d.active && status.engine ? el("div", "actions", stopButton(d)) : null),
     el("h2", "", t("What it can do")),
     options(say("What it can do"), roles, Object.keys(roles), d.role, choose),
     el("div", "card", untilRow(d)),
@@ -517,6 +518,15 @@ function device() {
       row(t("Rename"), fill("Now called “{name}”", { name: d.name }), button("Change", "quiet", "rename", () => rename(d))),
       row(t("Remove this device"), t("It can no longer connect to this PC, unless you add it again."), button("Remove", "danger", "remove", remove))),
   ];
+}
+
+// stopButton ends the stream of one device, which may connect again.
+function stopButton(d) {
+  const b = button("Stop streaming", "quiet", "stop", async () => {
+    b.disabled = true;
+    await change(d, "disconnect");
+  });
+  return b;
 }
 
 const screens = {

@@ -164,11 +164,13 @@ func runDevice(ctx context.Context, fs *flag.FlagSet, args []string, out output)
 			return followRun(ctx, run, out)
 		case pos[0] == "rename" && len(pos) == 3:
 			return change(ctx, out, path+"/name", map[string]string{"name": pos[2]}, "Renamed "+pos[1]+" to "+pos[2]+".")
+		case pos[0] == "stop" && len(pos) == 2:
+			return change(ctx, out, path+"/disconnect", nil, pos[1]+" no longer streams.")
 		case pos[0] == "remove" && len(pos) == 2:
 			return change(ctx, out, path+"/remove", nil, "Removed "+pos[1]+".")
 		}
 	}
-	return out.fail(errors.New("use: orrery device list | connect <name> [address] | rename <name> <new name> | remove <name>"))
+	return out.fail(errors.New("use: orrery device list | connect <name> [address] | stop <name> | rename <name> <new name> | remove <name>"))
 }
 
 func runAddon(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {

@@ -25,7 +25,7 @@ Commands:
   role <client> <role>          Replace a paired client's permissions with a role's
   lock                          Block every client and end their sessions
   unlock                        Re-enable the clients lock blocked
-  device <list|connect|rename|remove>  Manage your devices
+  device <list|connect|stop|rename|remove>  Manage your devices; stop ends its stream
   diagnose <device>             Say why a device's stream is slow: this PC, the network or the device
   addon <list|install|uninstall|guide|run|check>  Manage and run add-ons
   mcp                           Let an AI client use Orrery (Model Context Protocol)

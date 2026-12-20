@@ -136,6 +136,15 @@ func (s *Sessions) follow(active []engine.Stream, clientOf func(name string) str
 	}
 }
 
+// leave ends a client's open session.
+func (s *Sessions) leave(client string, now time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.end(client, now) {
+		s.save()
+	}
+}
+
 // stop ends every open session, because the engine itself is gone.
 func (s *Sessions) stop(now time.Time) {
 	s.mu.Lock()

@@ -29,6 +29,8 @@ type fakeEngine struct {
 	ready   time.Time
 	// app is what a device that left has paused.
 	app string
+	// stream is the device that streams the app.
+	stream string
 	// refuse makes every change to a client fail.
 	refuse bool
 }
@@ -53,8 +55,19 @@ func (e *fakeEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			e.ready = time.Now().Add(400 * time.Millisecond)
 		}
 	case "/api/session/status":
-		json.NewEncoder(w).Encode(map[string]any{"appName": e.app, "paused": e.app != ""})
+		json.NewEncoder(w).Encode(map[string]any{"appName": e.app, "paused": e.app != "" && e.stream == ""})
 		return
+	case "/api/history/sessions/active":
+		list := []map[string]string{}
+		if e.stream != "" {
+			list = append(list, map[string]string{"device_name": e.stream})
+		}
+		json.NewEncoder(w).Encode(map[string]any{"sessions": list})
+		return
+	case "/api/clients/disconnect":
+		if ok && e.clients[i]["name"] == e.stream && !e.refuse {
+			e.stream = ""
+		}
 	case "/api/apps/close":
 		e.app, ok = "", true
 	case "/api/clients/update":
@@ -268,6 +281,27 @@ func TestRemoveDevice(t *testing.T) {
 		t.Fatalf("still paired: %v", e.clients)
 	}
 	ask(t, s, "POST", "/v1/devices/u-tv/remove", "", http.StatusNotFound)
+}
+
+// TestDisconnectDevice ends one stream. The desktop goes with it, and any other
+// app stays open.
+func TestDisconnectDevice(t *testing.T) {
+	for app, left := range map[string]string{engine.DesktopApp: "", "Steam": "Steam"} {
+		s, e := newDeviceServer(t)
+		e.app, e.stream = app, "Den"
+		s.Sessions.follow([]engine.Stream{{Device: "Den"}}, func(string) string { return "u-tv" }, time.Now())
+		ask(t, s, "POST", "/v1/devices/u-phone/disconnect", "", http.StatusOK)
+		if got := ask(t, s, "GET", "/v1/devices", "", http.StatusOK); got[0].Active == nil || e.stream == "" || e.app != app {
+			t.Fatalf("%s: stopping the phone stopped the TV: %+v", app, got[0])
+		}
+		ask(t, s, "POST", "/v1/devices/u-tv/disconnect", "", http.StatusOK)
+		if got := ask(t, s, "GET", "/v1/devices", "", http.StatusOK); got[0].Active != nil || !got[0].Enabled || e.stream != "" || e.app != left {
+			t.Fatalf("%s: after stopping the TV: %+v, app %q", app, got[0], e.app)
+		}
+	}
+	s, e := newDeviceServer(t)
+	e.stream, e.refuse = "Den", true
+	ask(t, s, "POST", "/v1/devices/u-tv/disconnect", "", http.StatusConflict)
 }
 
 func TestSessions(t *testing.T) {
