@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>家裡那台好電腦，在哪裡都能用。電視變慢了，也能叫 AI 來整理。</b></p>
+<p align="center"><b>電腦在家，桌面隨行。所到之屏，煥然一新。</b><br>人在哪裡，Studio 就在哪裡。每個螢幕背後，都是你最強的電腦和 AI。</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-遊戲、軟體和檔案都放在一台 Studio PC 上。客廳的電視、沙發上的平板、遠端辦公的筆電、手裡的手機，打開就能用它。就像從這台電腦拉出一條特別長的 HDMI 線，人不在家也搆得到。
+Studio PC 就是你最好的那台電腦，遊戲、工作、檔案，還有 Claude Code 這樣的 AI，都在上面。客廳的電視、沙發上的平板、遠端辦公的筆電、手裡的手機，打開就能接著用。
 
-Studio PC 就是你手上最好的那台 Windows 電腦。Google TV 用久了變慢，也可以讓電腦上的 AI 幫忙清理。
+Studio PC 需要是 Windows 電腦。Google TV 用久了變慢，也可以讓電腦上的 AI 幫忙清理。
 
 <p align="center"><img src="../../docs/images/screens.zh-tw.svg" alt="Studio PC，畫面出現在家裡、另一個家、手機和遠端辦公用的電腦上"></p>
 

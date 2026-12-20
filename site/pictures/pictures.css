@@ -1,7 +1,7 @@
   .zone { fill: url(#glass); stroke: url(#edge); stroke-width: 2; }
   .frame { fill: #1a202b; stroke: #8d95a3; stroke-width: 3; }
   .glow { fill: #ecbc64; fill-opacity: .1; stroke: #ecbc64; stroke-width: 2; }
-  .one { fill: #93d6fa; } .two { fill: #ecbc64; }
+  rect.one { fill: #a8cee6; } rect.two { fill: #f3dca8; }
   .stand, .vent, .base { fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linecap: round; } .base { fill: #8b95a3; stroke: none; }
   .light { fill: #ecbc64; }
   .near path, .far path, .ai path { fill: none; stroke-width: 3; }

@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>내 PC를 소파에서도, 밖에서도. TV가 느려졌다면 AI가 정리해 줍니다.</b></p>
+<p align="center"><b>머무는 PC, 따라나서는 데스크톱. 닿는 화면마다, 새것처럼.</b><br>내가 있는 곳이 곧 Studio. 모든 화면 뒤에는, 가장 좋은 PC와 AI.</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-게임, 프로그램, 파일은 Studio PC 한 대에 그대로 둡니다. 거실 TV, 소파 위의 태블릿, 원격 근무용 노트북, 손에 든 휴대폰에서 열어 쓰면 됩니다. 집 밖에서도 닿는 아주 긴 HDMI 케이블과 비슷합니다.
+Studio PC는 가진 것 중 가장 좋은 컴퓨터입니다. 게임도, 일도, Claude Code 같은 AI도 모두 그곳에 있습니다. 거실 TV, 소파 위의 태블릿, 원격 근무용 노트북, 손에 든 휴대폰을 켜기만 하면 하던 곳에서 이어집니다.
 
-Studio PC는 가진 것 중 가장 강력한 Windows 컴퓨터를 말합니다. 느려진 Google TV 정리도 이 PC의 AI에게 맡길 수 있습니다.
+Studio PC에는 Windows가 필요합니다. 느려진 Google TV 정리도 이 PC의 AI에게 맡길 수 있습니다.
 
 <p align="center"><img src="../../docs/images/screens.ko.svg" alt="Studio PC와, 집, 원격 근무, 다른 집, 휴대폰 화면에 나오는 그 화면"></p>
 

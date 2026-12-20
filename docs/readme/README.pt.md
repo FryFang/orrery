@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Use seu PC do sofá, ou de onde você estiver. TV lenta? A IA faz a faxina.</b></p>
+<p align="center"><b>O PC fica, o desktop vai. E toda tela fica novinha em folha.</b><br>Onde você está, seu Studio está. Por trás de cada tela, seu melhor PC e sua IA.</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Seus jogos, programas e arquivos ficam em um só Studio PC. Você o abre na TV da sala, no tablet do sofá, no notebook do trabalho remoto ou no celular que está na sua mão. É como um cabo HDMI bem comprido, que alcança você até fora de casa.
+Seu Studio PC é o melhor computador que você tem. Seus jogos, seu trabalho e uma IA como o Claude Code moram nele. Ligue a TV da sala, o tablet do sofá, o notebook do trabalho remoto ou o celular na sua mão e continue de onde parou.
 
-O Studio PC é o seu computador Windows mais potente. A IA dele também pode fazer a faxina de uma Google TV que ficou lenta.
+O Studio PC precisa ter Windows. A IA dele também pode fazer a faxina de uma Google TV que ficou lenta.
 
 <p align="center"><img src="../../docs/images/screens.pt.svg" alt="O Studio PC, com sua imagem em telas em casa, no trabalho remoto, em outra casa e em um celular"></p>
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orrery · {{.T "Use your PC from the couch, or from anywhere."}}</title>
-<meta name="description" content="{{.T "Keep your games, programs and files on one PC, your Studio PC. Then use it from the living room TV, the tablet on the couch, the laptop you work on remotely or your phone. It's like a really long HDMI cable that still reaches you when you're away."}}">
+<title>Orrery · {{.T "Your PC stays home. Your desktop roams."}}</title>
+<meta name="description" content="{{.T "Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off."}}">
 <meta property="og:title" content="Orrery">
-<meta property="og:description" content="{{.T "Use your PC from the couch, or from anywhere."}} {{.T "Slow TV? Your AI can clean it up."}}">
+<meta property="og:description" content="{{.T "Your PC stays home. Your desktop roams."}} {{.T "Every screen it meets, made new."}}">
 <link rel="canonical" href="{{.Address}}{{.Path .Language.Code}}">
 {{range .Languages}}<link rel="alternate" hreflang="{{$.Tag .Code}}" href="{{$.Address}}{{$.Path .Code}}">
 {{end}}<link rel="alternate" hreflang="x-default" href="{{.Address}}">
@@ -14,8 +14,9 @@
 {{template "top" .}}<main>
   <section class="hero">
     <img class="planet" src="{{.Root}}images/hero.svg" alt="" width="1280" height="420">
-    <h1>{{.T "Use your PC from the couch, or from anywhere."}}<br>{{.T "Slow TV? Your AI can clean it up."}}</h1>
-    <p class="lead">{{.T "Keep your games, programs and files on one PC, your Studio PC. Then use it from the living room TV, the tablet on the couch, the laptop you work on remotely or your phone. It's like a really long HDMI cable that still reaches you when you're away."}}</p>
+    <h1><span>{{.T "Your PC stays home. Your desktop roams."}}</span> <span>{{.T "Every screen it meets, made new."}}</span></h1>
+    <p class="subtitle"><span>{{.T "Your Studio goes where you go."}}</span> <span>{{.T "Behind every screen, your best PC and your AI."}}</span></p>
+    <p class="lead">{{.T "Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off."}}</p>
     <p class="actions">
       <a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a>
       <a class="btn quiet" href="{{.Repository}}">{{.T "View on GitHub"}}</a>

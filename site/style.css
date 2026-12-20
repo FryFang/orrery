@@ -49,6 +49,11 @@ h1 { font-size: clamp(32px, 5.4vw, 54px); line-height: 1.12; margin: 36px 0 18px
 h2 { font-size: clamp(27px, 3.8vw, 38px); line-height: 1.2; margin: 0 0 12px; }
 h3 { font-size: 18px; line-height: 1.4; margin: 0 0 6px; }
 .lead { max-width: 680px; color: var(--muted); font-size: 18px; }
+/* A headline breaks between phrases, not inside one. */
+:lang(zh-Hans) :is(h1, .subtitle), :lang(zh-Hant) :is(h1, .subtitle), :root:lang(ko) { word-break: keep-all; }
+:lang(ja) :is(h1, .subtitle) { word-break: auto-phrase; }
+.subtitle { max-width: 760px; margin: 0 auto 14px; font-size: clamp(19px, 2.4vw, 23px); line-height: 1.5; font-weight: 600; }
+h1 span, .subtitle span { display: block; text-wrap: balance; }
 .hero { text-align: center; padding-top: 24px; }
 .hero .lead { margin: 0 auto; }
 .planet { border-radius: 16px; }
@@ -126,8 +131,8 @@ footer { margin-top: 24px; padding: 32px 24px 44px; border-top: 1px solid var(--
 .diagram .frame { stroke-width: 3; }
 .diagram .glow { fill: var(--brass); fill-opacity: .1; stroke: var(--brass); stroke-width: 2; }
 /* These are drawn through <use>, where a selector must not name a parent. */
-.one { fill: var(--sky); }
-.two { fill: var(--brass); }
+rect.one { fill: var(--window-a); stroke: var(--window-line); }
+rect.two { fill: var(--window-b); stroke: var(--window-edge); }
 .diagram .stand, .diagram .vent { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
 .diagram .base { fill: var(--line); }
 .diagram .near path, .diagram .far path, .diagram .ai path { fill: none; stroke: var(--brass); stroke-width: 3; }

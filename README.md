@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Use your PC from the couch, or from anywhere. Slow TV? Your AI can clean it up.</b></p>
+<p align="center"><b>Your PC stays home. Your desktop roams. Every screen it meets, made new.</b><br>Your Studio goes where you go. Behind every screen, your best PC and your AI.</p>
 <p align="center">
   <b>English</b> ·
   <a href="docs/readme/README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Keep your games, programs and files on one PC, your Studio PC. Then use it from the living room TV, the tablet on the couch, the laptop you work on remotely or your phone. It's like a really long HDMI cable that still reaches you when you're away.
+Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off.
 
-The Studio PC is simply your best Windows computer. The AI on it can also clean up a Google TV that has become slow.
+The Studio PC has to run Windows. Its AI can also clean up a Google TV that has become slow.
 
 <p align="center"><img src="docs/images/screens.svg" alt="The Studio PC, with its picture on screens at home, for remote work, in another home and on a phone"></p>
 

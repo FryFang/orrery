@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Dein PC auf dem Sofa, oder wo du gerade bist. Fernseher lahm? Die KI räumt ihn auf.</b></p>
+<p align="center"><b>Der PC bleibt, der Desktop reist. Und jeder Bildschirm glänzt wie neu.</b><br>Wo du bist, ist dein Studio. Hinter jedem Bildschirm: dein bester PC und deine KI.</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Spiele, Programme und Dateien bleiben auf einem Studio PC. Du öffnest ihn auf dem Fernseher im Wohnzimmer, dem Tablet auf dem Sofa, dem Laptop fürs mobile Arbeiten oder dem Handy in deiner Hand. Wie ein sehr langes HDMI-Kabel, das auch unterwegs noch bis zu dir reicht.
+Dein Studio PC ist der beste Computer, den du hast. Deine Spiele, deine Arbeit und eine KI wie Claude Code sind dort zu Hause. Schalte den Fernseher im Wohnzimmer, das Tablet auf dem Sofa, den Laptop fürs mobile Arbeiten oder das Handy in deiner Hand ein, und mach dort weiter, wo du aufgehört hast.
 
-Der Studio PC ist dein stärkster Windows-Computer. Die KI darauf kann auch einen Google TV aufräumen, der langsam geworden ist.
+Der Studio PC braucht Windows. Die KI darauf kann auch einen Google TV aufräumen, der langsam geworden ist.
 
 <p align="center"><img src="../../docs/images/screens.de.svg" alt="Der Studio PC und sein Bild auf Bildschirmen zu Hause, beim mobilen Arbeiten, in einer anderen Wohnung und auf einem Handy"></p>
 

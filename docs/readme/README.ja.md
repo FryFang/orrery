@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>いつもの PC を、ソファでも、外出先でも。テレビが重くなったら、AI が片づけます。</b></p>
+<p align="center"><b>PC は家に、デスクトップは旅に。行く先々の画面が、見ちがえる。</b><br>あなたのいる場所が、Studio になる。どの画面の向こうにも、いちばんの PC と AI。</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-ゲームもソフトもファイルも、1 台の Studio PC に置いたまま。リビングのテレビ、ソファのタブレット、リモートワークのノート PC、手元のスマホから開いて使えます。外出先まで届く、とても長い HDMI ケーブルのようなものです。
+Studio PC とは、手持ちの中でいちばんいい PC のこと。ゲームも仕事も、Claude Code のような AI も、すべてそこにあります。リビングのテレビ、ソファのタブレット、リモートワークのノート PC、手元のスマホを開けば、すぐに続きから。
 
-Studio PC とは、手持ちの中でいちばん高性能な Windows パソコンのこと。遅くなった Google TV の掃除も、その AI に頼めます。
+Studio PC には Windows が必要です。遅くなった Google TV の掃除も、その AI に頼めます。
 
 <p align="center"><img src="../../docs/images/screens.ja.svg" alt="Studio PC と、家、リモートワーク、別の家、スマホの画面に映るその画面"></p>
 

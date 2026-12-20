@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>家里那台好电脑，在哪儿都能用。电视卡了，也能叫 AI 来收拾。</b></p>
+<p align="center"><b>电脑在家，桌面随行。所到之屏，焕然一新。</b><br>人在哪里，Studio 就在哪里。每块屏幕背后，都是你最强的电脑和 AI。</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <b>简体中文</b> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-游戏、软件和文件都放在一台 Studio PC 上。客厅的电视、沙发上的平板、远程办公的笔记本、手里的手机，打开就能用它。就像从这台电脑上拉出一根特别长的 HDMI 线，人不在家也够得着。
+Studio PC 就是你最好的那台电脑，游戏、工作、文件，还有 Claude Code 这样的 AI，都在上面。客厅的电视、沙发上的平板、远程办公的笔记本、手里的手机，打开就能接着用。
 
-Studio PC 就是你手上最好的那台 Windows 电脑。Google TV 用久了变卡，也可以让电脑上的 AI 帮忙清理。
+Studio PC 需要是 Windows 电脑。Google TV 用久了变卡，也可以让电脑上的 AI 帮忙清理。
 
 <p align="center"><img src="../../docs/images/screens.zh.svg" alt="Studio PC，画面出现在家里、另一个家、手机和远程办公用的电脑上"></p>
 

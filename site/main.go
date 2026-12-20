@@ -191,7 +191,7 @@ func (p page) Same(code string) string {
 
 // Data describes Orrery to search engines, in the words of schema.org.
 func (p page) Data() (map[string]any, error) {
-	about, err := p.T("Use your PC from the couch, or from anywhere.")
+	about, err := p.T("Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off.")
 	return map[string]any{
 		"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Orrery", "description": about,
 		"operatingSystem": "Windows 10, Windows 11", "applicationCategory": "MultimediaApplication", "isAccessibleForFree": true,

@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Votre PC depuis le canapé, ou d’où vous voulez. La télé rame ? L’IA y fait le ménage.</b></p>
+<p align="center"><b>Le PC reste, le bureau voyage. Chaque écran retrouve l’éclat du neuf.</b><br>Où que vous soyez, votre Studio vous suit. Derrière chaque écran, votre meilleur PC et votre IA.</p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Vos jeux, vos logiciels et vos fichiers restent sur un seul Studio PC. Vous l’ouvrez sur la télé du salon, la tablette du canapé, le portable du télétravail ou le téléphone que vous avez en main. Comme un très long câble HDMI, qui vous suit même hors de chez vous.
+Votre Studio PC, c’est le meilleur ordinateur que vous ayez. Vos jeux, votre travail et une IA comme Claude Code y sont chez eux. Allumez la télé du salon, la tablette du canapé, le portable du télétravail ou le téléphone que vous avez en main, et reprenez où vous en étiez.
 
-Le Studio PC, c’est votre ordinateur Windows le plus puissant. Son IA peut aussi faire le ménage dans une Google TV devenue lente.
+Le Studio PC doit tourner sous Windows. Son IA peut aussi faire le ménage dans une Google TV devenue lente.
 
 <p align="center"><img src="../../docs/images/screens.fr.svg" alt="Le Studio PC, avec son image sur des écrans à la maison, en télétravail, dans une autre maison et sur un téléphone"></p>
 
