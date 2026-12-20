@@ -36,10 +36,7 @@ Studio PC 指的就是你家最好的那台 Windows 电脑。至于屏幕，手�
 | **电视为什么卡，问 AI** | 内存、存储、应用，它一样样看过，再告诉你问题出在哪儿。 |
 | **[给 Google TV 减减负](#用-claude-code-给-google-tv-做一次大扫除)** | 哪些自带应用你从没打开过，AI 替你找出来。你同意了它才关，占着的内存也就空出来了。 |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.zh.webp">
-  <img src="../../docs/images/home-light.zh.webp" alt="Orrery 的设备列表">
-</picture>
+<img src="../../docs/images/home-light.zh.webp" alt="Orrery 的设备列表">
 
 ## 在家在外，都是同一台电脑
 
@@ -53,14 +50,8 @@ Studio PC 指的就是你家最好的那台 Windows 电脑。至于屏幕，手�
 - **设备几乎不挑**：Android TV、Google TV、Apple TV、iOS、Android、Windows、macOS 和 Linux。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.zh.webp">
-    <img src="../../docs/images/device-light.zh.webp" width="560" alt="设备页面：权限和显示方式">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.zh.webp">
-    <img src="../../docs/images/touchpad-light.zh.webp" width="213" alt="手机当触控板和键盘">
-  </picture>
+  <img src="../../docs/images/device-light.zh.webp" width="560" alt="设备页面：权限和显示方式">
+  <img src="../../docs/images/touchpad-light.zh.webp" width="213" alt="手机当触控板和键盘">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ Add-on 欢迎所有人参与，什么平台都行。你可以[自己写一个](.
 最后留下的，是你自己选的应用，和宽裕的内存。其余的只是关闭，并没有删除，随时可以请回来。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.zh.webp">
-    <img src="../../docs/images/addons-light.zh.webp" width="720" alt="一台内存所剩不多的电视的报告，以及清理它的 Add-on">
-  </picture>
+  <img src="../../docs/images/addons-light.zh.webp" width="720" alt="一台内存所剩不多的电视的报告，以及清理它的 Add-on">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.zh.webp">
-    <img src="../../docs/images/approve-light.zh.webp" width="720" alt="AI 申请的一项修改，等待批准">
-  </picture>
+  <img src="../../docs/images/approve-light.zh.webp" width="720" alt="AI 申请的一项修改，等待批准">
 </p>
 
 ## 背后的运作

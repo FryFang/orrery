@@ -36,10 +36,7 @@ Le Studio PC, c’est votre meilleur ordinateur sous Windows. Côté écrans, pr
 | **Demandez pourquoi la télé rame** | Votre IA passe en revue la mémoire, le stockage et les applications, puis vous dit ce qui la ralentit. |
 | **[Allégez votre Google TV](#grand-ménage-de-votre-google-tv-avec-claude-code)** | L’IA repère les applications préinstallées que vous n’ouvrez jamais. Si vous êtes d’accord, elle les désactive et libère la mémoire qu’elles occupaient. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.fr.webp">
-  <img src="../../docs/images/home-light.fr.webp" alt="La liste des appareils d’Orrery">
-</picture>
+<img src="../../docs/images/home-light.fr.webp" alt="La liste des appareils d’Orrery">
 
 ## Chez vous ou ailleurs, le même PC
 
@@ -53,14 +50,8 @@ Jusqu’à 4K à 120 images par seconde, avec HDR.
 - **Compatible avec ce que vous avez.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS et Linux.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.fr.webp">
-    <img src="../../docs/images/device-light.fr.webp" width="560" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.fr.webp">
-    <img src="../../docs/images/touchpad-light.fr.webp" width="213" alt="Le téléphone comme pavé tactile et clavier">
-  </picture>
+  <img src="../../docs/images/device-light.fr.webp" width="560" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
+  <img src="../../docs/images/touchpad-light.fr.webp" width="213" alt="Le téléphone comme pavé tactile et clavier">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ Ou choisissez **Confier à votre IA** dans Orrery.
 À la fin, il reste les applications que vous avez choisies et de la mémoire à revendre. Les autres sont seulement désactivées, pas supprimées : chacune peut revenir.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.fr.webp">
-    <img src="../../docs/images/addons-light.fr.webp" width="720" alt="Le rapport d’une télé avec peu de mémoire libre, et le module qui la nettoie">
-  </picture>
+  <img src="../../docs/images/addons-light.fr.webp" width="720" alt="Le rapport d’une télé avec peu de mémoire libre, et le module qui la nettoie">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.fr.webp">
-    <img src="../../docs/images/approve-light.fr.webp" width="720" alt="Un changement demandé par l’IA, en attente d’approbation">
-  </picture>
+  <img src="../../docs/images/approve-light.fr.webp" width="720" alt="Un changement demandé par l’IA, en attente d’approbation">
 </p>
 
 ## Comment ça marche

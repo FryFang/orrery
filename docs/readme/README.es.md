@@ -36,10 +36,7 @@ El Studio PC es tu mejor ordenador con Windows. Como pantalla sirve casi cualqui
 | **Pregunta por qué la tele va lenta** | Tu IA revisa la memoria, el almacenamiento y las apps, y te dice qué la frena. |
 | **[Quítale peso a tu Google TV](#limpieza-a-fondo-de-tu-google-tv-con-claude-code)** | La IA encuentra las apps de fábrica que nunca abres. Si dices que sí, las desactiva y libera la memoria que ocupaban. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.es.webp">
-  <img src="../../docs/images/home-light.es.webp" alt="La lista de dispositivos de Orrery">
-</picture>
+<img src="../../docs/images/home-light.es.webp" alt="La lista de dispositivos de Orrery">
 
 ## En casa o fuera, el mismo PC
 
@@ -53,14 +50,8 @@ Hasta 4K a 120 fotogramas por segundo, con HDR.
 - **Funciona con lo que ya tienes.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS y Linux.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.es.webp">
-    <img src="../../docs/images/device-light.es.webp" width="560" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.es.webp">
-    <img src="../../docs/images/touchpad-light.es.webp" width="213" alt="El móvil como panel táctil y teclado">
-  </picture>
+  <img src="../../docs/images/device-light.es.webp" width="560" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
+  <img src="../../docs/images/touchpad-light.es.webp" width="213" alt="El móvil como panel táctil y teclado">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ O elige **Dárselo a tu IA** en Orrery.
 Al final quedan las apps que elegiste y memoria de sobra. Las demás solo están desactivadas, no borradas, y cualquiera puede volver.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.es.webp">
-    <img src="../../docs/images/addons-light.es.webp" width="720" alt="El informe de una TV con poca memoria libre y el complemento que la limpia">
-  </picture>
+  <img src="../../docs/images/addons-light.es.webp" width="720" alt="El informe de una TV con poca memoria libre y el complemento que la limpia">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.es.webp">
-    <img src="../../docs/images/approve-light.es.webp" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
-  </picture>
+  <img src="../../docs/images/approve-light.es.webp" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
 </p>
 
 ## Cómo funciona

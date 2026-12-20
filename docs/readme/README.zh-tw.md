@@ -36,10 +36,7 @@ Studio PC 指的就是你家最好的那台 Windows 電腦。至於螢幕，手�
 | **電視為什麼慢，問 AI** | 記憶體、儲存空間、應用程式，它一樣樣看過，再告訴你問題出在哪裡。 |
 | **[幫 Google TV 減減負擔](#用-claude-code-幫-google-tv-做一次大掃除)** | 哪些內建應用程式你從沒打開過，AI 幫你找出來。你同意了它才關，占著的記憶體也就空出來了。 |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.zh-tw.webp">
-  <img src="../../docs/images/home-light.zh-tw.webp" alt="Orrery 的裝置清單">
-</picture>
+<img src="../../docs/images/home-light.zh-tw.webp" alt="Orrery 的裝置清單">
 
 ## 在家在外，都是同一台電腦
 
@@ -53,14 +50,8 @@ Studio PC 指的就是你家最好的那台 Windows 電腦。至於螢幕，手�
 - **裝置幾乎不挑**：Android TV、Google TV、Apple TV、iOS、Android、Windows、macOS 和 Linux。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.zh-tw.webp">
-    <img src="../../docs/images/device-light.zh-tw.webp" width="560" alt="裝置頁面：權限和顯示方式">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.zh-tw.webp">
-    <img src="../../docs/images/touchpad-light.zh-tw.webp" width="213" alt="手機當觸控板和鍵盤">
-  </picture>
+  <img src="../../docs/images/device-light.zh-tw.webp" width="560" alt="裝置頁面：權限和顯示方式">
+  <img src="../../docs/images/touchpad-light.zh-tw.webp" width="213" alt="手機當觸控板和鍵盤">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ Add-on 歡迎所有人參與，什麼平台都行。你可以[自己寫一個](.
 最後留下的，是你自己選的應用程式，和寬裕的記憶體。其餘的只是關閉，並沒有刪除，隨時可以請回來。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.zh-tw.webp">
-    <img src="../../docs/images/addons-light.zh-tw.webp" width="720" alt="一台記憶體所剩不多的電視的報告，以及清理它的 Add-on">
-  </picture>
+  <img src="../../docs/images/addons-light.zh-tw.webp" width="720" alt="一台記憶體所剩不多的電視的報告，以及清理它的 Add-on">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.zh-tw.webp">
-    <img src="../../docs/images/approve-light.zh-tw.webp" width="720" alt="AI 申請的修改，等待批准">
-  </picture>
+  <img src="../../docs/images/approve-light.zh-tw.webp" width="720" alt="AI 申請的修改，等待批准">
 </p>
 
 ## 背後的運作

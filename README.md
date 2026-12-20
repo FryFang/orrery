@@ -36,10 +36,7 @@ The Studio PC is the best computer in your house, running Windows. As for the sc
 | **Ask why the TV is slow** | Your AI goes through its memory, storage and apps, then tells you what's holding it back. |
 | **[Lighten the load on your Google TV](#spring-clean-your-google-tv-with-claude-code)** | The AI spots the preinstalled apps you never open. Say yes, and it turns them off and frees the memory they were using. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
-  <img src="docs/images/home-light.webp" alt="Orrery's list of devices">
-</picture>
+<img src="docs/images/home-light.webp" alt="Orrery's list of devices">
 
 ## Home or away, it's the same PC
 
@@ -53,14 +50,8 @@ Up to 4K at 120 frames per second, with HDR.
 - **Works with what you have.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS and Linux.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/device-dark.webp">
-    <img src="docs/images/device-light.webp" width="560" alt="A device's page, with its permissions and display mode">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/touchpad-dark.webp">
-    <img src="docs/images/touchpad-light.webp" width="213" alt="The phone as a touchpad and keyboard">
-  </picture>
+  <img src="docs/images/device-light.webp" width="560" alt="A device's page, with its permissions and display mode">
+  <img src="docs/images/touchpad-light.webp" width="213" alt="The phone as a touchpad and keyboard">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ You can also choose **Hand it to your AI** in Orrery.
 You end up with the apps you chose and memory to spare. The others are only turned off, not deleted, so any of them can come back.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/addons-dark.webp">
-    <img src="docs/images/addons-light.webp" width="720" alt="A TV's report with little free memory, and the add-on that clears it out">
-  </picture>
+  <img src="docs/images/addons-light.webp" width="720" alt="A TV's report with little free memory, and the add-on that clears it out">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/approve-dark.webp">
-    <img src="docs/images/approve-light.webp" width="720" alt="A change that the AI asks for, waiting for approval">
-  </picture>
+  <img src="docs/images/approve-light.webp" width="720" alt="A change that the AI asks for, waiting for approval">
 </p>
 
 ## How it works

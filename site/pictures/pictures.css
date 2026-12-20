@@ -1,13 +1,13 @@
   .zone { fill: url(#glass); stroke: url(#edge); stroke-width: 2; }
-  .frame { fill: #1a202b; stroke: #8d95a3; stroke-width: 3; }
-  .glow { fill: #ecbc64; fill-opacity: .1; stroke: #ecbc64; stroke-width: 2; }
-  rect.one { fill: #a8cee6; } rect.two { fill: #f3dca8; }
-  .stand, .vent, .base { fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linecap: round; } .base { fill: #8b95a3; stroke: none; }
-  .light { fill: #ecbc64; }
+  .frame { fill: #ffffff; stroke: #7d838d; stroke-width: 3; }
+  .glow { fill: #805508; fill-opacity: .1; stroke: #805508; stroke-width: 2; }
+  rect.one { fill: #d3e6f4; stroke: #8dbbd8; } rect.two { fill: #fbe9c3; stroke: #dcae55; }
+  .stand, .vent, .base { fill: none; stroke: #7d838d; stroke-width: 3; stroke-linecap: round; } .base { fill: #7d838d; stroke: none; }
+  .light { fill: #805508; }
   .near path, .far path, .ai path { fill: none; stroke-width: 3; }
-  .near path { stroke: #93d6fa; } .far path { stroke: #ecbc64; stroke-dasharray: 9 7; } .ai path { stroke: #ecbc64; }
-  .head { fill: #93d6fa; } .head.two { fill: #ecbc64; }
-  .part { fill: #1a202b; stroke: #8d95a3; stroke-width: 2; } .part.core { stroke: #ecbc64; stroke-width: 3; }
-  text { fill: #f7f6f2; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
-  .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #ecbc64; }
-  .with { fill: #cbd0d9; font-size: 17px; font-weight: 400; } .name.left { fill: #cbd0d9; font-weight: 400; } .with.two { fill: #ecbc64; } .with.one, .name.one { fill: #93d6fa; } .name.two { fill: #ecbc64; }
+  .near path { stroke: #0f6494; } .far path { stroke: #805508; stroke-dasharray: 9 7; } .ai path { stroke: #805508; }
+  .head { fill: #0f6494; } .head.two { fill: #805508; }
+  .part { fill: #ffffff; stroke: #7d838d; stroke-width: 2; } .part.core { stroke: #805508; stroke-width: 3; }
+  text { fill: #16181d; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
+  .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #805508; }
+  .with { fill: #50565f; font-size: 17px; font-weight: 400; } .name.left { fill: #50565f; font-weight: 400; } .with.two { fill: #805508; } .with.one, .name.one { fill: #0f6494; } .name.two { fill: #805508; }

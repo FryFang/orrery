@@ -36,10 +36,7 @@ Studio PC とは、家でいちばんいい Windows パソコンのこと。画�
 | **テレビが重いわけを、AI に聞く** | メモリ、ストレージ、アプリをひととおり調べて、原因を教えてくれます。 |
 | **[Google TV を身軽に](#claude-code-で-google-tv-を大掃除)** | 一度も開いていない最初からのアプリを、AI が見つけます。あなたが「はい」と言えばオフにして、そのぶんメモリが空きます。 |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.ja.webp">
-  <img src="../../docs/images/home-light.ja.webp" alt="Orrery のデバイス一覧">
-</picture>
+<img src="../../docs/images/home-light.ja.webp" alt="Orrery のデバイス一覧">
 
 ## 家でも外でも、同じ PC
 
@@ -53,14 +50,8 @@ Studio PC とは、家でいちばんいい Windows パソコンのこと。画�
 - **手持ちのデバイスで使える**：Android TV、Google TV、Apple TV、iOS、Android、Windows、macOS、Linux。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.ja.webp">
-    <img src="../../docs/images/device-light.ja.webp" width="560" alt="デバイスのページ：権限と表示モード">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.ja.webp">
-    <img src="../../docs/images/touchpad-light.ja.webp" width="213" alt="タッチパッドとキーボードとして使うスマホ">
-  </picture>
+  <img src="../../docs/images/device-light.ja.webp" width="560" alt="デバイスのページ：権限と表示モード">
+  <img src="../../docs/images/touchpad-light.ja.webp" width="213" alt="タッチパッドとキーボードとして使うスマホ">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ Orrery で「AI に任せる」を選んでもかまいません。
 残るのは、自分で選んだアプリと、ゆとりのあるメモリ。ほかのアプリも削除はせず、オフにしただけ。いつでも呼び戻せます。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.ja.webp">
-    <img src="../../docs/images/addons-light.ja.webp" width="720" alt="空きメモリの少ないテレビのレポートと、それを片づけるアドオン">
-  </picture>
+  <img src="../../docs/images/addons-light.ja.webp" width="720" alt="空きメモリの少ないテレビのレポートと、それを片づけるアドオン">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.ja.webp">
-    <img src="../../docs/images/approve-light.ja.webp" width="720" alt="承認を待つ、AI からの変更の申請">
-  </picture>
+  <img src="../../docs/images/approve-light.ja.webp" width="720" alt="承認を待つ、AI からの変更の申請">
 </p>
 
 ## しくみ

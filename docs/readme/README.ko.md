@@ -36,10 +36,7 @@ Studio PC는 집에서 가장 좋은 Windows 컴퓨터를 말합니다. 화면�
 | **TV가 왜 느린지 AI에게 물어보기** | 메모리, 저장 공간, 앱을 하나하나 살펴보고 무엇이 문제인지 알려 줍니다. |
 | **[Google TV를 가볍게](#claude-code로-google-tv-대청소)** | 한 번도 열지 않은 기본 앱을 AI가 찾아냅니다. 동의하면 끄고, 그만큼 메모리가 비워집니다. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.ko.webp">
-  <img src="../../docs/images/home-light.ko.webp" alt="Orrery의 기기 목록">
-</picture>
+<img src="../../docs/images/home-light.ko.webp" alt="Orrery의 기기 목록">
 
 ## 집에서도 밖에서도, 같은 PC
 
@@ -53,14 +50,8 @@ Studio PC는 집에서 가장 좋은 Windows 컴퓨터를 말합니다. 화면�
 - **가진 기기에서 작동합니다.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS, Linux.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.ko.webp">
-    <img src="../../docs/images/device-light.ko.webp" width="560" alt="기기 페이지: 권한과 표시 방식">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.ko.webp">
-    <img src="../../docs/images/touchpad-light.ko.webp" width="213" alt="터치패드와 키보드로 쓰는 휴대폰">
-  </picture>
+  <img src="../../docs/images/device-light.ko.webp" width="560" alt="기기 페이지: 권한과 표시 방식">
+  <img src="../../docs/images/touchpad-light.ko.webp" width="213" alt="터치패드와 키보드로 쓰는 휴대폰">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ Orrery에서 ‘AI에게 맡기기’를 골라도 됩니다.
 직접 고른 앱과 넉넉한 메모리가 남습니다. 나머지는 지우지 않고 꺼 두었을 뿐이라, 언제든 다시 부를 수 있습니다.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.ko.webp">
-    <img src="../../docs/images/addons-light.ko.webp" width="720" alt="남은 메모리가 적은 TV의 보고서와 이를 정리하는 애드온">
-  </picture>
+  <img src="../../docs/images/addons-light.ko.webp" width="720" alt="남은 메모리가 적은 TV의 보고서와 이를 정리하는 애드온">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.ko.webp">
-    <img src="../../docs/images/approve-light.ko.webp" width="720" alt="승인을 기다리는 AI의 변경 요청">
-  </picture>
+  <img src="../../docs/images/approve-light.ko.webp" width="720" alt="승인을 기다리는 AI의 변경 요청">
 </p>
 
 ## 작동 방식

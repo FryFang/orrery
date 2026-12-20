@@ -36,10 +36,7 @@ Der Studio PC ist der beste Windows-Computer, den du hast. Als Bildschirm taugt 
 | **Frag, warum der Fernseher lahmt** | Deine KI sieht sich Arbeitsspeicher, Speicherplatz und Apps an und sagt dir, woran es liegt. |
 | **[Entlaste deinen Google TV](#frühjahrsputz-für-deinen-google-tv-mit-claude-code)** | Die KI findet die vorinstallierten Apps, die du nie öffnest. Sagst du Ja, schaltet sie sie ab, und der Speicher wird wieder frei. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.de.webp">
-  <img src="../../docs/images/home-light.de.webp" alt="Die Geräteliste von Orrery">
-</picture>
+<img src="../../docs/images/home-light.de.webp" alt="Die Geräteliste von Orrery">
 
 ## Zu Hause oder unterwegs, derselbe PC
 
@@ -53,14 +50,8 @@ Bis zu 4K mit 120 Bildern pro Sekunde und HDR.
 - **Läuft mit dem, was du hast.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS und Linux.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.de.webp">
-    <img src="../../docs/images/device-light.de.webp" width="560" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.de.webp">
-    <img src="../../docs/images/touchpad-light.de.webp" width="213" alt="Das Handy als Touchpad und Tastatur">
-  </picture>
+  <img src="../../docs/images/device-light.de.webp" width="560" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
+  <img src="../../docs/images/touchpad-light.de.webp" width="213" alt="Das Handy als Touchpad und Tastatur">
 </p>
 
 <details>
@@ -124,16 +115,10 @@ Oder wähle in Orrery **Deiner KI übergeben**.
 Am Ende bleiben die Apps, die du gewählt hast, und reichlich freier Speicher. Die übrigen sind nur abgeschaltet, nicht gelöscht, und jede kann zurückkommen.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.de.webp">
-    <img src="../../docs/images/addons-light.de.webp" width="720" alt="Der Bericht eines Fernsehers mit wenig freiem Speicher und das Add-on, das ihn aufräumt">
-  </picture>
+  <img src="../../docs/images/addons-light.de.webp" width="720" alt="Der Bericht eines Fernsehers mit wenig freiem Speicher und das Add-on, das ihn aufräumt">
 </p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.de.webp">
-    <img src="../../docs/images/approve-light.de.webp" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
-  </picture>
+  <img src="../../docs/images/approve-light.de.webp" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
 </p>
 
 ## So funktioniert es
