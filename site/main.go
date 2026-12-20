@@ -301,6 +301,35 @@ func build(out string, repo fs.FS) error {
 			}
 		}
 	}
+	return fillPictures(filepath.Join(out, "images"))
+}
+
+// fillPictures gives every language the English picture where it has none of its
+// own yet.
+func fillPictures(dir string) error {
+	files, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, f := range files {
+		name, ending, _ := strings.Cut(f.Name(), ".")
+		if ending != "webp" && ending != "jpg" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(dir, f.Name()))
+		if err != nil {
+			return err
+		}
+		for _, l := range words.Languages() {
+			own := (page{Language: l}).Localized(name) + "." + ending
+			if _, err := os.Stat(filepath.Join(dir, own)); err == nil {
+				continue
+			}
+			if err := write(dir, own, data); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 

@@ -41,7 +41,8 @@ To add a language:
 3. Translate `site/words/de.json` in the same way, and `site/questions/en.md`. Until
    there is a translation, the website links to the English questions.
 4. Run `go test ./...`, which lists every text that is missing.
-5. Translate the README, and add the language to the row of links in each one.
+5. Translate the README, and add the language to the row of links in each one. Use
+   the English screenshots. The maintainers make those of the new language.
 
 Write for someone at home, not for a technician: short sentences and everyday
 words.
@@ -93,4 +94,5 @@ is. The workflow signs with the secret `ORRERY_ENGINES_KEY` of the environment
 
 `go run ./site` writes the website to `dist/site`.
 
-`core` depends on Go's standard library only, which a test enforces.
+`core` depends on Go's standard library and `golang.org/x` only, which a test
+enforces.

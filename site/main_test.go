@@ -88,3 +88,19 @@ func TestPictures(t *testing.T) {
 		}
 	}
 }
+
+// TestFillPictures gives a language without pictures the English ones, and leaves
+// the others alone.
+func TestFillPictures(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "home.webp"), []byte("en"), 0o600)
+	os.WriteFile(filepath.Join(dir, "home.de.webp"), []byte("de"), 0o600)
+	if err := fillPictures(dir); err != nil {
+		t.Fatal(err)
+	}
+	for code, want := range map[string]string{"de": "de", "fr": "en", "zh-tw": "en"} {
+		if got, _ := os.ReadFile(filepath.Join(dir, "home."+code+".webp")); string(got) != want {
+			t.Errorf("%s shows the picture %q", code, got)
+		}
+	}
+}
