@@ -71,7 +71,7 @@
   "Up to 4K at 120 frames per second, with HDR. At home, the picture travels over your own network, by Wi-Fi or cable. On the road, it goes over the internet, encrypted by Tailscale.": "Hasta 4K a 120 imágenes por segundo, con HDR. En casa, la imagen viaja por tu propia red, por Wi-Fi o cable. Fuera, va por internet, cifrada por Tailscale.",
   "You decide what each device can do": "Tú decides qué puede hacer cada dispositivo",
   "Your phone is the remote": "Tu móvil es el mando a distancia",
-  "See what's connected, stop one device or all of them, and lock the PC.": "Mira qué está conectado, detén un dispositivo o todos y bloquea el PC.",
+  "See what's connected, lock the PC, or disconnect everything at once.": "Mira qué está conectado, bloquea el PC o desconéctalo todo de una vez.",
   "It's a touchpad and a keyboard, too. Allow it once on the PC, and the PC always shows who's in control.": "También es panel táctil y teclado. Permítelo una vez en el PC, que siempre muestra quién tiene el control.",
   "The phone as a touchpad and keyboard": "El móvil como panel táctil y teclado",
   "How fast is it?": "¿Qué rapidez tiene?",

@@ -71,7 +71,7 @@
   "Up to 4K at 120 frames per second, with HDR. At home, the picture travels over your own network, by Wi-Fi or cable. On the road, it goes over the internet, encrypted by Tailscale.": "最高 4K 120 幀，支援 HDR。在家，畫面走自家的網路，Wi-Fi 或網路線都行；出門，畫面走網際網路，由 Tailscale 加密。",
   "You decide what each device can do": "每台裝置能做什麼，由你決定",
   "Your phone is the remote": "手機就是遙控器",
-  "See what's connected, stop one device or all of them, and lock the PC.": "看看誰連著，停掉其中一台或者全部，也能鎖定電腦。",
+  "See what's connected, lock the PC, or disconnect everything at once.": "看看誰連著，鎖定電腦，或者一次全部中斷。",
   "It's a touchpad and a keyboard, too. Allow it once on the PC, and the PC always shows who's in control.": "它也是觸控板和鍵盤，在電腦上允許一次就好。誰在操作，電腦上始終看得見。",
   "The phone as a touchpad and keyboard": "手機當觸控板和鍵盤",
   "How fast is it?": "有多快",

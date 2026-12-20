@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest a feature, or an add-on for your screen
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe what you want to get done, rather than how Orrery should do it. Please write in English. A machine translation is fine.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device or system is it for?
+      description: For an add-on, name the system, such as Google TV, webOS or iPadOS.

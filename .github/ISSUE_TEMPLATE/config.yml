@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and answers
+    url: https://connect-orrery.github.io/orrery/questions/
+    about: Short answers to what people ask most.
+  - name: Report a vulnerability in private
+    url: https://github.com/connect-orrery/orrery/security/advisories/new
+    about: Please do not describe security problems in a public issue.
