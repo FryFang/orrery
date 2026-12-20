@@ -579,5 +579,6 @@
   "The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.": "Die Streaming-Engine muss es einmal erlauben. Windows fragt nach der Berechtigung, und das Streaming startet neu.",
   "Open Status in Orrery on the PC and allow it there.": "Öffne am PC in Orrery den Status und erlaube es dort.",
   "a device is streaming. Try again when it is done": "Ein Gerät streamt gerade. Versuche es danach noch einmal.",
-  "the streaming engine could not be changed. Restart this PC, then try again": "Die Streaming-Engine konnte nicht geändert werden. Starte diesen PC neu und versuche es noch einmal."
+  "the streaming engine could not be changed. Restart this PC, then try again": "Die Streaming-Engine konnte nicht geändert werden. Starte diesen PC neu und versuche es noch einmal.",
+  "Orrery works for the Windows account that installs it, and yours is not an administrator. Sign in to Windows with an administrator account and run OrrerySetup there.": "Orrery arbeitet für das Windows-Konto, das es installiert, und deines ist kein Administrator. Melde dich bei Windows mit einem Administratorkonto an und starte OrrerySetup dort."
 }

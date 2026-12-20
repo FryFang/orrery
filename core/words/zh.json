@@ -579,5 +579,6 @@
   "The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.": "在串流引擎里允许一次就好。Windows 会请求权限，串流会重新启动。",
   "Open Status in Orrery on the PC and allow it there.": "请在电脑上打开 Orrery 的「状态」页，在那里允许。",
   "a device is streaming. Try again when it is done": "有设备正在串流，结束后再试。",
-  "the streaming engine could not be changed. Restart this PC, then try again": "没能更改串流引擎。请重启这台电脑，再试一次。"
+  "the streaming engine could not be changed. Restart this PC, then try again": "没能更改串流引擎。请重启这台电脑，再试一次。",
+  "Orrery works for the Windows account that installs it, and yours is not an administrator. Sign in to Windows with an administrator account and run OrrerySetup there.": "Orrery 只为安装它的那个 Windows 账户工作，而你现在的账户不是管理员。请用管理员账户登录 Windows，再运行 OrrerySetup。"
 }

@@ -63,6 +63,8 @@ Filename: "{app}\orrery.exe"; Parameters: "uninstall --yes"; Flags: runhidden; R
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Orrery"
 Type: dirifempty; Name: "{userappdata}\Orrery"
+Type: files; Name: "{%USERPROFILE}\.orrery\orrery.sock"
+Type: dirifempty; Name: "{%USERPROFILE}\.orrery"
 
 [Code]
 const

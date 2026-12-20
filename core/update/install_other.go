@@ -5,7 +5,11 @@ package update
 import (
 	"context"
 	"errors"
+	"os"
 )
+
+// Hold is for Windows hosts.
+func Hold(string, string) (*os.File, error) { return nil, errors.ErrUnsupported }
 
 // Install is for Windows hosts.
 func Install(string, Release) error { return errors.ErrUnsupported }

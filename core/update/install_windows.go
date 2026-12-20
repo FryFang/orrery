@@ -18,7 +18,7 @@ const (
 // the owner for permission first, and Install waits for the answer. The
 // installer then closes Orrery by itself.
 func Install(path string, r Release) error {
-	f, err := openGenuine(path, r.SHA256)
+	f, err := Hold(path, r.SHA256)
 	if err != nil {
 		return err
 	}
@@ -39,7 +39,7 @@ var running *os.File
 // RunChecked runs the installer at path with administrator rights, out of
 // sight, if it has the given hash, and waits for it.
 func RunChecked(ctx context.Context, path, sha256, args string) error {
-	f, err := openGenuine(path, sha256)
+	f, err := Hold(path, sha256)
 	if err != nil {
 		return err
 	}
@@ -75,9 +75,9 @@ func RunElevated(ctx context.Context, path, args string) error {
 	return ExitError(int(code))
 }
 
-// openGenuine opens the file at path if it has the given hash. Nobody can
-// change or replace the file until it is closed.
-func openGenuine(path, sha256 string) (*os.File, error) {
+// Hold opens the file at path if it has the given hash. Nobody can change or
+// replace the file until it is closed.
+func Hold(path, sha256 string) (*os.File, error) {
 	name, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
 		return nil, err

@@ -66,7 +66,12 @@ func openLog() *log.Logger {
 	if err != nil {
 		return log.New(os.Stderr, "orrery: ", log.LstdFlags)
 	}
-	f, err := os.OpenFile(filepath.Join(dir, "orrery-desktop.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	path := filepath.Join(dir, "orrery-desktop.log")
+	const enough = 1 << 20
+	if info, err := os.Stat(path); err == nil && info.Size() > enough {
+		os.Rename(path, path+".old") // fails while another window writes to it
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return log.New(os.Stderr, "orrery: ", log.LstdFlags)
 	}

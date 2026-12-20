@@ -299,6 +299,37 @@ func TestMobileDataPlan(t *testing.T) {
 	}
 }
 
+// TestUninstallWithoutEngine removes everything of Orrery's from a PC whose
+// engine was uninstalled first, which leaves its settings behind.
+func TestUninstallWithoutEngine(t *testing.T) {
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, firewallRule: true, autostart: true}
+	m.installEngine()
+	observe := m.observe(0)
+	ctx := context.Background()
+	h, _ := observe(ctx)
+	conf, err := withHook(confSet(confSet(mustRead(t, h.Config.Path), "address_family", "both"), "origin_web_ui_allowed", "pc"), h.Exe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeConfig(h.Config.Path, conf); err != nil {
+		t.Fatal(err)
+	}
+	lan := "lan"
+	if err := state.Save(h.StatePath, state.State{PreviousWebUIOrigin: &lan}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Execute(ctx, &Run{Sys: m}, observe, UninstallPlan, Options{}); err != nil {
+		t.Fatalf("%v (calls %q)", err, m.calls)
+	}
+	conf = mustRead(t, h.Config.Path)
+	if strings.Contains(string(conf), "orrery") || strings.Contains(string(conf), "address_family") || !strings.Contains(string(conf), "origin_web_ui_allowed = lan") {
+		t.Errorf("config after uninstall:\n%s", conf)
+	}
+	if m.firewallRule || m.autostart || fileExists(h.StatePath) || fileExists(h.Config.Path+backupSuffix) {
+		t.Errorf("left: firewall rule %v, autostart %v, state %v, backup %v", m.firewallRule, m.autostart, fileExists(h.StatePath), fileExists(h.Config.Path+backupSuffix))
+	}
+}
+
 func TestSetupNeedsElevation(t *testing.T) {
 	m := &fakeMachine{t: t, dir: t.TempDir(), tailscaleInstalled: true}
 	_, err := Execute(context.Background(), &Run{Sys: m}, m.observe(0), SetupPlan, Options{})

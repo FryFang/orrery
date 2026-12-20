@@ -293,6 +293,11 @@ func SetupPlan(h Host, r *Run) []Step {
 				return err
 			}
 			defer os.Remove(installer)
+			held, err := update.Hold(installer, EngineRelease.SHA256)
+			if err != nil {
+				return err
+			}
+			defer held.Close()
 			err = r.Sys.Exec(ctx, installer, "/qn", "/norestart")
 			var exit interface{ ExitCode() int }
 			if !errors.As(err, &exit) {
@@ -542,9 +547,12 @@ func UninstallPlan(h Host, r *Run) []Step {
 				if confErr != nil {
 					return confErr
 				}
-				updated, err := withoutHook(conf)
-				if err != nil {
-					return err
+				updated := conf
+				if hooked {
+					var err error
+					if updated, err = withoutHook(conf); err != nil {
+						return err
+					}
 				}
 				if restore != nil {
 					updated = confSet(updated, "origin_web_ui_allowed", *restore)
@@ -563,12 +571,13 @@ func UninstallPlan(h Host, r *Run) []Step {
 			ID: "engine.restart", Title: "Restart the engine service if its settings changed",
 			Done: !r.restartPending, elevated: true,
 			apply: func(ctx context.Context) error {
-				if h.Service == "" {
-					return errors.New("no engine service found")
-				}
-				r.Sys.Exec(ctx, "net", "stop", h.Service)
 				r.restartPending = false
-				return r.Sys.Exec(ctx, "net", "start", h.Service)
+				// The rest has to go even if the engine is gone or does not start.
+				if h.Service != "" {
+					r.Sys.Exec(ctx, "net", "stop", h.Service)
+					r.Sys.Exec(ctx, "net", "start", h.Service)
+				}
+				return nil
 			},
 		}, Step{
 			ID: "engine.backup", Title: "Delete the copy of the engine's earlier settings",
@@ -675,7 +684,11 @@ func writeConfig(path string, data []byte) error {
 		return err
 	}
 	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(data); err != nil {
+	_, err = tmp.Write(data)
+	if err == nil {
+		err = tmp.Sync() // a power cut must not leave an empty file
+	}
+	if err != nil {
 		tmp.Close()
 		return err
 	}

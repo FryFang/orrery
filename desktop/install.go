@@ -10,10 +10,14 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/user"
 	"strings"
 	"sync"
+	"syscall"
+	"unsafe"
 
 	webview2 "github.com/jchv/go-webview2"
+	"golang.org/x/sys/windows"
 
 	"github.com/yulunwang/orrery/core/engine"
 	"github.com/yulunwang/orrery/core/proc"
@@ -34,6 +38,11 @@ const (
 // with administrator rights. An update asks nothing. It returns one of the exit
 // codes above.
 func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
+	if otherUser() {
+		return 1, errOtherUser
+	}
+	// One that was never finished starts over.
+	update = update && setUpBefore()
 	// The panel's browser data must not end up with files that only an
 	// administrator can change.
 	data, err := os.MkdirTemp("", "orrery-install-")
@@ -109,6 +118,40 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 		}
 	}
 	return code, nil
+}
+
+var errOtherUser = errors.New("Orrery works for the Windows account that installs it, and yours is not an administrator. Sign in to Windows with an administrator account and run OrrerySetup there.")
+
+// otherUser reports whether this program runs as somebody else than the user who
+// is signed in, as when a user without administrator rights borrowed those of
+// another account. Everything would then be saved for that account.
+func otherUser() bool {
+	me, err := user.Current()
+	if err != nil {
+		return false
+	}
+	const thisSession, userName = ^uintptr(0), 5 // WTS_CURRENT_SESSION, WTSUserName
+	var text *uint16
+	var size uint32
+	wts := syscall.NewLazyDLL("wtsapi32.dll")
+	ok, _, _ := wts.NewProc("WTSQuerySessionInformationW").Call(0, thisSession, userName, uintptr(unsafe.Pointer(&text)), uintptr(unsafe.Pointer(&size)))
+	if ok == 0 {
+		return false
+	}
+	defer wts.NewProc("WTSFreeMemory").Call(uintptr(unsafe.Pointer(text)))
+	signedIn := windows.UTF16PtrToString(text)
+	name := me.Username[strings.LastIndex(me.Username, "\\")+1:]
+	return signedIn != "" && !strings.EqualFold(signedIn, name)
+}
+
+// setUpBefore reports whether setup was finished before.
+func setUpBefore() bool {
+	path, err := state.Path()
+	if err != nil {
+		return false
+	}
+	st, err := state.Load(path)
+	return err == nil && st.Engine != nil && len(st.Engine.Token) > 0
 }
 
 // setUp runs orrery setup, reports its steps and returns the IDs of those left

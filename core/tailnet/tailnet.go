@@ -125,21 +125,19 @@ func parseStatus(data []byte) (Status, error) {
 // only one that may run with administrator rights.
 func Program() string { return filepath.Join(os.Getenv("ProgramFiles"), "Tailscale", "tailscale.exe") }
 
+// cliPath finds the tailscale command. One that somebody put on the PATH comes
+// last, because setup runs it with administrator rights.
 func cliPath() (string, bool) {
-	if p, err := exec.LookPath("tailscale"); err == nil {
-		return p, true
-	}
-	var p string
+	usual := ""
 	switch runtime.GOOS {
 	case "windows":
-		p = filepath.Join(os.Getenv("ProgramFiles"), "Tailscale", "tailscale.exe")
+		usual = Program()
 	case "darwin":
-		p = "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-	default:
-		return "", false
+		usual = "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 	}
-	if _, err := os.Stat(p); err != nil {
-		return "", false
+	if _, err := os.Stat(usual); err == nil {
+		return usual, true
 	}
-	return p, true
+	p, err := exec.LookPath("tailscale")
+	return p, err == nil
 }

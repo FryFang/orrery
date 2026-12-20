@@ -110,6 +110,7 @@ func onTrayReady(ctx context.Context, logger *log.Logger, opening string) {
 				}
 				if err := post(ctx, path); err != nil {
 					logger.Printf("%s: %v", path, err)
+					openPanel(logger, "") // which shows how things stand
 				}
 			case <-quit.ClickedCh:
 				systray.Quit()
