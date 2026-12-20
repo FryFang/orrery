@@ -101,14 +101,15 @@ jobs:
         shell: bash
         run: installer/build.sh 0.0.0
 
-  # A tag that a workflow makes does not start other workflows, so this starts
-  # the release itself. It also brings the update to the main branch.
+  # What a workflow makes does not start other workflows, so this starts the
+  # release and the tests itself. The main branch only takes pull requests.
   release:
     needs: [fix, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: write
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -117,6 +118,10 @@ jobs:
     steps:
       - run: gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT"
       - run: gh workflow run release.yml --ref "$TAG"
-      - run: gh api "repos/$GH_REPO/merges" -f base=main -f head="$COMMIT" -f commit_message="Merge the updates of $TAG"
-      - run: gh api -X DELETE "repos/$GH_REPO/git/refs/heads/maintenance"
-      - run: gh workflow run ci.yml --ref main
+      - run: gh workflow run ci.yml --ref maintenance
+      - env:
+          TITLE: Bring the updates of ${{ needs.fix.outputs.version }} to main
+          BODY: The release with these updates is out already. Merge this so that the next one has them, too.
+        run: |
+          gh pr create --base main --head maintenance --title "$TITLE" --body "$BODY" ||
+            gh pr edit maintenance --title "$TITLE" --body "$BODY"
