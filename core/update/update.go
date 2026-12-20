@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -39,11 +40,12 @@ const (
 	purpose = "orrery release\n"
 )
 
-// releaseKey is the public half of the release key, in base64. It is empty
-// until there is one, and Orrery then offers no updates.
+// releaseKeys are the public halves of the release key and of a spare one, for
+// when the first is lost. They are in base64, one on each line. Without any,
+// Orrery offers no updates.
 //
 //go:embed release.pub
-var releaseKey string
+var releaseKeys string
 
 var (
 	// ErrOffline means GitHub could not be reached.
@@ -84,21 +86,25 @@ type Release struct {
 	SHA256 string `json:"sha256"`
 }
 
-// Source is where releases come from, and the key they are signed with.
+// Source is where releases come from, and the keys that may sign them.
 type Source struct {
 	URL    string
-	Key    ed25519.PublicKey
+	Keys   []ed25519.PublicKey
 	Client *http.Client
 }
 
 // Official is the source of Orrery's own releases. It is not ok in a build
 // without a release key.
 func Official() (s Source, ok bool) {
-	key, err := base64.StdEncoding.DecodeString(strings.TrimSpace(releaseKey))
-	if err != nil || len(key) != ed25519.PublicKeySize {
-		return Source{}, false
+	for _, text := range strings.Fields(releaseKeys) {
+		key, err := base64.StdEncoding.DecodeString(text)
+		if err != nil || len(key) != ed25519.PublicKeySize {
+			return Source{}, false
+		}
+		s.Keys = append(s.Keys, key)
 	}
-	return Source{URL: releases, Key: key, Client: &http.Client{Timeout: 10 * time.Minute}}, true
+	s.URL, s.Client = releases, &http.Client{Timeout: 10 * time.Minute}
+	return s, len(s.Keys) > 0
 }
 
 // Sign describes a release and signs the description.
@@ -124,7 +130,9 @@ func (s Source) Newer(ctx context.Context, current string) (*Release, error) {
 		return nil, err
 	}
 	sig, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(text)))
-	if err != nil || !ed25519.Verify(s.Key, append([]byte(purpose), descriptor...), sig) {
+	if err != nil || !slices.ContainsFunc(s.Keys, func(key ed25519.PublicKey) bool {
+		return ed25519.Verify(key, append([]byte(purpose), descriptor...), sig)
+	}) {
 		return nil, ErrNotGenuine
 	}
 	var r Release

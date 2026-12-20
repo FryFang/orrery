@@ -1,6 +1,8 @@
 // Sign makes the keys that Orrery trusts and signs releases.
 //
 //	go run ./installer/sign key release <file>  makes the key for releases
+//	go run ./installer/sign key spare <file>    makes another one, for when the
+//	                                            first is lost
 //	go run ./installer/sign key engines <file>  makes the key for the list of
 //	                                            tested engines
 //	go run ./installer/sign release <x.y.z>     signs dist/OrrerySetup.exe with
@@ -18,6 +20,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/yulunwang/orrery/core/update"
@@ -34,27 +37,35 @@ func run(args []string) error {
 	if len(args) == 2 && args[0] == "release" {
 		return signRelease(args[1])
 	}
-	if len(args) == 3 && args[0] == "key" && publicKeys[args[1]] != "" {
-		return makeKey(publicKeys[args[1]], args[2])
+	if len(args) == 3 && args[0] == "key" {
+		switch args[1] {
+		case "release":
+			return makeKey(releasePublic, 0, args[2])
+		case "spare":
+			return makeKey(releasePublic, 1, args[2])
+		case "engines":
+			return makeKey(enginesPublic, 0, args[2])
+		}
 	}
-	return errors.New("usage: sign key release|engines <file> | sign release <x.y.z>")
+	return errors.New("usage: sign key release|spare|engines <file> | sign release <x.y.z>")
 }
 
-// publicKeys is where Orrery has the public half of each key.
-var publicKeys = map[string]string{
-	"release": filepath.Join("core", "update", "release.pub"),
-	"engines": filepath.Join("core", "setup", "engines.pub"),
-}
+// Where Orrery has the public halves of the keys.
+var (
+	releasePublic = filepath.Join("core", "update", "release.pub")
+	enginesPublic = filepath.Join("core", "setup", "engines.pub")
+)
 
-// makeKey writes the secret half to file and the public one into Orrery. It
-// replaces neither, because installed copies only trust the key they have.
-func makeKey(public, file string) error {
+// makeKey writes the secret half to file and adds the public one to those that
+// Orrery has in public. There must be as many as before says. It replaces none,
+// because installed copies only trust the keys they have.
+func makeKey(public string, before int, file string) error {
 	old, err := os.ReadFile(public)
 	if err != nil {
 		return err
 	}
-	if len(strings.TrimSpace(string(old))) > 0 {
-		return errors.New("there is a key for this already")
+	if have := len(strings.Fields(string(old))); have != before {
+		return fmt.Errorf("%s has %d keys, not %d", public, have, before)
 	}
 	pub, key, err := ed25519.GenerateKey(nil)
 	if err != nil {
@@ -72,7 +83,7 @@ func makeKey(public, file string) error {
 		return err
 	}
 	fmt.Println("The secret key is in", file)
-	return os.WriteFile(public, []byte(base64.StdEncoding.EncodeToString(pub)+"\n"), 0o644)
+	return os.WriteFile(public, append(old, base64.StdEncoding.EncodeToString(pub)+"\n"...), 0o644)
 }
 
 func signRelease(version string) error {
@@ -82,8 +93,8 @@ func signRelease(version string) error {
 	}
 	key := ed25519.NewKeyFromSeed(seed)
 	official, ok := update.Official()
-	if !ok || !official.Key.Equal(key.Public()) {
-		return errors.New("ORRERY_RELEASE_KEY is not the key this version of Orrery trusts")
+	if !ok || !slices.ContainsFunc(official.Keys, func(k ed25519.PublicKey) bool { return k.Equal(key.Public()) }) {
+		return errors.New("ORRERY_RELEASE_KEY is not a key this version of Orrery trusts")
 	}
 	setup, err := os.ReadFile(filepath.Join("dist", update.InstallerName))
 	if err != nil {

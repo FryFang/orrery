@@ -29,7 +29,7 @@ func TestUpdate(t *testing.T) {
 	s, _ := newDeviceServer(t)
 	s.Version = "1.0.0"
 	installed := make(chan string, 1)
-	s.Updates = &Updates{Source: update.Source{URL: github.URL, Key: public, Client: github.Client()}, Dir: t.TempDir(),
+	s.Updates = &Updates{Source: update.Source{URL: github.URL, Keys: []ed25519.PublicKey{public}, Client: github.Client()}, Dir: t.TempDir(),
 		Install: func(path string, r update.Release) error { installed <- r.Version; return update.ErrRefused }}
 
 	call := func(h http.Handler, path string) int {

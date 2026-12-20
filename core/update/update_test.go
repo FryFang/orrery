@@ -15,7 +15,7 @@ import (
 )
 
 // serve publishes files the way GitHub does.
-func serve(t *testing.T, key ed25519.PublicKey, files map[string][]byte) Source {
+func serve(t *testing.T, keys []ed25519.PublicKey, files map[string][]byte) Source {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		data, ok := files[r.URL.Path]
 		if !ok {
@@ -25,16 +25,19 @@ func serve(t *testing.T, key ed25519.PublicKey, files map[string][]byte) Source 
 		w.Write(data)
 	}))
 	t.Cleanup(srv.Close)
-	return Source{URL: srv.URL, Key: key, Client: srv.Client()}
+	return Source{URL: srv.URL, Keys: keys, Client: srv.Client()}
 }
 
 func TestNewer(t *testing.T) {
 	public, private, _ := ed25519.GenerateKey(nil)
 	_, stranger, _ := ed25519.GenerateKey(nil)
+	spare, spareKey, _ := ed25519.GenerateKey(nil)
+	keys := []ed25519.PublicKey{public, spare}
 	descriptor, sig, err := Sign(Release{Version: "1.10.0", SHA256: "ab"}, private)
 	if err != nil {
 		t.Fatal(err)
 	}
+	_, spared, _ := Sign(Release{Version: "1.10.0", SHA256: "ab"}, spareKey)
 	_, forged, _ := Sign(Release{Version: "1.10.0", SHA256: "ab"}, stranger)
 	changed := []byte(strings.Replace(string(descriptor), "ab", "cd", 1))
 	raw := []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(private, descriptor)))
@@ -45,6 +48,7 @@ func TestNewer(t *testing.T) {
 		err             error
 	}{
 		{"newer", descriptor, sig, "1.9.9", "1.10.0", nil},
+		{"signed with the spare key", descriptor, spared, "1.9.9", "1.10.0", nil},
 		{"same", descriptor, sig, "1.10.0", "", nil},
 		{"older", descriptor, sig, "2.0.0", "", nil},
 		{"a build without a version", descriptor, sig, "dev", "", nil},
@@ -61,7 +65,7 @@ func TestNewer(t *testing.T) {
 		if c.sig != nil {
 			files["/latest/download/"+SignatureName] = c.sig
 		}
-		r, err := serve(t, public, files).Newer(t.Context(), c.current)
+		r, err := serve(t, keys, files).Newer(t.Context(), c.current)
 		got := ""
 		if r != nil {
 			got = r.Version
@@ -70,7 +74,7 @@ func TestNewer(t *testing.T) {
 			t.Errorf("%s: got %q, %v", c.name, got, err)
 		}
 	}
-	gone := serve(t, public, nil)
+	gone := serve(t, keys, nil)
 	gone.URL = "http://127.0.0.1:1"
 	if _, err := gone.Newer(t.Context(), "1.0.0"); !errors.Is(err, ErrOffline) {
 		t.Errorf("offline: %v", err)
@@ -126,7 +130,7 @@ func TestExitError(t *testing.T) {
 }
 
 func TestReleaseKey(t *testing.T) {
-	if _, ok := Official(); !ok && strings.TrimSpace(releaseKey) != "" {
-		t.Error("release.pub is not a key")
+	if _, ok := Official(); !ok && strings.TrimSpace(releaseKeys) != "" {
+		t.Error("release.pub has something else than keys")
 	}
 }
