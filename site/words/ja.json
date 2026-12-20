@@ -71,7 +71,7 @@
   "Up to 4K at 120 frames per second, with HDR. At home, the picture travels over your own network, by Wi-Fi or cable. On the road, it goes over the internet, encrypted by Tailscale.": "最大 4K、毎秒 120 フレーム、HDR 対応。家では自宅のネットワークを、Wi-Fi でも有線でも。外ではインターネットを通り、Tailscale が暗号化します。",
   "You decide what each device can do": "どのデバイスに何を許すかは、あなたが決める",
   "Your phone is the remote": "スマホがリモコンになる",
-  "See what's connected, lock the PC, or disconnect everything at once.": "つながっているデバイスを確かめる。PC をロックする。まとめて切断する。",
+  "See what's connected, stop one device or all of them, and lock the PC.": "つながっているデバイスを確かめ、1 台だけでも全部でも止められます。PC のロックもできます。",
   "It's a touchpad and a keyboard, too. Allow it once on the PC, and the PC always shows who's in control.": "タッチパッドとキーボードにもなります。許可は PC で一度だけ。だれが操作しているかは、いつも PC に表示されます。",
   "The phone as a touchpad and keyboard": "タッチパッドとキーボードとして使うスマホ",
   "How fast is it?": "どのくらい速い？",
