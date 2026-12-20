@@ -103,7 +103,7 @@ func runPlan(ctx context.Context, fs *flag.FlagSet, args []string, out output, p
 // askUsage asks where the owner streams. Anything but a clear second choice
 // means home, which installs less.
 func askUsage(w io.Writer, in *bufio.Reader) state.Usage {
-	fmt.Fprint(w, "Where will you stream?\n"+
+	fmt.Fprint(w, "Where will you use it?\n"+
 		"  1. At home only. Your screens need nothing but Moonlight.\n"+
 		"  2. At home and away. Also installs Tailscale, which you sign in to on this PC and on your phone.\n"+
 		"You can change this later in Orrery. Choose 1 or 2 [1]: ")

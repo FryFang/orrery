@@ -91,7 +91,7 @@ Depende da tela e do que você faz nela.
 | App para iPhone e iPad | sim | sim | nenhum | sim |
 | Funciona no navegador | não | não | sim | sim |
 | Preço | grátis, código aberto | grátis | grátis para uso pessoal, mais com assinatura | grátis |
-| Melhor para | uma casa cheia de telas, e a IA que cuida delas | só jogos do Steam | trabalhar de outro computador | ajudar rápido no computador de alguém |
+| Melhor para | várias telas em casa, e uma IA que faz a faxina na TV | só jogos do Steam | trabalhar de outro computador | ajudar rápido no computador de alguém |
 
 Segundo as páginas dos fabricantes, dezembro de 2026.
 

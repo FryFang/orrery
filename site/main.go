@@ -144,6 +144,14 @@ func drawPictures(out string) error {
 	return nil
 }
 
+// Screenshot leads to a picture of the app in the page's language.
+func (p page) Screenshot(name string) string {
+	if p.Language.Code != words.English {
+		name += "." + p.Language.Code
+	}
+	return p.Root + "images/" + name + ".webp"
+}
+
 // questionsAt is where the questions and answers are within a language.
 const questionsAt = "questions/"
 
@@ -183,7 +191,7 @@ func (p page) Same(code string) string {
 
 // Data describes Orrery to search engines, in the words of schema.org.
 func (p page) Data() (map[string]any, error) {
-	about, err := p.T("One PC. Every screen.")
+	about, err := p.T("Use your PC from the couch, or from anywhere.")
 	return map[string]any{
 		"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Orrery", "description": about,
 		"operatingSystem": "Windows 10, Windows 11", "applicationCategory": "MultimediaApplication", "isAccessibleForFree": true,

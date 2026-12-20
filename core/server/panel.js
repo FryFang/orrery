@@ -342,10 +342,10 @@ const hero = (title, text, ...actions) => el("div", "hero",
 /* Devices */
 
 const roles = {
-  monitor: [say("Only see"), say("An extra screen. It cannot control the PC.")],
-  tv: [say("See and use a gamepad"), say("For a TV. No keyboard or mouse.")],
-  mobile: [say("See and tap"), say("For a phone or tablet. Touch and mouse, but no typing.")],
-  pc: [say("Full control"), say("Keyboard and mouse, for anything. Only for a device you trust.")],
+  monitor: [say("View only"), say("An extra screen that can't control the PC.")],
+  tv: [say("View and use a gamepad"), say("For a TV. No keyboard or mouse.")],
+  mobile: [say("View and tap"), say("For a phone or tablet. Touch and mouse, but no typing.")],
+  pc: [say("Full control"), say("Full keyboard and mouse. Only for a device you trust.")],
 };
 
 const hostName = () => status && status.engine ? status.engine.hostName : t("This PC");
@@ -353,7 +353,7 @@ const hostName = () => status && status.engine ? status.engine.hostName : t("Thi
 function home() {
   if (offline) {
     return [onHost ? hero(t("Orrery is not running"), t("Open it again from the Start menu."))
-      : hero(t("This PC cannot be reached"), t("Check that the PC is on and not asleep, that Orrery runs on it, and that Tailscale is connected on this device."))];
+      : hero(t("Can't reach this PC"), t("Check that the PC is on and not asleep, that Orrery runs on it, and that Tailscale is connected on this device."))];
   }
   if (!status) return [hero(t("Connecting…"), "")];
   const out = [];
@@ -361,7 +361,7 @@ function home() {
     out.push(hero(t("Locked"), t("No device can connect to this PC until you unlock it."), button("Unlock", "", "lock", () => setLock(false))));
   } else if (!status.engine) {
     out.push(hero(t("Streaming is not working"), t(engineText()),
-      startButton(), button("See what is wrong", "quiet", "problems", () => go({ page: "status" }))));
+      startButton(), button("See what's wrong", "quiet", "problems", () => go({ page: "status" }))));
   } else {
     const lock = press("btn danger", "lock", askLock, el("span", "long", t("Disconnect all and lock")), el("span", "short", t("Lock")));
     out.push(hero(t("Ready to connect"), fill("{host} is ready. Open Moonlight on a device to use it.", { host: hostName() }), devices && devices.length ? lock : null));
@@ -378,7 +378,7 @@ function home() {
     const img = el("img");
     img.alt = "";
     img.src = document.getElementById("logo").src;
-    return [...out.slice(1), el("div", "empty", img, el("h1", "", t("Bring this PC to any screen")),
+    return [...out.slice(1), el("div", "empty", img, el("h1", "", t("Use this PC on any screen")),
       el("p", "", t("Start by adding a device. It takes about 3 minutes, and Orrery guides you through it.")),
       button("Add your first device", "", "add", startAdding))];
   }
@@ -432,7 +432,7 @@ function pausedCard(app) {
 
 const deviceCard = d => press("card device" + (d.active ? " lit" : ""), "device " + d.id, () => go({ page: "device", id: d.id }), picture(d.type),
   el("span", "", el("span", "name", d.name), el("br"), el("span", "sub", ...deviceState(d))),
-  el("span", "chip", t("It may: ") + (d.role ? t(roles[d.role][0]) : t("Its own set of permissions"))));
+  el("span", "chip", t("Allowed: ") + (d.role ? t(roles[d.role][0]) : t("Custom permissions"))));
 
 // ended reports whether the time of a guest's device is up.
 const ended = d => !!d.until && new Date(d.until) <= new Date();
@@ -502,8 +502,8 @@ function device() {
     back,
     el("div", "hero", picture(d.type), el("div", "", el("h1", "", d.name), el("p", "sub", ...deviceState(d)),
       d.active && d.active.route && !d.active.route.near ? el("p", "sub", connection(d.active.route)) : null)),
-    el("h2", "", t("What it may do")),
-    options(say("What it may do"), roles, Object.keys(roles), d.role, choose),
+    el("h2", "", t("What it can do")),
+    options(say("What it can do"), roles, Object.keys(roles), d.role, choose),
     el("div", "card", untilRow(d)),
     ...screenSection(d),
     el("h2", "", t("Where it works")),
@@ -534,8 +534,8 @@ const leaving = {
 
 // verdicts are the one-line answers to why a stream is slow.
 const verdicts = {
-  pc: say("It is this PC"),
-  network: say("It is the network"),
+  pc: say("The problem is this PC"),
+  network: say("The problem is the network"),
   device: say("This PC and the network are fine"),
 };
 
@@ -583,7 +583,7 @@ function openDiagnosis(d) {
     const s = found.session;
     return [
       el("h3", "", t(verdicts[found.part])),
-      el("p", "sub", (s.end ? fill("About the stream from {time}", { time: when(s.start) }) : t("About the stream that runs now")) + " · " + quality(s)),
+      el("p", "sub", (s.end ? fill("About the stream from {time}", { time: when(s.start) }) : t("About the current stream")) + " · " + quality(s)),
       s.route ? el("p", "sub", connection(s.route)) : null,
       el("div", "parts", ...found.checks.map(c => el("div", "part",
         el("span", "tick" + (c.level === "ok" ? c.id === "stream.device" ? " unknown" : "" : " bad"), c.level !== "ok" ? "!" : c.id === "stream.device" ? "?" : "✓"),
@@ -603,8 +603,8 @@ function screenSection(d) {
   if (d.screen === undefined) return [el("h2", "", t("While streaming")), el("div", "card", slow, leave, touch, manage)];
   const chosen = d.screen || status.screen;
   return [
-    el("h2", "", t("How it shows this PC")),
-    options(say("How it shows this PC"), screens, Object.keys(screens), chosen, screen => { if (screen !== chosen || !d.screen) change(d, "screen", { screen }); }),
+    el("h2", "", t("How you see this PC on it")),
+    options(say("How you see this PC on it"), screens, Object.keys(screens), chosen, screen => { if (screen !== chosen || !d.screen) change(d, "screen", { screen }); }),
     d.active ? el("p", "sub", t("A change takes effect the next time it connects.")) : null,
     el("div", "card", slow, leave, touch, manage,
       d.type === "pc" && d.role === "pc" && chosen === "extend" ? row(t("See the PC’s other screen"),
@@ -625,7 +625,7 @@ async function change(d, what, body) {
 }
 
 // untilRow says how long a device may connect.
-const untilRow = d => row(t("How long it may connect"),
+const untilRow = d => row(t("How long it can connect"),
   ended(d) ? fill("Its time was up {time}. It cannot connect.", { time: when(d.until) })
     : d.until ? cap(fill("until {time}", { time: when(d.until) })) + "." : t("Always."),
   button(ended(d) ? "Let it in again" : "Change", "quiet", "until", () => chooseUntil(d)));
@@ -642,7 +642,7 @@ function chooseUntil(d) {
   input.value = local(new Date(d.until && !ended(d) ? d.until : Date.now() + 3 * 3600e3));
   const form = el("form", "until", el("label", "field", t("Or until"), input), el("button", "btn", t("Set")));
   form.addEventListener("submit", ev => { ev.preventDefault(); if (input.value) set(new Date(input.value)); });
-  openSheet(fill("How long may {name} connect?", { name: d.name }), () => [
+  openSheet(fill("How long can {name} connect?", { name: d.name }), () => [
     el("p", "sub", t("When the time is up, Orrery disconnects it. It cannot connect again until you let it in.")),
     el("div", "presets", button("2 hours", "quiet", "until 2", hours(2)), button("1 day", "quiet", "until 24", hours(24)),
       button("1 week", "quiet", "until 168", hours(168)), button("Always", "quiet", "until always", () => set(null))),
@@ -726,7 +726,7 @@ function placeStep(to) {
     [button("Back", "quiet", "wizard back", to(1))]);
 }
 
-const installFoot = to => [button("Back", "quiet", "wizard back", to(2)), button("It is installed", "", "wizard next", to(pinPage))];
+const installFoot = to => [button("Back", "quiet", "wizard back", to(2)), button("It's installed", "", "wizard next", to(pinPage))];
 
 function installStep(to) {
   if (adding.type === "tv") {
@@ -777,7 +777,7 @@ function awayInstallStep(to) {
 function guestCard() {
   const d = (devices || []).find(x => x.name === adding.name);
   if (!d || adding.type === "tv") return null;
-  return el("div", "card", row(t("Is it a guest's?"), d.until ? cap(fill("until {time}", { time: when(d.until) })) + "." : t("Set when its access ends. Orrery then disconnects it by itself."),
+  return el("div", "card", row(t("Is this for a guest?"), d.until ? cap(fill("until {time}", { time: when(d.until) })) + "." : t("Choose when its access ends. Orrery then disconnects it automatically."),
     button(d.until ? "Change" : "Set a time", "quiet", "until", () => chooseUntil(d))));
 }
 
@@ -846,7 +846,7 @@ function pinStep(back) {
   const fail = text => { message.textContent = text; message.hidden = !text; };
   let choose = null;
   if (adding.type === "pc") {
-    choose = options(say("What it may do"), roles, ["monitor", "pc"], adding.role, (role, chosen) => {
+    choose = options(say("What it can do"), roles, ["monitor", "pc"], adding.role, (role, chosen) => {
       adding.role = role;
       for (const o of choose.children) o.setAttribute("aria-checked", String(o === chosen));
     });
@@ -904,7 +904,7 @@ function addonSection(d) {
   if (d.type !== "tv" || !addons.addons.length) return [];
   const card = el("div", "card");
   if (!d.address) {
-    card.append(row(t("Connect to this TV"), t("Add-ons can read what the TV can do, or help you clean it up. Needs Android TV or Google TV."),
+    card.append(row(t("Connect to this TV"), t("Add-ons can show you what the TV can do, or help you clean it up. They need Android TV or Google TV."),
       button("Connect", "quiet", "connect", () => openConnect(d))));
   } else {
     card.append(...addons.addons.filter(a => a.targets.some(target => matches(target, d.kind))).map(a => addonView(d, a)),
@@ -992,7 +992,7 @@ function moreView(id, addonID) {
   const changes = Object.values(a.commands).some(c => c.writes);
   return [
     el("div", "", ...buttonCommands(a).map(([name, c]) => row(t(c.title), "", button("Run", "quiet", "run " + name, () => runAddon(d, a, name, c)))),
-      row(t("Stop using it"), changes ? t("Apps it turned off stay off. To turn them back on, do that first.") : "",
+      row(t("Stop using it"), changes ? t("The apps it turned off stay off. If you want them back, turn them on first.") : "",
         button("Turn off", "danger", "off", async () => { if (await setInstalled(d, a, false)) closeSheet(); }))),
     ...outcome(d.id + " " + a.id, run => [facts(run.result, knownFacts(run.result))]),
   ];
@@ -1053,7 +1053,7 @@ function startSteps(id, addonID) {
     steps([
       on ? allowed : allow,
       [t("Copy this and paste it to the AI on your PC, such as Claude Code:"), on ? [copyBox(prompt)] : []],
-      [t("Your AI takes over from here. It asks what you use the TV for and explains its ideas. Each change then shows up on the Devices page, and nothing happens until you approve it.")],
+      [t("Your AI takes it from here. It asks what you use the TV for and explains what it suggests. Each change shows up on the Devices page, and nothing happens until you approve it.")],
     ]),
     on ? el("details", "", el("summary", "", t("My AI cannot run commands")), el("div", "stack",
       el("p", "sub", t("Connect it through MCP instead, with this program and argument:")), copyBox('"' + addons.program + '" mcp'))) : null,
@@ -1254,7 +1254,7 @@ const remoteTexts = {
   off: say("Off. This page only opens on this PC."),
   ready: say("On. You can open this page from anywhere. The connection is encrypted by Tailscale, and only your account can use it."),
   starting: say("Almost there. The first time can take a few minutes."),
-  error: say("There is a problem. Orrery tries again by itself."),
+  error: say("There's a problem. Orrery will keep trying."),
 };
 
 function settings() {
@@ -1306,7 +1306,7 @@ const controlNotes = {
   blocked: say("Windows did not let this through. A permission prompt, the lock screen or a window with administrator rights needs someone at the PC."),
   off: say("This was turned off at the PC. To use it again, turn it on in Orrery's settings there."),
   locked: say("No device can connect to this PC until you unlock it."),
-  elsewhere: say("Another of your devices is being used for this now."),
+  elsewhere: say("Another of your devices is in control right now."),
 };
 
 // controlSend reports whether there was a connection to send event on.
@@ -1580,7 +1580,7 @@ function tailscaleControl() {
   // The browser may have been closed, so signing in can start again.
   b.disabled = doing === "installing";
   const note = doing === "installing" ? t("Installing. This can take a few minutes. If Windows asks for permission, choose Yes.")
-    : doing === "signing in" && tn.installed ? t("Finish signing in in the browser. This page then goes on by itself.") : "";
+    : doing === "signing in" && tn.installed ? t("Finish signing in in your browser. This page will then continue on its own.") : "";
   return el("div", "stack", el("div", "", b), note ? el("p", "sub", note) : null,
     error ? el("p", "fail", sentence(error)) : null, error && !tn.installed ? link("tailscale") : null);
 }
@@ -1621,7 +1621,7 @@ function updateRow() {
       : u.version ? t(!onHost ? "Update it at the PC, because Windows asks for permission there."
         : status.streaming ? "A device is streaming. Update when it is done." : "It takes about a minute. Your devices and settings stay.")
         : versionText(saved && saved.version) + " · " + (u.checked ? fill("This is the newest version. Checked {time}.", { time: when(u.checked) }) : t("Not checked yet."));
-  const buttons = u.version ? [outside("releases", "What is new"), onHost ? button("Update", "", "update", act("install")) : null]
+  const buttons = u.version ? [outside("releases", "What's new"), onHost ? button("Update", "", "update", act("install")) : null]
     : [button("Check now", "quiet", "update", act("check"))];
   for (const b of buttons) if (b && b.dataset.id === "update") b.disabled = working || !!u.version && status.streaming;
   const r = row(u.version ? fill("{name} {version} is ready", { name: "Orrery", version: u.version }) : "Orrery", text, ...buttons);
@@ -1655,7 +1655,7 @@ function softwarePage() {
   if (!saved) setTimeout(loadSettings);
   if (!software) setTimeout(loadSoftware);
   if (!saved || !software) return [back, hero(t("Versions and updates"), t("Checking…"))];
-  return [back, hero(t("Versions and updates"), t("Orrery installs nothing without you, and nothing during a stream.")),
+  return [back, hero(t("Versions and updates"), t("Orrery never installs anything without asking, or while a device is streaming.")),
     el("div", "card",
       status.update ? updateRow() : row("Orrery", versionText(saved.version), outside("releases", "Get the newest version")),
       softwareRow("engine", t("Streaming engine") + (software.engine && software.engine.name ? " · " + software.engine.name : "")),
@@ -1681,7 +1681,7 @@ function softwareRow(id, name) {
           : id === "engine" ? say("Streaming stops for a few minutes. Your devices and settings stay.") : say("Devices away from home lose the connection for a moment."));
     }
     if (id === "engine") {
-      return now + (!p.tested ? t("Orrery leaves the updates of this engine to you.")
+      return now + (!p.tested ? t("You update this engine yourself.")
         : p.tested === p.version ? t("Orrery is tested with this version.") : fill("It is newer than {version}, which Orrery is tested with.", { version: p.tested }));
     }
     return (status.tailnet || {}).backendState === "Running" ? now + t("This is the newest version.") : versionText(p.version);

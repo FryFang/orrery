@@ -1,27 +1,27 @@
 # Questions and answers
 
-Short answers to what people ask about using one PC on every screen.
+Short answers to what people ask about using their PC on other screens.
 
 ## On the TV
 
 ### How do I play my PC's Steam games on the TV?
 
-Stream the PC to the TV. The games stay on the PC and run there. The TV only shows the picture, so it needs no console and no games of its own.
+Stream the PC to the TV. The games stay on the PC and run there. The TV only shows the picture, so you don't need a console or any games on the TV.
 
 1. Install Orrery on your Windows PC.
 2. Install the free app Moonlight from the TV's app store.
 3. In Orrery, choose **Add a device** and enter the 4 digits that the TV shows.
-4. Choose Steam in Moonlight. Steam opens in Big Picture mode, and a gamepad connected to the TV controls it.
+4. Choose Steam in Moonlight. It opens in Big Picture mode, and you play with a gamepad connected to the TV.
 
-Steam has to be installed on the PC.
+You need Steam on the PC.
 
 ### Which TVs work?
 
-Android TV, Google TV and Apple TV, with the Moonlight app from their store. A Google TV stick or an Apple TV box brings it to any other TV with HDMI.
+Android TV, Google TV and Apple TV. Just install Moonlight from the TV's app store. For any other TV with HDMI, plug in a Google TV stick or an Apple TV box.
 
 ### Is streaming fast enough for games?
 
-For most games, yes. A recent graphics card prepares a frame in a few milliseconds, and a good home network adds little. Two things help the most: connect the PC to the router by cable, and turn on the TV's game mode. For competitive shooters, a screen at the PC remains the better choice.
+For most games, yes. A recent graphics card needs only a few milliseconds per frame, and a good home network adds very little. Two things help the most: connect the PC to the router by cable, and turn on the TV's game mode. For competitive shooters, you're still better off sitting at the PC.
 
 ### What can I do when the picture stutters?
 
@@ -31,34 +31,34 @@ Open the device in Orrery and choose **Find out**. Orrery looks at the last stre
 
 ### Can a tablet or an old laptop be a second monitor?
 
-Yes. Install Moonlight on it, add it in Orrery and choose **One more screen**. Windows then treats it as one more monitor beside your own, without a cable.
+Yes. Install Moonlight on it, add it in Orrery and choose **One more screen**. Windows treats it like an extra monitor next to your own, with no cable.
 
 ### How do I use my home PC from somewhere else?
 
-Choose **At home and away** when you install Orrery, or turn it on later in the settings. Your devices then reach the PC through Tailscale, an encrypted private network. You do not open a port on your router.
+Choose **At home and away** when you install Orrery, or turn it on later in the settings. Your devices then reach the PC through Tailscale, an encrypted private network. You don't have to open any ports on your router.
 
-The PC has to be on and awake. Orrery can keep it awake, but it cannot wake a PC that sleeps.
+The PC has to be on and awake. Orrery can keep it awake, but it can't wake a PC that's already asleep.
 
 ### Can a friend use my PC on their TV?
 
-Yes. Share the PC with their own Tailscale account, which reaches this PC and nothing else of yours. Orrery shows the steps. Give their TV only a gamepad, and choose the day on which the access ends.
+Yes. Share the PC with their own Tailscale account. They can reach this PC and none of your other devices. Orrery walks you through it. You can allow just a gamepad, and pick the day their access ends.
 
 ### Can my phone be the keyboard and mouse of the PC?
 
-Yes. Allow it once in Orrery on the PC. Orrery's page on the phone then has a touchpad, a keyboard and dictation, which is handy when the PC's picture is on the TV. The PC shows who is in control and can stop it at any time.
+Yes. Allow it once in Orrery on the PC. Orrery's page on your phone then gives you a touchpad, a keyboard and dictation, which is handy when the PC's picture is on the TV. The PC shows who is in control and can stop it at any time.
 
 ## A slow TV, and AI
 
 ### Why is my Google TV slow, and what helps?
 
-Many TVs have little memory, and apps that came with them start by themselves and fill it. Turning off the ones you never use helps the most. A restart and more free storage help too.
+Many TVs don't have much memory, and the preinstalled apps start on their own and fill it up. Turning off the ones you never use helps the most. Restarting the TV and freeing up storage help too.
 
 Orrery reads the TV's memory, storage and apps, and your AI explains which of them you can do without.
 
 ### How do I clean up a Google TV with Claude Code?
 
 1. Turn on USB debugging on the TV. Orrery shows where to find it.
-2. Open the TV in Orrery, choose **Connect** and accept the question on the TV.
+2. Open the TV in Orrery, choose **Connect**, then choose Allow on the TV.
 3. Install the add-on **Clear out a TV** and choose **Hand it to your AI**.
 4. Tell Claude Code what you use the TV for. It explains every other app and asks Orrery to turn off the ones you can do without.
 5. Approve the request in Orrery. It lists the exact names, at most 10 at a time.
@@ -67,19 +67,19 @@ After each round, Claude Code checks that the home screen and the keyboard still
 
 ### Can this break my TV?
 
-It is made to be undone. Apps are turned off, not deleted, and Orrery can turn each one back on. The TV is not rooted. Orrery refuses to turn off what the TV needs to work, such as its home screen and keyboard, and nothing changes before you approve it.
+Every step can be undone. Apps are turned off, not deleted, and Orrery can turn each one back on. The TV is not rooted. Orrery refuses to turn off what the TV needs to work, such as its home screen and keyboard, and nothing changes until you approve it.
 
 ### Which AI can I use?
 
-Claude Code, or any other AI that supports the Model Context Protocol (MCP). It runs on your PC under your own account. Orrery itself contains no AI and sends nothing to one.
+Claude Code, or any other AI that supports the Model Context Protocol (MCP). It runs on your PC under your own account. Orrery doesn't include an AI, and it doesn't send anything to one.
 
 ## Choosing
 
 ### How is Orrery different from Moonlight and Sunshine?
 
-It builds on them. Moonlight is the app on each screen. Vibepollo, a relative of Sunshine, is the engine on the PC. Orrery sets them up and adds what is missing for a whole home: rights and end dates for each device, a page for your phone, the connection from other places, a diagnosis for slow streams, and add-ons for your AI.
+It builds on them. Moonlight is the app on each screen. Vibepollo, a relative of Sunshine, is the engine on the PC. Orrery sets them up for you and adds what you want once you have several devices: permissions and end dates for each one, a page on your phone, access from outside your home, help when a stream stutters, and add-ons for your AI.
 
-If you enjoy setting up Sunshine by hand and have one screen, you do not need Orrery.
+If you like setting up Sunshine yourself and only have one screen, you don't need Orrery.
 
 ### Orrery, Steam Link, Parsec or Chrome Remote Desktop?
 
@@ -91,7 +91,7 @@ It depends on the screen and on what you do there.
 | App for iPhone and iPad | yes | yes | none | yes |
 | Works in a browser | no | no | yes | yes |
 | Price | free, open source | free | free for personal use, more with a subscription | free |
-| Best for | a whole home of screens, and the AI that looks after them | Steam games only | working from another computer | quick help on someone's computer |
+| Best for | several screens at home, plus an AI that can clean up the TV | Steam games only | working from another computer | quick help on someone's computer |
 
 From the makers' own pages, December 2026.
 
@@ -99,13 +99,13 @@ From the makers' own pages, December 2026.
 
 - Your main computer runs macOS or Linux. Orrery needs a Windows PC.
 - You want to connect from a browser without installing an app.
-- You need to copy files or the clipboard between the computers. Orrery leaves that out on purpose.
+- You need to copy files or share a clipboard between computers. Orrery leaves that out on purpose, for security.
 
 ## Privacy, price and the PC
 
 ### Does my picture go through someone else's server?
 
-At home, no. It goes from the PC to the screen over your own network. From elsewhere, Tailscale connects the two directly wherever it can. Some networks do not allow that, and the picture then passes through a Tailscale server, encrypted, so that nobody there can see it. Orrery shows which of the two it is. It has no servers, no account and no telemetry.
+At home, no. It goes from the PC to the screen over your own network. Away from home, Tailscale connects the two directly whenever it can. Some networks don't allow that. The picture then passes through a Tailscale server, but it's encrypted, so nobody there can see it. Orrery shows you which of the two it is. Orrery itself has no servers, no accounts and no telemetry.
 
 ### What does it cost?
 
@@ -117,4 +117,4 @@ Windows 10 or 11, 64-bit, and a graphics card with a video encoder, which nearly
 
 ### I already use Sunshine, Apollo or Vibepollo. What happens to it?
 
-Orrery keeps it, with all devices that are paired. You can go on using it as before.
+Orrery keeps it, along with all your paired devices. You can go on using it as before.

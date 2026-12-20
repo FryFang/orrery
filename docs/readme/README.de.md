@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Ein PC. Jeder Bildschirm. Und eine KI, die sich darum kümmert.</b></p>
+<p align="center"><b>Dein PC auf dem Sofa, oder wo du gerade bist. Fernseher lahm? Die KI räumt ihn auf.</b></p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Lass die Leistung in einem Studio PC und schick sein Bild überallhin: auf den Fernseher im Wohnzimmer, das Tablet auf dem Sofa, den Laptop fürs mobile Arbeiten, das Handy in deiner Hand. Wie ein HDMI-Kabel, das durch Wände und quer durch Städte reicht.
+Spiele, Programme und Dateien bleiben auf einem Studio PC. Du öffnest ihn auf dem Fernseher im Wohnzimmer, dem Tablet auf dem Sofa, dem Laptop fürs mobile Arbeiten oder dem Handy in deiner Hand. Wie ein sehr langes HDMI-Kabel, das auch unterwegs noch bis zu dir reicht.
 
-Der Studio PC ist dein stärkster Windows-Computer. Die KI darauf kümmert sich auch um die Geräte, mit denen er verbunden ist, etwa um einen Google TV, der langsam geworden ist.
+Der Studio PC ist dein stärkster Windows-Computer. Die KI darauf kann auch einen Google TV aufräumen, der langsam geworden ist.
 
 <p align="center"><img src="../../docs/images/screens.de.svg" alt="Der Studio PC und sein Bild auf Bildschirmen zu Hause, beim mobilen Arbeiten, in einer anderen Wohnung und auf einem Handy"></p>
 
@@ -29,16 +29,16 @@ Der Studio PC ist dein stärkster Windows-Computer. Die KI darauf kümmert sich 
 
 | Beispiel | Was passiert |
 | --- | --- |
-| **Mach den Fernseher zur Spielkonsole** | Wähle am Fernseher Steam, und die Spiele auf deinem Studio PC öffnen sich im Big-Picture-Modus. Gamepad nehmen und losspielen. Der Fernseher braucht nur die kostenlose App Moonlight. |
+| **Spiel deine PC-Spiele am Fernseher** | Wähle am Fernseher Steam, und deine Spiele öffnen sich im Big-Picture-Modus. Gamepad nehmen und losspielen. |
 | **Mach ein Tablet zum Monitor** | Auf den Schreibtisch stellen, ganz ohne Kabel. Ein alter Laptop geht auch. |
-| **Mit leichtem Gepäck** | Nimm einen dünnen Laptop mit und arbeite mit Grafikkarte, Programmen und Dateien des Studio PC. |
-| **Lade Freunde ein** | Auch der Fernseher bei einem Freund kann mitmachen. Erlaube nur ein Gamepad, und lass den Zugang am Sonntag enden. |
+| **Lass den schweren Laptop zu Hause** | Nimm einen dünnen Laptop mit und arbeite mit Grafikkarte, Programmen und Dateien des Studio PC. |
+| **Lass Freunde mitspielen** | Sie verbinden sich vom Fernseher bei sich zu Hause. Wenn du willst, erlaubst du nur ein Gamepad und lässt den Zugang am Sonntag enden. |
 | **Frag, was den Fernseher bremst** | Die KI auf dem Studio PC prüft Arbeitsspeicher, Speicherplatz und Apps und nennt dir die Ursache. |
-| **[Hol dir deinen Google TV zurück](#frühjahrsputz-für-deinen-google-tv-mit-claude-code)** | Die KI findet die mitgelieferten Apps, die du nie öffnest, und schaltet sie ab, sobald du zustimmst. Das Ergebnis: ein aufgeräumter Startbildschirm, freier Speicher und ein Android TV nur mit dem, was du nutzt. |
+| **[Schalte Apps ab, die du nie wolltest](#frühjahrsputz-für-deinen-google-tv-mit-claude-code)** | Die KI findet die mitgelieferten Apps auf deinem Google TV, die du nie öffnest, und schaltet sie ab, sobald du zustimmst. Das schafft freien Speicher, und es bleibt nur, was du nutzt. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
-  <img src="../../docs/images/home-light.webp" alt="Die Geräteliste von Orrery">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.de.webp">
+  <img src="../../docs/images/home-light.de.webp" alt="Die Geräteliste von Orrery">
 </picture>
 
 ## Zu Hause oder unterwegs, derselbe PC
@@ -49,17 +49,17 @@ Bis zu 4K mit 120 Bildern pro Sekunde und HDR.
 - **Unterwegs über das Internet.** Verschlüsselt von Tailscale, ohne einen Port am Router zu öffnen.
 - **Die Anzeige, die du willst.** Übernimm das Bild des PCs, spiegle es oder füge einen Bildschirm hinzu. Nach dem Trennen ist der Desktop wie zuvor.
 - **Rechte für jeden Bildschirm.** Nur sehen, Gamepad, Touch oder volle Kontrolle, auf Wunsch mit Enddatum.
-- **Dein Handy hat das Sagen.** Sieh jedes Gerät, sperre den PC oder nutze das Handy als Touchpad und Tastatur.
+- **Vom Handy aus verwalten.** Sieh jedes Gerät, sperre den PC oder nutze das Handy als Touchpad und Tastatur.
 - **Läuft mit dem, was du hast.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS und Linux.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
-    <img src="../../docs/images/device-light.webp" width="560" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.de.webp">
+    <img src="../../docs/images/device-light.de.webp" width="560" alt="Die Seite eines Geräts mit Rechten und Anzeigemodus">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
-    <img src="../../docs/images/touchpad-light.webp" width="213" alt="Das Handy als Touchpad und Tastatur">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.de.webp">
+    <img src="../../docs/images/touchpad-light.de.webp" width="213" alt="Das Handy als Touchpad und Tastatur">
   </picture>
 </p>
 
@@ -89,9 +89,9 @@ Deine Grafikkarte hat einen eigenen Video-Encoder, der jedes Bild komprimiert un
 
 Innerhalb einer Generation komprimiert eine kleine Karte fast so schnell wie eine große. Netzwerk und Bildschirm haben ihre eigene Verzögerung. Ist ein Stream langsam, sagt dir Orrery, ob es am PC, am Netzwerk oder am Gerät liegt. Kein Server speichert oder wandelt das Bild unterwegs um.
 
-## Die KI auf dem Studio PC kümmert sich auch um deine Geräte
+## Die KI auf deinem PC bringt auch den Fernseher in Ordnung
 
-Claude Code läuft auf dem Studio PC. Sprich dort mit der KI oder von jedem verbundenen Bildschirm aus. Mit Add-ons versteht sie das System eines Geräts und kann es anpassen. Android ist dafür offen genug, ganz ohne Root. Jede Änderung wartet auf dein Ja.
+Claude Code läuft auf dem Studio PC. Du nutzt es dort oder von jedem verbundenen Bildschirm aus. Mit einem Add-on kann es das System eines Geräts ansehen und ändern. Android-Geräte brauchen kein Root. Geändert wird erst etwas, wenn du es genehmigst.
 
 Eine andere KI geht auch, wenn sie das Model Context Protocol (MCP) unterstützt.
 
@@ -103,23 +103,23 @@ Viele Fernseher kommen voll mit Dingen, um die du nie gebeten hast: Shops, Demos
 
 Oder wähle in Orrery **Deiner KI übergeben**.
 
-1. **Sie macht Inventur.** Arbeitsspeicher, Speicherplatz und jede installierte App.
+1. **Sie sieht sich den Fernseher an.** Arbeitsspeicher, Speicherplatz und jede installierte App.
 2. **Sie fragt, was du nutzt.** Was du nutzt, bleibt. Bei allem anderen erklärt sie, was die App tut und was dir fehlen würde.
-3. **Du sagst Ja.** Höchstens 10 Apps auf einmal, jede mit Namen.
-4. **Sie prüft, ob alles läuft.** Startbildschirm, Tastatur und Moonlight müssen funktionieren, bevor es weitergeht.
+3. **Du genehmigst die Liste.** Höchstens 10 Apps auf einmal, jede mit Namen.
+4. **Sie prüft, ob noch alles läuft.** Startbildschirm, Tastatur und Streaming müssen funktionieren, bevor es weitergeht.
 
-Was bleibt: ein aufgeräumter Startbildschirm, freier Speicher und die Apps, die du gewählt hast. Die anderen sind abgeschaltet, nicht gelöscht, und jede kann zurückkommen.
+Am Ende hast du mehr freien Speicher und nur die Apps, die du gewählt hast. Die anderen sind abgeschaltet, nicht gelöscht. Du kannst jede davon zurückholen.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
-    <img src="../../docs/images/addons-light.webp" width="720" alt="Der Bericht eines Fernsehers mit wenig freiem Speicher und das Add-on, das ihn aufräumt">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.de.webp">
+    <img src="../../docs/images/addons-light.de.webp" width="720" alt="Der Bericht eines Fernsehers mit wenig freiem Speicher und das Add-on, das ihn aufräumt">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
-    <img src="../../docs/images/approve-light.webp" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.de.webp">
+    <img src="../../docs/images/approve-light.de.webp" width="720" alt="Eine Änderung, die die KI anfragt, wartet auf Genehmigung">
   </picture>
 </p>
 
@@ -132,7 +132,7 @@ Was bleibt: ein aufgeräumter Startbildschirm, freier Speicher und die Apps, die
 
 Wie du selbst eines entwickelst, steht im [Add-on-Protokoll](../../sdk/PROTOCOL.md).
 
-## Was dahintersteckt
+## So funktioniert es
 
 Du öffnest nur Orrery. Es installiert die Teile auf dem Studio PC, bietet ihre Updates an und führt dich durch jedes Gerät.
 

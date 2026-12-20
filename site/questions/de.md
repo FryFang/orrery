@@ -91,7 +91,7 @@ Das hängt vom Bildschirm ab und davon, was du dort tust.
 | App für iPhone und iPad | ja | ja | keine | ja |
 | Läuft im Browser | nein | nein | ja | ja |
 | Preis | kostenlos, Open Source | kostenlos | privat kostenlos, mehr im Abo | kostenlos |
-| Am besten für | ein Zuhause voller Bildschirme und die KI, die sich darum kümmert | nur Steam-Spiele | Arbeiten von einem anderen Computer aus | schnelle Hilfe am Computer anderer |
+| Am besten für | mehrere Bildschirme zu Hause und eine KI, die den Fernseher aufräumt | nur Steam-Spiele | Arbeiten von einem anderen Computer aus | schnelle Hilfe am Computer anderer |
 
 Nach den Seiten der Hersteller, Dezember 2026.
 

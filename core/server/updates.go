@@ -39,7 +39,7 @@ const (
 )
 
 var (
-	errUpdateBusy      = errors.New("an update is already on its way")
+	errUpdateBusy      = errors.New("an update is already running")
 	errUpdateStreaming = errors.New("a device is streaming. Update when it is done")
 	errNoUpdate        = errors.New("there is no update to install")
 )

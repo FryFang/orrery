@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Un PC. Tous les écrans. Et une IA qui s’en occupe.</b></p>
+<p align="center"><b>Votre PC depuis le canapé, ou d’où vous voulez. La télé rame ? L’IA y fait le ménage.</b></p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Gardez la puissance dans un seul Studio PC et envoyez son image partout : la télé du salon, la tablette du canapé, le portable du télétravail, le téléphone dans votre main. Comme un câble HDMI qui traverse les murs et les villes.
+Vos jeux, vos logiciels et vos fichiers restent sur un seul Studio PC. Vous l’ouvrez sur la télé du salon, la tablette du canapé, le portable du télétravail ou le téléphone que vous avez en main. Comme un très long câble HDMI, qui vous suit même hors de chez vous.
 
-Le Studio PC, c’est votre ordinateur Windows le plus puissant. Son IA s’occupe aussi des appareils auxquels il se connecte, par exemple d’une Google TV devenue lente.
+Le Studio PC, c’est votre ordinateur Windows le plus puissant. Son IA peut aussi faire le ménage dans une Google TV devenue lente.
 
 <p align="center"><img src="../../docs/images/screens.fr.svg" alt="Le Studio PC, avec son image sur des écrans à la maison, en télétravail, dans une autre maison et sur un téléphone"></p>
 
@@ -29,16 +29,16 @@ Le Studio PC, c’est votre ordinateur Windows le plus puissant. Son IA s’occu
 
 | Exemple | Ce qui se passe |
 | --- | --- |
-| **Faites de la télé une console de jeux** | Choisissez Steam sur la télé, et les jeux de votre Studio PC s’ouvrent en mode Big Picture. Prenez une manette et jouez. La télé n’a besoin que de Moonlight, une application gratuite. |
+| **Jouez à vos jeux PC sur la télé** | Choisissez Steam sur la télé, et vos jeux s’ouvrent en mode Big Picture. Prenez une manette et jouez. |
 | **Faites d’une tablette un moniteur** | Posez-la sur le bureau, sans câble. Un vieux portable convient aussi. |
-| **Voyagez léger** | Emportez un portable fin et travaillez avec la carte graphique, les programmes et les fichiers du Studio PC. |
-| **Invitez un ami** | La télé chez un ami peut se joindre à vous. Autorisez seulement une manette, et laissez l’accès expirer dimanche. |
+| **Laissez le gros portable à la maison** | Emportez un portable fin et travaillez avec la carte graphique, les programmes et les fichiers du Studio PC. |
+| **Faites jouer un ami** | Il se connecte depuis la télé de chez lui. Vous pouvez n’autoriser qu’une manette, et fixer la fin de l’accès à dimanche. |
 | **Demandez ce qui ralentit votre télé** | L’IA du Studio PC vérifie sa mémoire, son stockage et ses applications, puis vous dit d’où cela vient. |
-| **[Reprenez la main sur votre Google TV](#grand-ménage-de-votre-google-tv-avec-claude-code)** | L’IA repère les applications préinstallées que vous n’ouvrez jamais et les désactive quand vous dites oui. Vous obtenez un écran d’accueil net, de la mémoire libre et une Android TV avec seulement ce que vous utilisez. |
+| **[Désactivez les applis que vous n’avez jamais demandées](#grand-ménage-de-votre-google-tv-avec-claude-code)** | L’IA repère les applications livrées avec votre Google TV que vous n’ouvrez jamais, et les désactive si vous êtes d’accord. La mémoire se libère, et il ne reste que ce que vous utilisez. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
-  <img src="../../docs/images/home-light.webp" alt="La liste des appareils d’Orrery">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.fr.webp">
+  <img src="../../docs/images/home-light.fr.webp" alt="La liste des appareils d’Orrery">
 </picture>
 
 ## Chez vous ou ailleurs, le même PC
@@ -49,17 +49,17 @@ Jusqu’à 4K à 120 images par seconde, avec HDR.
 - **Ailleurs, par internet.** Chiffré par Tailscale, sans ouvrir de port sur votre routeur.
 - **L’affichage que vous voulez.** Reprenez l’image du PC, dupliquez-la ou ajoutez un écran. À la déconnexion, le bureau du PC est comme avant.
 - **Des droits pour chaque écran.** Voir seulement, manette, tactile ou contrôle total, avec une date de fin si vous voulez.
-- **Votre téléphone a la main.** Voyez chaque appareil, verrouillez le PC ou utilisez le téléphone comme pavé tactile et clavier.
+- **Gérez tout depuis votre téléphone.** Voyez chaque appareil, verrouillez le PC ou utilisez le téléphone comme pavé tactile et clavier.
 - **Compatible avec ce que vous avez.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS et Linux.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
-    <img src="../../docs/images/device-light.webp" width="560" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.fr.webp">
+    <img src="../../docs/images/device-light.fr.webp" width="560" alt="La page d’un appareil, avec ses autorisations et son mode d’affichage">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
-    <img src="../../docs/images/touchpad-light.webp" width="213" alt="Le téléphone comme pavé tactile et clavier">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.fr.webp">
+    <img src="../../docs/images/touchpad-light.fr.webp" width="213" alt="Le téléphone comme pavé tactile et clavier">
   </picture>
 </p>
 
@@ -89,9 +89,9 @@ Votre carte graphique a son propre encodeur vidéo, qui compresse chaque image e
 
 Dans une même génération, une petite carte compresse presque aussi vite qu’une grande. Le réseau et l’écran ajoutent leur propre délai. Quand un streaming ralentit, Orrery vous dit si cela vient du PC, du réseau ou de l’appareil. Aucun serveur ne stocke ni ne convertit l’image en chemin.
 
-## L’IA du Studio PC s’occupe aussi de vos appareils
+## L’IA de votre PC peut aussi remettre la télé en ordre
 
-Claude Code tourne sur le Studio PC. Parlez-lui sur place ou depuis n’importe quel écran connecté. Avec des modules, elle comprend le système d’un appareil et peut l’ajuster. Android est assez ouvert pour cela, sans root. Chaque changement attend votre oui.
+Claude Code tourne sur le Studio PC. Utilisez-le sur place ou depuis n’importe quel écran connecté. Avec un module, il peut examiner le système d’un appareil et le modifier. Les appareils Android n’ont pas besoin de root. Rien ne change sans votre accord.
 
 Une autre IA convient aussi, si elle prend en charge le Model Context Protocol (MCP).
 
@@ -103,23 +103,23 @@ Beaucoup de télés arrivent pleines de choses que vous n’avez jamais demandé
 
 Ou choisissez **Confier à votre IA** dans Orrery.
 
-1. **Elle fait l’inventaire.** Mémoire, stockage et toutes les applications installées.
+1. **Elle examine la télé.** Mémoire, stockage et toutes les applications installées.
 2. **Elle demande ce que vous utilisez.** Ce que vous utilisez reste. Pour le reste, elle explique à quoi sert chaque application et ce que vous perdriez.
-3. **Vous dites oui.** Au plus 10 applications à la fois, chacune avec son nom.
-4. **Elle vérifie que tout va bien.** L’écran d’accueil, le clavier et Moonlight doivent fonctionner avant de continuer.
+3. **Vous approuvez la liste.** Au plus 10 applications à la fois, chacune avec son nom.
+4. **Elle vérifie que tout marche encore.** L’écran d’accueil, le clavier et le streaming doivent fonctionner avant de continuer.
 
-Il reste un écran d’accueil net, de la mémoire libre et les applications que vous avez choisies. Les autres sont désactivées, pas supprimées, et chacune peut revenir.
+Au final, vous avez plus de mémoire libre et seulement les applications que vous avez choisies. Les autres sont désactivées, pas supprimées : vous pouvez toutes les rétablir.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
-    <img src="../../docs/images/addons-light.webp" width="720" alt="Le rapport d’une télé avec peu de mémoire libre, et le module qui la nettoie">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.fr.webp">
+    <img src="../../docs/images/addons-light.fr.webp" width="720" alt="Le rapport d’une télé avec peu de mémoire libre, et le module qui la nettoie">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
-    <img src="../../docs/images/approve-light.webp" width="720" alt="Un changement demandé par l’IA, en attente d’approbation">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.fr.webp">
+    <img src="../../docs/images/approve-light.fr.webp" width="720" alt="Un changement demandé par l’IA, en attente d’approbation">
   </picture>
 </p>
 
@@ -132,7 +132,7 @@ Il reste un écran d’accueil net, de la mémoire libre et les applications que
 
 Pour en créer un, consultez le [protocole des modules](../../sdk/PROTOCOL.md).
 
-## Ce qu’il y a derrière
+## Comment ça marche
 
 Vous n’ouvrez qu’Orrery. Il installe les éléments sur le Studio PC, propose leurs mises à jour et vous guide pour chaque appareil.
 

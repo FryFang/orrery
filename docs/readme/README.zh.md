@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>一台主机，每一块屏幕。还有一个替你打理它们的 AI。</b></p>
+<p align="center"><b>家里那台好电脑，在哪儿都能用。电视卡了，也能叫 AI 来收拾。</b></p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <b>简体中文</b> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-把性能留在一台 Studio PC 上，把画面送到任何地方：客厅的电视、沙发上的平板、远程办公用的笔记本、手里的手机。就像接了一根 HDMI 线，只是这根线能穿过墙，也能穿过城市。
+游戏、软件和文件都放在一台 Studio PC 上。客厅的电视、沙发上的平板、远程办公的笔记本、手里的手机，打开就能用它。就像从这台电脑上拉出一根特别长的 HDMI 线，人不在家也够得着。
 
-Studio PC 就是你那台最强的 Windows 电脑。上面的 AI 还能照看它连接的设备，比如让一台越用越卡的 Google TV 重新变得轻快。
+Studio PC 就是你手上最好的那台 Windows 电脑。Google TV 用久了变卡，也可以让电脑上的 AI 帮忙清理。
 
 <p align="center"><img src="../../docs/images/screens.zh.svg" alt="Studio PC，画面出现在家里、另一个家、手机和远程办公用的电脑上"></p>
 
@@ -29,37 +29,37 @@ Studio PC 就是你那台最强的 Windows 电脑。上面的 AI 还能照看它
 
 | 例子 | 效果 |
 | --- | --- |
-| **电视就是你的游戏机** | 在电视上选 Steam，Studio PC 里的游戏库就以大屏幕模式打开，拿起手柄就能玩。电视上只要装一个免费的 Moonlight。 |
-| **平板就是第二块显示器** | 放在桌边就能用，不用接线。旧笔记本也行。 |
-| **轻装出门** | 带一台轻薄本，用的是 Studio PC 的显卡、软件和文件。 |
-| **叫上朋友** | 朋友家的电视也能连进来。只给手柄权限，周日自动到期。 |
-| **问一句，就知道电视为什么卡** | Studio PC 上的 AI 检查它的内存、存储和应用，直接告诉你原因。 |
-| **[让 Google TV 重新听你的](#用-claude-code-给-google-tv-做一次大扫除)** | AI 找出你从来不开的自带应用，等你同意后关掉。桌面清爽，内存空出来，这台安卓电视上只留你要用的。 |
+| **在电视上玩电脑里的游戏** | 在电视上选 Steam，游戏库就会以大屏幕模式打开，拿起手柄就能玩。 |
+| **平板当第二块显示器** | 放在桌边就能用，不用接线。旧笔记本也行。 |
+| **出门不用背重电脑** | 带台轻薄本就行，显卡、软件、文件都用家里 Studio PC 上的。 |
+| **让朋友也来玩** | 朋友在自己家的电视上就能连进来。可以只让对方用手柄，再设成周日到期。 |
+| **电视卡，先问问 AI** | Studio PC 上的 AI 会查电视的内存、存储和应用，告诉你卡在哪儿。 |
+| **[关掉电视自带的那堆应用](#用-claude-code-给-google-tv-做一次大扫除)** | AI 会找出 Google TV 上那些你从来不开的自带应用，你同意了它才关。内存空出来，只剩你要用的。 |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
-  <img src="../../docs/images/home-light.webp" alt="Orrery 的设备列表">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.zh.webp">
+  <img src="../../docs/images/home-light.zh.webp" alt="Orrery 的设备列表">
 </picture>
 
-## 家里家外，都是同一台主机
+## 在家、在外面，用的都是同一台电脑
 
 最高 4K 120 帧，支持 HDR。
 
 - **在家，走局域网**：Wi-Fi 或网线都行，画面不出家门。
-- **出门，走互联网**：由 Tailscale 全程加密，路由器不用开任何端口。
-- **显示方式随你选**：接管主机画面、同步显示，或者多出一块屏幕。断开后，主机的桌面恢复原样。
-- **权限按屏幕给**：只看、手柄、触控或完全控制，还能设到期时间。
-- **手机随时接管**：查看每台设备，锁定主机，或者直接当触控板和键盘。
+- **在外面，走互联网**：由 Tailscale 加密，不用在路由器上开端口。
+- **三种显示方式**：只用这块屏幕、和电脑一样，或者多一块屏幕。断开后，电脑的屏幕会恢复原样。
+- **每台设备单独设权限**：只看画面、用手柄、能点按，或者完全控制，还能设到期时间。
+- **用手机就能管**：看有哪些设备连着，锁定电脑，或者把手机当触控板和键盘。
 - **你手上的设备大多能用**：Android TV、Google TV、Apple TV、iOS、Android、Windows、macOS 和 Linux。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
-    <img src="../../docs/images/device-light.webp" width="560" alt="设备页面：权限和显示方式">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.zh.webp">
+    <img src="../../docs/images/device-light.zh.webp" width="560" alt="设备页面：权限和显示方式">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
-    <img src="../../docs/images/touchpad-light.webp" width="213" alt="手机当触控板和键盘">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.zh.webp">
+    <img src="../../docs/images/touchpad-light.zh.webp" width="213" alt="手机当触控板和键盘">
   </picture>
 </p>
 
@@ -77,9 +77,9 @@ Studio PC 就是你那台最强的 Windows 电脑。上面的 AI 还能照看它
 
 </details>
 
-### 有多快
+### 速度怎么样
 
-显卡里有专门的视频编码器，压缩好每一帧就直接送到屏幕上。120 帧时，每一帧有 8.3 毫秒可用。压缩一帧 4K 画面，大约需要：
+显卡里有专门压缩视频的硬件，每一帧压好就直接发给屏幕。要跑 120 帧，每帧最多只有 8.3 毫秒。压一帧 4K 画面大约要：
 
 | 显卡 | 压缩一帧 4K | 适合 |
 | --- | --- | --- |
@@ -87,39 +87,39 @@ Studio PC 就是你那台最强的 Windows 电脑。上面的 AI 还能照看它
 | RTX 3060 | 4–5 毫秒 | 4K 120 帧 |
 | GTX 1060 | 7–8 毫秒 | 4K 60 帧或 1440p 120 帧 |
 
-同一代显卡，入门型号和旗舰的编码速度差不多。网络和屏幕还会带来各自的延迟。串流变慢时，Orrery 会告诉你问题出在主机、网络还是设备。画面中途不经过任何存储或转换它的服务器。
+同一代的显卡，低端和高端在这件事上差不多快。网络和屏幕也会有一点延迟。要是卡了，Orrery 会告诉你是电脑、网络还是设备的问题。画面传输途中不会被任何服务器保存或转码。
 
-## Studio PC 上的 AI，也能照看你的设备
+## 电脑上的 AI，也能帮你收拾电视
 
-Claude Code 运行在 Studio PC 上。坐在电脑前，或者从任何一块连接的屏幕上，都能跟它说话。有了 Add-on，它能看懂设备的系统，也能动手调整。安卓足够开放，不需要 root。每一处改动，都等你点头。
+Claude Code 装在 Studio PC 上，坐在电脑前能用，在任何一块连着的屏幕上也能用。装了 Add-on，它就能查看设备的系统，也能动手改。安卓设备不用 root。每次改动都要你先批准。
 
 也可以换成别的 AI，只要它支持 MCP（Model Context Protocol）。
 
 ### 用 Claude Code 给 Google TV 做一次大扫除
 
-很多电视一买回来就装满了你没要过的东西：商店、演示、试用软件。它们自己启动，占着本来就不多的内存。连上电视，说一句话：
+很多电视买回来就带着一堆你没要过的东西：各种商店、演示程序、试用软件。它们会自己启动，把本来就不大的内存占满。连上电视，跟 AI 说一句：
 
 > 请用 Orrery 帮我清理电视。
 
 也可以在 Orrery 里点「交给你的 AI」。
 
-1. **先摸清情况**：看内存、存储和装了哪些应用。
-2. **问你平时用什么**：你用的，一个不动。其余的，先讲清楚是什么、关掉会少什么。
-3. **你点头才动手**：一次最多 10 个，名单列得清清楚楚。
-4. **每一轮都检查**：主屏幕、键盘和 Moonlight 都正常，才继续下一轮。
+1. **先看看电视的情况**：内存和存储还剩多少，装了哪些应用。
+2. **问你平时用什么**：你在用的都留着。其他的，它会告诉你是干什么的，关了会少什么。
+3. **你批准了才关**：一次最多 10 个，每个都写明名字。
+4. **关完检查一遍**：主屏幕、键盘和串流都正常，才会接着关下一批。
 
-最后留下的，是清爽的桌面、空出来的内存，和你自己选的应用。其余的只是关闭，没有删除，想要哪个随时能恢复。
+最后电视上只剩你自己选的应用，内存也宽裕了。其他的只是关掉，没有删，想用哪个随时能开回来。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
-    <img src="../../docs/images/addons-light.webp" width="720" alt="一台内存所剩不多的电视的报告，以及清理它的 Add-on">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.zh.webp">
+    <img src="../../docs/images/addons-light.zh.webp" width="720" alt="一台内存所剩不多的电视的报告，以及清理它的 Add-on">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
-    <img src="../../docs/images/approve-light.webp" width="720" alt="AI 申请的一项修改，等待批准">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.zh.webp">
+    <img src="../../docs/images/approve-light.zh.webp" width="720" alt="AI 申请的一项修改，等待批准">
   </picture>
 </p>
 
@@ -132,9 +132,9 @@ Claude Code 运行在 Studio PC 上。坐在电脑前，或者从任何一块连
 
 想为任何平台开发一个，请看 [Add-on 协议](../../sdk/PROTOCOL.md)。
 
-## 背后的结构
+## 它是怎么工作的
 
-你只需要打开 Orrery。它在 Studio PC 上装好各个部分，有新版时提供更新，再一步步带你连上每台设备。
+平时只用打开 Orrery。要用到的软件，它会在 Studio PC 上装好，有新版会提醒你，添加设备时也会一步步教你。
 
 <p align="center"><img src="../../docs/images/parts.zh.svg" alt="Studio PC 上的 Orrery 把串流引擎、你的 AI、局域网、Tailscale 和每台设备上的 Moonlight 串在一起"></p>
 

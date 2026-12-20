@@ -38,7 +38,7 @@
   <rect class="frame" x="408" y="216" width="158" height="104" rx="8"/><use href="#windows" x="414" y="222" width="146" height="92"/>
   <path class="stand" d="M487 320v18M458 338h58"/>
   <rect class="frame" x="582" y="208" width="50" height="132" rx="8"/><circle class="light" cx="607" cy="230" r="5"/><path class="vent" d="M596 258h22M596 270h22M596 282h22"/>
-  <text class="name" x="519" y="376">Studio PC</text><text class="with" x="519" y="400">你的主機，執行 Orrery</text>
+  <text class="name" x="519" y="376">Studio PC</text><text class="with" x="519" y="400">你的電腦，執行 Orrery</text>
 
   <rect class="frame" x="64" y="98" width="182" height="106" rx="8"/><use href="#windows" x="70" y="104" width="170" height="94"/><path class="stand" d="M98 204l-8 12M212 204l8 12"/><text class="name" x="155" y="236">電視</text>
   <rect class="frame" x="84" y="258" width="142" height="98" rx="12"/><use href="#windows" x="93" y="267" width="124" height="80"/><text class="name" x="155" y="382">平板</text>

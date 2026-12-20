@@ -91,7 +91,7 @@ Cela dépend de l’écran et de ce que vous y faites.
 | Application pour iPhone et iPad | oui | oui | aucune | oui |
 | Fonctionne dans un navigateur | non | non | oui | oui |
 | Prix | gratuit, open source | gratuit | gratuit pour un usage personnel, plus avec un abonnement | gratuit |
-| Idéal pour | une maison pleine d’écrans, et l’IA qui s’en occupe | les jeux Steam uniquement | travailler depuis un autre ordinateur | dépanner vite l’ordinateur de quelqu’un |
+| Idéal pour | plusieurs écrans à la maison, et une IA qui fait le ménage sur la télé | les jeux Steam uniquement | travailler depuis un autre ordinateur | dépanner vite l’ordinateur de quelqu’un |
 
 D’après les pages des éditeurs, décembre 2026.
 

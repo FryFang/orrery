@@ -49,11 +49,11 @@ function usagePage() {
     return b;
   };
   const choices = el("div", "",
-    choice("home", drawing("M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z", "M10 20v-6h4v6"), say("At home only"), say("Your screens need nothing but Moonlight, a free app.")),
+    choice("home", drawing("M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z", "M10 20v-6h4v6"), say("At home only"), say("Your devices only need Moonlight, a free app.")),
     choice("anywhere", drawing("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M3 12h18", "M12 3c5 5 5 13 0 18c-5-5-5-13 0-18z"), say("At home and away"), say("Also installs Tailscale, a free app that connects your own devices.")));
   choices.setAttribute("role", "radiogroup");
-  choices.setAttribute("aria-label", t("Where will you stream?"));
-  return [el("h1", "", t("Where will you stream?")), el("p", "lead", t("You can change this later.")), choices,
+  choices.setAttribute("aria-label", t("Where will you use it?"));
+  return [el("h1", "", t("Where will you use it?")), el("p", "lead", t("You can change this later.")), choices,
     el("div", "foot", el("span", "sub", setup.engine ? "" : t("Installs Vibepollo, the open source streaming engine, and Orrery.")),
       button(setup.engine ? say("Continue") : say("Install"), "", () => setup.engine ? go("engine") : install()))];
 }
@@ -69,7 +69,7 @@ function enginePage() {
 const parts = [
   ["tailscale.", say("Install Tailscale")],
   ["engine.install engine.ready", say("Install the streaming engine")],
-  ["engine.admin-page engine.ipv6 engine.hook engine.account", say("Make the streaming engine safe to use")],
+  ["engine.admin-page engine.ipv6 engine.hook engine.account", say("Secure the streaming engine")],
   ["engine.restart engine.token", say("Connect Orrery to the streaming engine")],
   ["desktop.", say("Add Orrery to the Start menu")],
 ];
@@ -91,8 +91,8 @@ function workingPage() {
 }
 
 function failedPage() {
-  return [el("h1", "", t("That did not work")), el("p", "lead", t("Nothing is lost. Try again, and Orrery goes on where it stopped.")),
-    el("div", "note", el("span", "name", t("What went wrong")), el("p", "", offline(failure) ? t("The download did not work. Check this PC's internet connection.") : language === "en" ? failure : t("The details, in English:") + " " + failure)),
+  return [el("h1", "", t("That did not work")), el("p", "lead", t("Nothing is lost. Try again, and Orrery picks up where it left off.")),
+    el("div", "note", el("span", "name", t("What went wrong")), el("p", "", offline(failure) ? t("The download failed. Check this PC's internet connection.") : language === "en" ? failure : t("The details, in English:") + " " + failure)),
     el("div", "foot", button("Close", "quiet", () => window.orreryFinish("later")), button("Try again", "", install))];
 }
 
@@ -110,7 +110,7 @@ function donePage() {
 
 function draw() {
   document.documentElement.lang = language;
-  document.getElementById("tagline").textContent = t("Bring this PC to any screen");
+  document.getElementById("tagline").textContent = t("Use this PC on any screen");
   document.getElementById("main").replaceChildren(...{ usage: usagePage, engine: enginePage, working: workingPage, failed: failedPage, done: donePage }[page]().filter(Boolean));
 }
 

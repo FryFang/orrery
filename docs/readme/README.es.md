@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>Un PC. Todas las pantallas. Y una IA que cuida de ellas.</b></p>
+<p align="center"><b>Usa tu PC desde el sofá, o desde donde estés. ¿La tele va lenta? Que la IA la limpie.</b></p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Deja la potencia en un Studio PC y lleva su imagen a cualquier parte: la TV del salón, la tableta del sofá, el portátil del teletrabajo, el móvil que tienes en la mano. Como un cable HDMI que atraviesa paredes y ciudades.
+Tus juegos, programas y archivos se quedan en un solo Studio PC. Lo abres en la tele del salón, la tableta del sofá, el portátil del teletrabajo o el móvil que tienes en la mano. Es como un cable HDMI larguísimo que te alcanza aunque no estés en casa.
 
-El Studio PC es tu ordenador con Windows más potente. Su IA también cuida de los dispositivos a los que se conecta, como un Google TV que se ha vuelto lento.
+El Studio PC es tu ordenador con Windows más potente. Su IA también puede limpiar un Google TV que se ha vuelto lento.
 
 <p align="center"><img src="../../docs/images/screens.es.svg" alt="El Studio PC, con su imagen en pantallas en casa, en el teletrabajo, en otra casa y en un móvil"></p>
 
@@ -29,16 +29,16 @@ El Studio PC es tu ordenador con Windows más potente. Su IA también cuida de l
 
 | Ejemplo | Qué ocurre |
 | --- | --- |
-| **Convierte la TV en una consola** | Elige Steam en la TV y los juegos de tu Studio PC se abren en modo Big Picture. Coge un mando y juega. La TV solo necesita Moonlight, una app gratuita. |
+| **Juega en la tele a los juegos de tu PC** | Elige Steam en la tele y tu biblioteca se abre en modo Big Picture. Coge un mando y a jugar. |
 | **Convierte una tableta en un monitor** | Ponla en el escritorio, sin cables. Un portátil viejo también sirve. |
-| **Viaja ligero** | Lleva un portátil fino y trabaja con la tarjeta gráfica, los programas y los archivos del Studio PC. |
-| **Invita a un amigo** | La TV de casa de un amigo también puede unirse. Permítele solo un mando y haz que el acceso acabe el domingo. |
+| **Deja en casa el portátil pesado** | Lleva un portátil fino y trabaja con la tarjeta gráfica, los programas y los archivos del Studio PC. |
+| **Que juegue también un amigo** | Puede conectarse desde la tele de su casa. Si quieres, permítele solo un mando y que el acceso acabe el domingo. |
 | **Pregunta qué frena tu TV** | La IA del Studio PC revisa su memoria, su almacenamiento y sus apps, y te dice la causa. |
-| **[Haz que tu Google TV vuelva a ser tuyo](#limpieza-a-fondo-de-tu-google-tv-con-claude-code)** | La IA encuentra las apps de fábrica que nunca abres y las desactiva cuando das el sí. Te queda una pantalla de inicio limpia, memoria libre y un Android TV solo con lo que usas. |
+| **[Desactiva las apps que nunca pediste](#limpieza-a-fondo-de-tu-google-tv-con-claude-code)** | La IA encuentra las apps que venían en tu Google TV y nunca abres, y las desactiva si estás de acuerdo. Así se libera memoria y te quedas solo con lo que usas. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
-  <img src="../../docs/images/home-light.webp" alt="La lista de dispositivos de Orrery">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.es.webp">
+  <img src="../../docs/images/home-light.es.webp" alt="La lista de dispositivos de Orrery">
 </picture>
 
 ## En casa o fuera, el mismo PC
@@ -49,17 +49,17 @@ Hasta 4K a 120 fotogramas por segundo, con HDR.
 - **Fuera, por internet.** Cifrado por Tailscale, sin abrir ningún puerto del router.
 - **La pantalla que quieras.** Toma la imagen del PC, duplícala o añade una pantalla más. Al desconectar, el escritorio del PC queda como estaba.
 - **Permisos para cada pantalla.** Solo ver, mando, táctil o control total, con fecha de fin si quieres.
-- **Tu móvil tiene el control.** Mira todos los dispositivos, bloquea el PC o usa el móvil como panel táctil y teclado.
+- **Gestiónalo desde el móvil.** Mira todos los dispositivos, bloquea el PC o usa el móvil como panel táctil y teclado.
 - **Funciona con lo que ya tienes.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS y Linux.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
-    <img src="../../docs/images/device-light.webp" width="560" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.es.webp">
+    <img src="../../docs/images/device-light.es.webp" width="560" alt="La página de un dispositivo, con sus permisos y su modo de pantalla">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
-    <img src="../../docs/images/touchpad-light.webp" width="213" alt="El móvil como panel táctil y teclado">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.es.webp">
+    <img src="../../docs/images/touchpad-light.es.webp" width="213" alt="El móvil como panel táctil y teclado">
   </picture>
 </p>
 
@@ -89,9 +89,9 @@ Tu tarjeta gráfica tiene su propio codificador de vídeo, que comprime cada fot
 
 Dentro de una generación, una tarjeta modesta comprime casi tan rápido como una grande. La red y la pantalla añaden su propio retraso. Si una transmisión va lenta, Orrery te dice si es el PC, la red o el dispositivo. Ningún servidor guarda ni convierte la imagen por el camino.
 
-## La IA del Studio PC también cuida de tus dispositivos
+## La IA de tu PC también pone a punto la tele
 
-Claude Code se ejecuta en el Studio PC. Háblale allí o desde cualquier pantalla conectada. Con los complementos entiende el sistema de un dispositivo y puede ajustarlo. Android es lo bastante abierto, sin necesidad de root. Cada cambio espera tu sí.
+Claude Code se ejecuta en el Studio PC. Úsalo allí o desde cualquier pantalla conectada. Con un complemento puede ver el sistema de un dispositivo y cambiarlo. Los dispositivos Android no necesitan root. No se cambia nada hasta que lo apruebes.
 
 También sirve otra IA, siempre que sea compatible con el Model Context Protocol (MCP).
 
@@ -103,23 +103,23 @@ Muchas TV vienen llenas de cosas que nunca pediste: tiendas, demos, apps de prue
 
 O elige **Dárselo a tu IA** en Orrery.
 
-1. **Hace inventario.** Memoria, almacenamiento y todas las apps instaladas.
+1. **Revisa la tele.** Memoria, almacenamiento y todas las apps instaladas.
 2. **Pregunta qué usas.** Lo que usas se queda. Del resto, explica qué hace cada app y qué perderías.
-3. **Tú das el sí.** Como máximo 10 apps a la vez, cada una con su nombre.
-4. **Comprueba que todo va bien.** La pantalla de inicio, el teclado y Moonlight deben seguir funcionando antes de continuar.
+3. **Tú apruebas la lista.** Como máximo 10 apps a la vez, cada una con su nombre.
+4. **Comprueba que todo sigue funcionando.** La pantalla de inicio, el teclado y el streaming deben seguir funcionando antes de continuar.
 
-Lo que queda es una pantalla de inicio limpia, memoria libre y las apps que elegiste. Las demás están desactivadas, no borradas, así que cualquiera puede volver.
+Al final tienes más memoria libre y solo las apps que elegiste. Las demás están desactivadas, no borradas, y puedes recuperar cualquiera.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
-    <img src="../../docs/images/addons-light.webp" width="720" alt="El informe de una TV con poca memoria libre y el complemento que la limpia">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.es.webp">
+    <img src="../../docs/images/addons-light.es.webp" width="720" alt="El informe de una TV con poca memoria libre y el complemento que la limpia">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
-    <img src="../../docs/images/approve-light.webp" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.es.webp">
+    <img src="../../docs/images/approve-light.es.webp" width="720" alt="Un cambio que pide la IA, a la espera de aprobación">
   </picture>
 </p>
 
@@ -132,7 +132,7 @@ Lo que queda es una pantalla de inicio limpia, memoria libre y las apps que eleg
 
 Para crear uno, consulta el [protocolo de complementos](../../sdk/PROTOCOL.md).
 
-## Qué hay detrás
+## Cómo funciona
 
 Tú solo abres Orrery. Instala las piezas en el Studio PC, ofrece sus actualizaciones y te guía con cada dispositivo.
 

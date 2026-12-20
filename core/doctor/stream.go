@@ -81,18 +81,18 @@ func diagnosePC(in StreamInput) Check {
 	}
 	quality := []string{"size", strconv.Itoa(in.Stream.Height) + "p", "fps", strconv.Itoa(fps)}
 	if share(drawn, func(s engine.StreamSample) bool { return s.EncodeMS > budget }) >= busy {
-		return newCheck("stream.pc", Fail, "This PC cannot prepare {size} at {fps} frames per second fast enough.",
+		return newCheck("stream.pc", Fail, "This PC can't keep up with {size} at {fps} frames per second.",
 			"Choose a lower resolution or frame rate in Moonlight's settings.", quality...)
 	}
 	slow := func(load func(engine.StreamSample) float64) bool {
 		return share(drawn, func(s engine.StreamSample) bool { return load(s) >= 97 && s.FPS < 0.9*float64(fps) }) >= busy
 	}
 	if slow(func(s engine.StreamSample) float64 { return s.GPU }) {
-		return newCheck("stream.pc", Warn, "The graphics card is fully busy, so frames come late.",
+		return newCheck("stream.pc", Warn, "The graphics card is maxed out, so frames arrive late.",
 			"Lower the game's graphics settings, or limit its frame rate.")
 	}
 	if slow(func(s engine.StreamSample) float64 { return s.CPU }) {
-		return newCheck("stream.pc", Warn, "The processor is fully busy, so frames come late.", "Close other programs on this PC.")
+		return newCheck("stream.pc", Warn, "The processor is maxed out, so frames arrive late.", "Close other programs on this PC.")
 	}
 	if share(drawn, func(s engine.StreamSample) bool { return s.EncodeMS > 0.7*budget }) >= busy {
 		return newCheck("stream.pc", Warn, "This PC only just keeps up with {size} at {fps} frames per second.",
@@ -122,28 +122,28 @@ func diagnoseNetwork(in StreamInput) Check {
 		return newCheck("stream.network", Fail, "The network often loses parts of the picture: {n} times in this stream.", advice, "n", count)
 	}
 	if in.Route != nil && in.Route.Relay {
-		return newCheck("stream.network", Warn, "The connection takes a detour over a Tailscale server, which makes it slower.",
+		return newCheck("stream.network", Warn, "The connection goes through a Tailscale server, which slows it down.",
 			"Turn Tailscale off and on on the device. If it stays like this, the network there blocks direct connections, so try another one.")
 	}
 	if repairs >= 2 && perMinute >= someRepairs {
 		return newCheck("stream.network", Warn, "The network sometimes loses parts of the picture: {n} times in this stream.", advice, "n", count)
 	}
 	if in.Route != nil && in.Route.Delay >= farAway {
-		return newCheck("stream.network", Warn, "The device is far away: {ms} ms there and back. Clicks and buttons feel late.",
+		return newCheck("stream.network", Warn, "The device is far away: {ms} ms there and back. Clicks and button presses will feel delayed.",
 			"This depends on the distance and the network there. A network closer to home or a cable helps.", "ms", strconv.FormatInt(in.Route.Delay.Milliseconds(), 10))
 	}
 	if in.Route != nil && in.Route.Delay > 0 {
 		return newCheck("stream.network", OK, "The network is fine. The device is connected directly, {ms} ms there and back.", "",
 			"ms", strconv.FormatInt(in.Route.Delay.Milliseconds(), 10))
 	}
-	return newCheck("stream.network", OK, "The network is fine. Almost nothing got lost.", "")
+	return newCheck("stream.network", OK, "The network is fine. Hardly anything got lost.", "")
 }
 
 // diagnoseDevice can only give advice: the engine does not know how fast the
 // device shows what it receives.
 func diagnoseDevice(in StreamInput, part string) Check {
 	if part != "device" {
-		return newCheck("stream.device", OK, "Fix the part above first, then see if it is better.", "")
+		return newCheck("stream.device", OK, "Fix that first, then see if it's better.", "")
 	}
 	fix := "If it still stutters, choose a lower resolution or frame rate in Moonlight's settings, and close other apps on the device."
 	if in.Type == "tv" {

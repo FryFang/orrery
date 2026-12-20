@@ -29,9 +29,9 @@ roles:
 
 | Role | Watch and open apps | Gamepad | Touch and mouse | Keyboard |
 | --- | :-: | :-: | :-: | :-: |
-| See and use a gamepad | ✓ | ✓ | | |
-| See and tap | ✓ | | ✓ | |
-| Only see | ✓ | | | |
+| View and use a gamepad | ✓ | ✓ | | |
+| View and tap | ✓ | | ✓ | |
+| View only | ✓ | | | |
 | Full control | ✓ | ✓ | ✓ | ✓ |
 
 No role grants access to the clipboard, file transfer or server commands.

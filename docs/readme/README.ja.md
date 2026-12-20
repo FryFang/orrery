@@ -1,6 +1,6 @@
 <p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
 <h1 align="center">Orrery</h1>
-<p align="center"><b>1 台の PC を、すべての画面に。世話は AI におまかせ。</b></p>
+<p align="center"><b>いつもの PC を、ソファでも、外出先でも。テレビが重くなったら、AI が片づけます。</b></p>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-性能は 1 台の Studio PC にまとめ、画面はどこへでも。リビングのテレビ、ソファのタブレット、リモートワークのノート PC、手元のスマホへ。壁も街も越えて届く HDMI ケーブルのようなものです。
+ゲームもソフトもファイルも、1 台の Studio PC に置いたまま。リビングのテレビ、ソファのタブレット、リモートワークのノート PC、手元のスマホから開いて使えます。外出先まで届く、とても長い HDMI ケーブルのようなものです。
 
-Studio PC とは、手持ちの中でいちばん高性能な Windows パソコンのこと。その AI は、つないだデバイスの面倒も見ます。たとえば、遅くなった Google TV を軽快に戻せます。
+Studio PC とは、手持ちの中でいちばん高性能な Windows パソコンのこと。遅くなった Google TV の掃除も、その AI に頼めます。
 
 <p align="center"><img src="../../docs/images/screens.ja.svg" alt="Studio PC と、家、リモートワーク、別の家、スマホの画面に映るその画面"></p>
 
@@ -29,16 +29,16 @@ Studio PC とは、手持ちの中でいちばん高性能な Windows パソコ�
 
 | 例 | どうなるか |
 | --- | --- |
-| **テレビがゲーム機になる** | テレビで Steam を選ぶと、Studio PC のゲームが Big Picture モードで開きます。あとはゲームパッドを持つだけ。テレビに必要なのは無料の Moonlight だけです。 |
+| **PC のゲームをテレビで遊ぶ** | テレビで Steam を選ぶと、ライブラリが Big Picture モードで開きます。あとはゲームパッドを持つだけ。 |
 | **タブレットがモニターになる** | 机に置くだけで、ケーブルは不要。古いノート PC でも使えます。 |
-| **身軽に出かける** | 薄いノート PC 1 台で、Studio PC のグラフィックスカード、ソフト、ファイルが使えます。 |
-| **友だちを誘う** | 友だちの家のテレビも参加できます。許可するのはゲームパッドだけ、期限は日曜日まで。 |
+| **重いノート PC は家に置いていく** | 薄いノート PC 1 台で、Studio PC のグラフィックスカード、ソフト、ファイルが使えます。 |
+| **友だちも遊べる** | 友だちの家のテレビからつながります。ゲームパッドだけを許可して、日曜日までにすることもできます。 |
 | **テレビが遅い理由を聞く** | Studio PC の AI がメモリ、ストレージ、アプリを調べて、原因を教えてくれます。 |
-| **[Google TV を自分のものに戻す](#claude-code-で-google-tv-を大掃除)** | 開くことのない最初からのアプリを AI が見つけ、あなたが同意したらオフにします。ホーム画面はすっきり、メモリに余裕ができ、使うものだけが残る Android TV になります。 |
+| **[いらない最初からのアプリをオフに](#claude-code-で-google-tv-を大掃除)** | Google TV に最初から入っていて一度も開かないアプリを AI が見つけ、あなたが同意したらオフにします。メモリに空きができ、使うアプリだけが残ります。 |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.webp">
-  <img src="../../docs/images/home-light.webp" alt="Orrery のデバイス一覧">
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.ja.webp">
+  <img src="../../docs/images/home-light.ja.webp" alt="Orrery のデバイス一覧">
 </picture>
 
 ## 家でも外でも、同じ PC
@@ -49,17 +49,17 @@ Studio PC とは、手持ちの中でいちばん高性能な Windows パソコ�
 - **外ではインターネット**：Tailscale が暗号化し、ルーターのポートを開ける必要はありません。
 - **表示方法は自由**：PC の画面を引き継ぐ、同じものを映す、画面を 1 つ増やす。切断すると PC のデスクトップは元どおりです。
 - **権限は画面ごと**：見るだけ、ゲームパッド、タッチ、フルコントロール。期限も付けられます。
-- **スマホでいつでも操作**：デバイスの確認、PC のロック、タッチパッドとキーボードとしての利用。
+- **スマホから管理できる**：デバイスの確認、PC のロック、タッチパッドとキーボードとしての利用。
 - **手持ちのデバイスで使える**：Android TV、Google TV、Apple TV、iOS、Android、Windows、macOS、Linux。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.webp">
-    <img src="../../docs/images/device-light.webp" width="560" alt="デバイスのページ：権限と表示モード">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/device-dark.ja.webp">
+    <img src="../../docs/images/device-light.ja.webp" width="560" alt="デバイスのページ：権限と表示モード">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.webp">
-    <img src="../../docs/images/touchpad-light.webp" width="213" alt="タッチパッドとキーボードとして使うスマホ">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/touchpad-dark.ja.webp">
+    <img src="../../docs/images/touchpad-light.ja.webp" width="213" alt="タッチパッドとキーボードとして使うスマホ">
   </picture>
 </p>
 
@@ -89,9 +89,9 @@ Studio PC とは、手持ちの中でいちばん高性能な Windows パソコ�
 
 同じ世代なら、手頃なカードも上位のカードも圧縮の速さはほぼ同じです。これにネットワークと画面の遅れが加わります。遅いときは、PC、ネットワーク、デバイスのどこが原因かを Orrery が教えます。途中で映像を保存したり変換したりするサーバーはありません。
 
-## Studio PC の AI が、デバイスの面倒も見る
+## PC の AI に、テレビの手入れも頼める
 
-Claude Code は Studio PC で動きます。その前からでも、つないだどの画面からでも話しかけられます。アドオンがあれば、デバイスのシステムを理解し、調整もできます。Android は開かれているので、root 化は不要。変更はすべて、あなたの「はい」を待ちます。
+Claude Code は Studio PC で動きます。その前でも、つないだどの画面からでも使えます。アドオンを入れると、デバイスのシステムを調べて変更できます。Android の root 化は不要です。あなたが承認するまで、何も変わりません。
 
 MCP（Model Context Protocol）に対応していれば、ほかの AI も使えます。
 
@@ -103,23 +103,23 @@ MCP（Model Context Protocol）に対応していれば、ほかの AI も使え
 
 Orrery で「AI に任せる」を選んでもかまいません。
 
-1. **まず状況をつかむ**：メモリ、ストレージ、入っているすべてのアプリ。
+1. **テレビの状態を調べる**：メモリ、ストレージ、入っているすべてのアプリ。
 2. **使うものをたずねる**：使っているものはそのまま。ほかは、何のアプリか、オフにすると何が使えなくなるかを説明します。
-3. **「はい」と言ってから**：一度に最大 10 個、1 つずつ名前を示します。
-4. **問題がないか確かめる**：ホーム画面、キーボード、Moonlight が動くことを確認してから次へ進みます。
+3. **あなたがリストを承認する**：一度に最大 10 個、1 つずつ名前を示します。
+4. **問題なく動くか確かめる**：ホーム画面、キーボード、ストリーミングが動くことを確認してから次へ進みます。
 
-残るのは、すっきりしたホーム画面、空いたメモリ、そして自分で選んだアプリ。ほかは削除ではなくオフにするだけなので、いつでも戻せます。
+最後には、メモリの空きが増え、自分で選んだアプリだけが残ります。ほかのアプリは削除ではなくオフにしただけなので、いつでも戻せます。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.webp">
-    <img src="../../docs/images/addons-light.webp" width="720" alt="空きメモリの少ないテレビのレポートと、それを片づけるアドオン">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/addons-dark.ja.webp">
+    <img src="../../docs/images/addons-light.ja.webp" width="720" alt="空きメモリの少ないテレビのレポートと、それを片づけるアドオン">
   </picture>
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.webp">
-    <img src="../../docs/images/approve-light.webp" width="720" alt="承認を待つ、AI からの変更の申請">
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/approve-dark.ja.webp">
+    <img src="../../docs/images/approve-light.ja.webp" width="720" alt="承認を待つ、AI からの変更の申請">
   </picture>
 </p>
 
@@ -132,7 +132,7 @@ Orrery で「AI に任せる」を選んでもかまいません。
 
 アドオンの作り方は[アドオンのプロトコル](../../sdk/PROTOCOL.md)をご覧ください。
 
-## その裏側
+## しくみ
 
 開くのは Orrery だけ。Studio PC に必要なものを入れ、更新を知らせ、デバイスごとに手順を案内します。
 

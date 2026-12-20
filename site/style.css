@@ -1,14 +1,14 @@
 /* The colours and fonts are those of core/server/tokens.css. */
 :root {
   --surface: #0b0e14; --raised: rgb(255 255 255 / .07); --solid: #1a202b; --orbit: rgb(255 255 255 / .12); --line: rgb(255 255 255 / .42);
-  --ink: #f7f6f2; --muted: #cbd0d9; --brass: #ecbc64; --on-brass: #1f1503; --sky: #93d6fa;
+  --ink: #f7f6f2; --muted: #cbd0d9; --brass: #ecbc64; --on-brass: #1f1503; --sky: #93d6fa; --window-a: #a8cee6; --window-line: #cfe8f7; --window-b: #f3dca8; --window-edge: #fbeccb;
   --glass: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .04)); --edge: linear-gradient(180deg, rgb(255 255 255 / .46), rgb(255 255 255 / .07) 45%);
   --drop: 0 30px 50px -24px rgb(0 0 0 / .8); --heaven: url("images/sky-dark.webp");
   --display: "Fraunces", Georgia, "Times New Roman", serif;
   --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: light) {
-  :root { --surface: #f2f3f5; --raised: rgb(255 255 255 / .62); --solid: #ffffff; --orbit: rgb(20 24 35 / .12); --line: rgb(20 24 35 / .5); --ink: #16181d; --muted: #50565f; --brass: #805508; --on-brass: #ffffff; --sky: #0f6494;
+  :root { --surface: #f2f3f5; --raised: rgb(255 255 255 / .62); --solid: #ffffff; --orbit: rgb(20 24 35 / .12); --line: rgb(20 24 35 / .5); --ink: #16181d; --muted: #50565f; --brass: #805508; --on-brass: #ffffff; --sky: #0f6494; --window-a: #d3e6f4; --window-line: #8dbbd8; --window-b: #fbe9c3; --window-edge: #dcae55;
     --glass: linear-gradient(180deg, rgb(255 255 255 / .9), rgb(255 255 255 / .5)); --edge: linear-gradient(180deg, #ffffff, rgb(255 255 255 / .7) 45%); --drop: 0 28px 50px -22px rgb(40 50 80 / .28); --heaven: url("images/sky-light.webp"); }
 }
 :root:lang(zh-Hans) { --display: "Fraunces", "Noto Serif SC", "Songti SC", Georgia, serif; --sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif; }
@@ -72,8 +72,8 @@ h3 { font-size: 18px; line-height: 1.4; margin: 0 0 6px; }
 .modes svg { border-radius: 22px; width: 100%; }
 .frame { fill: var(--surface); stroke: var(--line); stroke-width: 2; transition: opacity .25s; }
 .windows { transition: opacity .25s; }
-.a { fill: var(--sky); opacity: .85; }
-.b { fill: var(--brass); }
+.a { fill: var(--window-a); stroke: var(--window-line); }
+.b { fill: var(--window-b); stroke: var(--window-edge); }
 .a, .b { transition: opacity .25s; }
 text { fill: var(--muted); font: 15px var(--sans); text-anchor: middle; }
 .modes:has([value="only"]:checked) .pc .windows { opacity: 0; }
