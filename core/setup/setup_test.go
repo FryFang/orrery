@@ -255,6 +255,9 @@ func TestSetupAndUninstall(t *testing.T) {
 	if m.firewallRule {
 		t.Fatal("uninstall left the firewall rule")
 	}
+	if fileExists(h.Config.Path + backupSuffix) {
+		t.Fatal("uninstall left the copy of the engine's settings")
+	}
 	if _, err := os.Stat(h.StatePath); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("uninstall left the state file")
 	}
@@ -263,6 +266,36 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 	if fileExists(filepath.Join(m.dir, "Orrery.lnk")) {
 		t.Fatal("uninstall left the Start menu shortcut")
+	}
+}
+
+// TestMobileDataPlan turns a host set up for use at home into one that phones on
+// mobile data can reach.
+func TestMobileDataPlan(t *testing.T) {
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true}
+	gamestream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `<root status_code="200"><hostname>PC</hostname><state>SUNSHINE_SERVER_FREE</state></root>`)
+	}))
+	t.Cleanup(gamestream.Close)
+	m.gamestreamPort = portOf(t, gamestream)
+	if steps := MobileDataPlan(Host{}, &Run{}); len(steps) != 0 {
+		t.Fatalf("there are steps without an engine: %+v", steps)
+	}
+	m.installEngine()
+	observe := func(ctx context.Context) (Host, error) {
+		h, err := m.observe(0)(ctx)
+		h.Service = "VibepolloService"
+		return h, err
+	}
+	if _, err := Execute(context.Background(), &Run{Sys: m}, observe, MobileDataPlan, Options{}); err != nil {
+		t.Fatalf("%v (calls %q)", err, m.calls)
+	}
+	h, _ := observe(context.Background())
+	if !h.Config.IPv6() || !m.firewallRule || !strings.Contains(strings.Join(m.calls, "\n"), "net start VibepolloService") {
+		t.Fatalf("IPv6 %v, firewall rule %v, calls %q", h.Config.IPv6(), m.firewallRule, m.calls)
+	}
+	if fileExists(h.StatePath) {
+		t.Fatal("it wrote Orrery's state")
 	}
 }
 

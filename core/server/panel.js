@@ -1171,6 +1171,7 @@ function statusPage() {
   const remedies = {
     "host.sleep": [t(awakeText), awakeButton],
     "engine.reachable": [t("If it does not start, restart this PC. If that does not help, run OrrerySetup again."), startButton],
+    "engine.mobile-data": [mobileDataText(), onHost ? mobileDataControl : null],
     "tailscale.installed": [t("Devices away from home connect through it."), onHost ? tailscaleControl : () => link("tailscale")],
     "tailscale.connected": [t("Devices away from home connect through it."), onHost && (status.tailnet || {}).installed ? tailscaleControl : null],
   };
@@ -1719,9 +1720,37 @@ function starLine() {
 // outside is a button that opens one of the links in the browser.
 const outside = (key, text) => button(text || "Open", "quiet", "open " + key, () => { if (window.orreryOpen) window.orreryOpen(key); else window.open(links[key], "_blank", "noopener"); });
 
+const mobileDataText = () => t(onHost ? say("The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.")
+  : say("Open Status in Orrery on the PC and allow it there."));
+
+// mobileDataControl lets phones on mobile data reach the engine. Only someone at
+// this PC can allow that.
+function mobileDataControl() {
+  const { working, error } = status.mobileData || {};
+  const b = button("Allow", "", "allow mobile data", async () => {
+    try {
+      await post("/v1/engine/mobile-data");
+    } catch (e) {
+      tell(t("That did not work"), sentence(e.message));
+      return;
+    }
+    do {
+      await load();
+      await new Promise(r => setTimeout(r, 1500));
+    } while ((status.mobileData || {}).working && !offline);
+    if (place.page === "status") loadStatusPage();
+  });
+  b.disabled = !!working;
+  return el("div", "stack", el("div", "", b), working ? el("p", "sub", t("Starting. If Windows asks for permission, choose Yes.")) : null,
+    error && !working ? el("p", "fail", sentence(error)) : null);
+}
+
 // addressSteps bring this PC's address into Moonlight on a device. The one for
 // a phone is too long to type, so it is copied on the phone itself.
 function addressSteps(type) {
+  if (type === "phone" && status.mobileData) {
+    return [[t("A phone on mobile data may not be able to stream from this PC."), [el("p", "sub", mobileDataText()), onHost ? mobileDataControl() : null]], ...addressSteps()];
+  }
   const long = type === "phone" ? status.phoneAddress : "", address = long || tailnetAddress();
   const paste = [t("Open Moonlight on the phone, choose + (Add PC) and paste it."), []];
   const code = long && onHost ? qrCode("address") : null;

@@ -194,3 +194,49 @@ func TestTailscaleFromThePanel(t *testing.T) {
 		t.Errorf("signing in: %d, opened %q", code, opened)
 	}
 }
+
+func TestMobileData(t *testing.T) {
+	var mu sync.Mutex
+	in := doctor.Input{}
+	var result error
+	s, _ := newDeviceServer(t)
+	s.Gather = func(context.Context) doctor.Input { mu.Lock(); defer mu.Unlock(); return in }
+	s.Software = &Software{AllowMobileData: func(context.Context) error {
+		if result == nil {
+			mu.Lock()
+			defer mu.Unlock()
+			in.Config.Values = map[string]string{"address_family": "both"}
+		}
+		return result
+	}}
+	status := func() *SoftwareStatus {
+		rec := httptest.NewRecorder()
+		s.LocalHandler().ServeHTTP(rec, httptest.NewRequest("GET", "/v1/status", nil))
+		var out struct{ MobileData *SoftwareStatus }
+		json.Unmarshal(rec.Body.Bytes(), &out)
+		return out.MobileData
+	}
+	allow := func(h http.Handler) int {
+		req := httptest.NewRequest("POST", "/v1/engine/mobile-data", nil)
+		req.Host, req.RemoteAddr = "host", "100.64.0.2:1000"
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+			if m := status(); m == nil || !m.Working {
+				break
+			}
+		}
+		return rec.Code
+	}
+	if code := allow(s.RemoteHandler([]string{"host"})); code < 400 || status() == nil {
+		t.Fatalf("a phone changed the engine: HTTP %d", code)
+	}
+	result = update.ErrRefused
+	if code := allow(s.LocalHandler()); code != http.StatusAccepted || status() == nil || status().Error != update.ErrRefused.Error() {
+		t.Fatalf("refused: HTTP %d, %+v", code, status())
+	}
+	result = nil
+	if code := allow(s.LocalHandler()); code != http.StatusAccepted || status() != nil {
+		t.Fatalf("allowed: HTTP %d, %+v", code, status())
+	}
+}

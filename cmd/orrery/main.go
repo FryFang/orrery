@@ -31,6 +31,7 @@ Commands:
   mcp                           Let an AI client use Orrery (Model Context Protocol)
   acl                           Print a Tailscale policy for the streaming ports and the panel
   setup [--for home|anywhere]   Install and configure what this PC needs; --dry-run only shows it
+  mobile-data                   Let phones on mobile data reach the engine
   uninstall                     Undo setup's changes to the engine
   desktop [background|add]      Open the desktop app
   serve                         Run the background service (local API and tailnet panel)
@@ -45,23 +46,24 @@ Every command accepts --json for machine-readable output.
 type command func(ctx context.Context, fs *flag.FlagSet, args []string, out output) int
 
 var commands = map[string]command{
-	"status":    runStatus,
-	"doctor":    runDoctor,
-	"pair":      runPair,
-	"clients":   runClients,
-	"role":      runRole,
-	"lock":      runLock,
-	"unlock":    runUnlock,
-	"device":    runDevice,
-	"diagnose":  runDiagnose,
-	"addon":     runAddon,
-	"mcp":       runMCP,
-	"acl":       runACL,
-	"setup":     runSetup,
-	"uninstall": runUninstall,
-	"serve":     runServe,
-	"hook":      runHook,
-	"version":   runVersion,
+	"status":      runStatus,
+	"doctor":      runDoctor,
+	"pair":        runPair,
+	"clients":     runClients,
+	"role":        runRole,
+	"lock":        runLock,
+	"unlock":      runUnlock,
+	"device":      runDevice,
+	"diagnose":    runDiagnose,
+	"addon":       runAddon,
+	"mcp":         runMCP,
+	"acl":         runACL,
+	"setup":       runSetup,
+	"mobile-data": runMobileData,
+	"uninstall":   runUninstall,
+	"serve":       runServe,
+	"hook":        runHook,
+	"version":     runVersion,
 }
 
 // output carries the writers and the --json choice to a command.
@@ -112,7 +114,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	out := output{stdout: stdout, stderr: stderr, json: fs.Bool("json", false, "print machine-readable JSON")}
 
 	ctx := context.Background()
-	if !slices.Contains([]string{"desktop", "serve", "setup", "uninstall", "device", "addon", "mcp"}, name) {
+	if !slices.Contains([]string{"desktop", "serve", "setup", "mobile-data", "uninstall", "device", "addon", "mcp"}, name) {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()

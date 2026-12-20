@@ -574,5 +574,10 @@
   "Get new versions of the engine early": "搶先使用引擎新版本",
   "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "新版本一通過 Orrery 的自動測試就會提供。不開啟的話，會等它正式發布滿一週。",
   "If Orrery helps you, a star on GitHub helps others find it.": "如果 Orrery 幫到了你，點個星標能讓更多人找到它。",
-  "A star on GitHub": "在 GitHub 上點星標"
+  "A star on GitHub": "在 GitHub 上點星標",
+  "A phone on mobile data may not be able to stream from this PC.": "手機用行動網路時，可能連不上這台電腦。",
+  "The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.": "在串流引擎裡允許一次就好。Windows 會要求權限，串流會重新啟動。",
+  "Open Status in Orrery on the PC and allow it there.": "請在電腦上開啟 Orrery 的「狀態」頁，在那裡允許。",
+  "a device is streaming. Try again when it is done": "有裝置正在串流，結束後再試。",
+  "the streaming engine could not be changed. Restart this PC, then try again": "沒能更改串流引擎。請重新啟動這台電腦，再試一次。"
 }

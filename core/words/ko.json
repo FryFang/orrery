@@ -574,5 +574,10 @@
   "Get new versions of the engine early": "엔진의 새 버전을 먼저 받기",
   "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery의 자동 테스트를 통과하면 바로 제공합니다. 끄면 정식 출시 후 일주일을 기다립니다.",
   "If Orrery helps you, a star on GitHub helps others find it.": "Orrery가 도움이 되었다면, GitHub의 별 하나가 다른 사람들이 찾는 데 힘이 됩니다.",
-  "A star on GitHub": "GitHub에서 별 주기"
+  "A star on GitHub": "GitHub에서 별 주기",
+  "A phone on mobile data may not be able to stream from this PC.": "모바일 데이터를 쓰는 휴대폰은 이 PC에서 스트리밍하지 못할 수 있습니다.",
+  "The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.": "스트리밍 엔진에서 한 번 허용해야 합니다. Windows가 권한을 묻고, 스트리밍이 다시 시작됩니다.",
+  "Open Status in Orrery on the PC and allow it there.": "PC의 Orrery에서 상태를 열고 허용하세요.",
+  "a device is streaming. Try again when it is done": "스트리밍 중인 기기가 있습니다. 끝난 뒤 다시 시도하세요.",
+  "the streaming engine could not be changed. Restart this PC, then try again": "스트리밍 엔진을 바꾸지 못했습니다. 이 PC를 다시 시작한 뒤 다시 시도하세요."
 }

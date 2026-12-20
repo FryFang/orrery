@@ -88,6 +88,7 @@ func (s *Server) LocalHandler() http.Handler {
 	}
 	if s.Software != nil {
 		mux.HandleFunc("POST /v1/software/{id}/update", s.postSoftwareUpdate)
+		mux.HandleFunc("POST /v1/engine/mobile-data", s.postMobileData)
 		mux.HandleFunc("POST /v1/tailscale/install", s.postTailscaleInstall)
 		mux.HandleFunc("POST /v1/tailscale/connect", s.postTailscaleConnect)
 	}
@@ -162,6 +163,9 @@ func (s *Server) getStatus(w http.ResponseWriter, r *http.Request) {
 	v := map[string]any{"tailnet": in.Tailnet, "locked": len(st.Locked) > 0, "usage": st.Usage, "settings": st.Settings.WithDefaults(), "remote": s.Remote(), "phoneAddress": phoneAddress(in.Tailnet, in.Config), "paused": s.paused.waiting(), "screen": in.Config.Screen(), "streaming": s.Sessions.streaming()}
 	if update := s.Updates.Status(); update != nil {
 		v["update"] = update
+	}
+	if m := s.mobileDataStatus(in); m != nil {
+		v["mobileData"] = m
 	}
 	if s.Control != nil {
 		v["control"] = st.PhoneControl

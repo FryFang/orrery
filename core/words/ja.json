@@ -574,5 +574,10 @@
   "Get new versions of the engine early": "エンジンの新しいバージョンを早く使う",
   "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery の自動テストに合格すると、すぐに提供します。オフの場合は、正式公開から 1 週間待ちます。",
   "If Orrery helps you, a star on GitHub helps others find it.": "Orrery がお役に立ったら、GitHub のスターがほかの人に届く助けになります。",
-  "A star on GitHub": "GitHub でスターを付ける"
+  "A star on GitHub": "GitHub でスターを付ける",
+  "A phone on mobile data may not be able to stream from this PC.": "モバイル通信中のスマホでは、この PC からストリーミングできないことがあります。",
+  "The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.": "ストリーミングエンジンで一度許可が必要です。Windows が許可を求め、ストリーミングは再起動します。",
+  "Open Status in Orrery on the PC and allow it there.": "PC の Orrery で「状態」を開いて許可してください。",
+  "a device is streaming. Try again when it is done": "ストリーミング中のデバイスがあります。終わってからもう一度お試しください。",
+  "the streaming engine could not be changed. Restart this PC, then try again": "ストリーミングエンジンを変更できませんでした。この PC を再起動して、もう一度お試しください。"
 }

@@ -345,25 +345,7 @@ func SetupPlan(h Host, r *Run) []Step {
 		},
 	})
 	if usage == state.UsageAnywhere {
-		steps = append(steps, Step{
-			ID: "engine.ipv6", Title: "Let phones on mobile data reach the engine",
-			Done:     confErr == nil && h.Config.IPv6(),
-			Detail:   "Moonlight on an iPhone needs Tailscale's IPv6 address on many mobile networks. A firewall rule first blocks the internet's IPv6 addresses, then the engine listens on IPv6.",
-			elevated: true,
-			apply: func(ctx context.Context) error {
-				if confErr != nil {
-					return confErr
-				}
-				// A rule left by a run that failed would be there twice.
-				r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "delete", "rule", "name="+firewallRule)
-				if err := r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "add", "rule", "name="+firewallRule,
-					"dir=in", "action=block", "profile=any", "program="+filepath.Join(h.installDir(), "sunshine.exe"), "remoteip="+internetIPv6); err != nil {
-					return err
-				}
-				r.restartPending = true
-				return writeConfig(h.Config.Path, confSet(conf, "address_family", "both"))
-			},
-		})
+		steps = append(steps, mobileDataStep(h, r, conf, confErr))
 	}
 	steps = append(steps, Step{
 		ID: "engine.hook", Title: "Report streaming sessions to Orrery",
@@ -406,21 +388,7 @@ func SetupPlan(h Host, r *Run) []Step {
 			r.restartPending = true
 			return state.Save(h.StatePath, h.State)
 		},
-	}, Step{
-		ID: "engine.restart", Title: "Restart the engine service if its settings changed",
-		Done: !r.restartPending, elevated: true,
-		apply: func(ctx context.Context) error {
-			if h.Service == "" {
-				return errors.New("no engine service found")
-			}
-			r.Sys.Exec(ctx, "net", "stop", h.Service)
-			if err := r.Sys.Exec(ctx, "net", "start", h.Service); err != nil {
-				return err
-			}
-			r.restartPending = false
-			return waitForEngine(ctx, h.Config.Port())
-		},
-	}, Step{
+	}, restartStep(h, r), Step{
 		ID: "engine.token", Title: "Pin the engine certificate and create Orrery's API token",
 		Done:     h.State.Engine != nil && len(h.State.Engine.Token) > 0 && h.State.Engine.CertSHA256 != "" && h.State.Engine.ScopesVersion == engine.ScopesVersion,
 		elevated: true,
@@ -479,6 +447,84 @@ func SetupPlan(h Host, r *Run) []Step {
 	return steps
 }
 
+// mobileDataStep lets phones on mobile data reach the engine.
+func mobileDataStep(h Host, r *Run, conf []byte, confErr error) Step {
+	return Step{
+		ID: "engine.ipv6", Title: "Let phones on mobile data reach the engine",
+		Done:     confErr == nil && h.Config.IPv6(),
+		Detail:   "Moonlight on an iPhone needs Tailscale's IPv6 address on many mobile networks. A firewall rule first blocks the internet's IPv6 addresses, then the engine listens on IPv6.",
+		elevated: true,
+		apply: func(ctx context.Context) error {
+			if confErr != nil {
+				return confErr
+			}
+			// A rule left by a run that failed would be there twice.
+			r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "delete", "rule", "name="+firewallRule)
+			if err := r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "add", "rule", "name="+firewallRule,
+				"dir=in", "action=block", "profile=any", "program="+filepath.Join(h.installDir(), "sunshine.exe"), "remoteip="+internetIPv6); err != nil {
+				return err
+			}
+			r.restartPending = true
+			return writeConfig(h.Config.Path, confSet(conf, "address_family", "both"))
+		},
+	}
+}
+
+// restartStep makes the engine read its settings again.
+func restartStep(h Host, r *Run) Step {
+	return Step{
+		ID: "engine.restart", Title: "Restart the engine service if its settings changed",
+		Done: !r.restartPending, elevated: true,
+		apply: func(ctx context.Context) error {
+			if h.Service == "" {
+				return errors.New("no engine service found")
+			}
+			r.Sys.Exec(ctx, "net", "stop", h.Service)
+			if err := r.Sys.Exec(ctx, "net", "start", h.Service); err != nil {
+				return err
+			}
+			r.restartPending = false
+			return waitForEngine(ctx, h.Config.Port())
+		},
+	}
+}
+
+// MobileDataPlan lists only the steps that let phones on mobile data reach the
+// engine, for a host that was set up for use at home. They leave Orrery's own
+// state alone, because an administrator other than the owner may run them.
+func MobileDataPlan(h Host, r *Run) []Step {
+	if !h.engineInstalled() {
+		return nil
+	}
+	conf, err := os.ReadFile(h.Config.Path)
+	return []Step{mobileDataStep(h, r, conf, err), restartStep(h, r)}
+}
+
+var (
+	errNotInstalled = errors.New("Orrery is not installed. Run OrrerySetup")
+	errMobileData   = errors.New("the streaming engine could not be changed. Restart this PC, then try again")
+)
+
+// AllowMobileData carries out MobileDataPlan with administrator rights. Windows
+// asks the owner for permission first.
+func AllowMobileData(ctx context.Context) error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	// Only an administrator may be able to change a program that gets the rights of one.
+	programs := os.Getenv("ProgramFiles") + string(filepath.Separator)
+	if len(programs) < 2 || len(exe) < len(programs) || !strings.EqualFold(exe[:len(programs)], programs) {
+		return errNotInstalled
+	}
+	if err := update.RunElevated(ctx, exe, "mobile-data --yes"); err != nil && !errors.Is(err, update.ErrRefused) {
+		return errMobileData
+	} else if err != nil {
+		return err
+	}
+	return nil
+}
+
 // UninstallPlan lists the steps that undo setup's engine changes. Tailscale
 // and the engine themselves stay installed.
 func UninstallPlan(h Host, r *Run) []Step {
@@ -524,6 +570,10 @@ func UninstallPlan(h Host, r *Run) []Step {
 				r.restartPending = false
 				return r.Sys.Exec(ctx, "net", "start", h.Service)
 			},
+		}, Step{
+			ID: "engine.backup", Title: "Delete the copy of the engine's earlier settings",
+			Done: !fileExists(h.Config.Path + backupSuffix), elevated: true,
+			apply: func(context.Context) error { return os.Remove(h.Config.Path + backupSuffix) },
 		})
 	}
 	// The rule goes last, after the engine has stopped listening on IPv6.
@@ -604,10 +654,13 @@ func hasHookAny(conf []byte) bool {
 	return false
 }
 
+// backupSuffix ends the name of the copy that writeConfig keeps.
+const backupSuffix = ".orrery-backup"
+
 // writeConfig keeps a one-time backup of the original config, then replaces
 // the file atomically.
 func writeConfig(path string, data []byte) error {
-	backup := path + ".orrery-backup"
+	backup := path + backupSuffix
 	if _, err := os.Stat(backup); errors.Is(err, os.ErrNotExist) {
 		orig, err := os.ReadFile(path)
 		if err != nil {

@@ -19,6 +19,10 @@ func runSetup(ctx context.Context, fs *flag.FlagSet, args []string, out output) 
 	return runPlan(ctx, fs, args, out, setup.SetupPlan, "Setup", usage)
 }
 
+func runMobileData(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
+	return runPlan(ctx, fs, args, out, setup.MobileDataPlan, "Setup", nil)
+}
+
 func runUninstall(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {
 	return runPlan(ctx, fs, args, out, setup.UninstallPlan, "Uninstall", nil)
 }

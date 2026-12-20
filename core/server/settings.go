@@ -32,7 +32,11 @@ func (s *Server) getSettings(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) postSettings(w http.ResponseWriter, r *http.Request) {
-	var req Settings
+	// What the request leaves out stays as it is.
+	req := Settings{Settings: s.state().Settings.WithDefaults()}
+	if s.Autostart != nil {
+		req.Autostart = s.Autostart.Enabled()
+	}
 	if !readJSON(w, r, &req) {
 		return
 	}

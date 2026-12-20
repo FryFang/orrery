@@ -71,10 +71,18 @@ type Input struct {
 	KeepAwake bool
 }
 
+// MobileDataOff reports whether the engine listens only on IPv4, so that a phone
+// on many mobile networks cannot stream.
+func (in Input) MobileDataOff() bool { return in.ConfigErr == nil && !in.Config.IPv6() }
+
 // Evaluate runs every check in a stable order.
 func Evaluate(in Input) []Check {
 	checks := tailnetChecks(in)
 	checks = append(checks, engineChecks(in)...)
+	if in.Usage == state.UsageAnywhere && in.MobileDataOff() {
+		checks = append(checks, newCheck("engine.mobile-data", Warn,
+			"A phone on mobile data may not be able to stream from this PC.", "Run: orrery mobile-data"))
+	}
 	if in.SleepAfter > 0 && !in.KeepAwake {
 		checks = append(checks, newCheck("host.sleep", Warn,
 			"This PC goes to sleep after {minutes} minutes without use, and then no screen can connect.",

@@ -18,10 +18,13 @@ import (
 const (
 	softwareEngine    = "engine"
 	softwareTailscale = "tailscale"
+	// mobileData is not a program, but it must not change the engine during an update either.
+	mobileData = "mobile data"
 )
 
 var (
 	errInstalled = errors.New("Tailscale is already installed")
+	errStreaming = errors.New("a device is streaming. Try again when it is done")
 	errInstall   = errors.New("Tailscale could not be installed. Download it from tailscale.com instead")
 )
 
@@ -55,6 +58,8 @@ type Software struct {
 	InstallTailscale func(context.Context) error
 	Connect          func(context.Context) (signIn string, err error)
 	Open             func(address string) error
+	// AllowMobileData lets phones on mobile data reach the engine.
+	AllowMobileData func(context.Context) error
 
 	mu   sync.Mutex
 	jobs map[string]SoftwareStatus // only Working, Restart and Error
@@ -73,6 +78,7 @@ func NewSoftware() *Software {
 		InstallTailscale: tailnet.Install,
 		Connect:          tailnet.Connect,
 		Open:             proc.OpenURL,
+		AllowMobileData:  setup.AllowMobileData,
 	}
 	if source, ok := setup.OfficialEngines(); ok {
 		s.Engines = &source
@@ -196,6 +202,36 @@ func (s *Server) postTailscaleConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"signIn": address != ""})
+}
+
+// mobileDataStatus is what there is to do before phones on mobile data can reach
+// the engine, or nil.
+func (s *Server) mobileDataStatus(in doctor.Input) *SoftwareStatus {
+	if s.Software == nil || !in.MobileDataOff() {
+		return nil
+	}
+	s.Software.mu.Lock()
+	defer s.Software.mu.Unlock()
+	job := s.Software.jobs[mobileData]
+	return &job
+}
+
+// postMobileData lets phones on mobile data reach the engine, which restarts it.
+func (s *Server) postMobileData(w http.ResponseWriter, r *http.Request) {
+	switch {
+	case !s.Gather(r.Context()).MobileDataOff():
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+		return
+	case s.Sessions.streaming():
+		writeError(w, http.StatusConflict, errStreaming)
+		return
+	case !s.Software.begin(mobileData):
+		writeError(w, http.StatusConflict, errUpdateBusy)
+		return
+	}
+	ctx := context.WithoutCancel(r.Context())
+	go func() { s.Software.end(mobileData, s.Software.AllowMobileData(ctx)) }()
+	writeJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
 }
 
 // begin claims Software for the update of a program.

@@ -372,3 +372,17 @@ func TestChecksAreTranslated(t *testing.T) {
 		t.Fatalf("found only %d sentences in the doctor", n)
 	}
 }
+
+// TestPartialSettings leaves out most settings, which must keep their values.
+func TestPartialSettings(t *testing.T) {
+	s, _ := newDeviceServer(t)
+	ask(t, s, "POST", "/v1/settings", `{"language":"de","theme":"dark","keepAwake":true}`, http.StatusOK)
+	ask(t, s, "POST", "/v1/settings", `{"theme":"light"}`, http.StatusOK)
+	if got := s.state().Settings; got.Language != "de" || got.Theme != "light" || !got.KeepAwake {
+		t.Fatalf("%+v", got)
+	}
+	ask(t, s, "POST", "/v1/settings", `{"keepAwake":false}`, http.StatusOK)
+	if s.state().Settings.KeepAwake {
+		t.Fatal("a setting could not be turned off")
+	}
+}

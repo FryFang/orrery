@@ -574,5 +574,10 @@
   "Get new versions of the engine early": "Recibir antes las versiones nuevas del motor",
   "Orrery offers them as soon as they pass its automatic tests. Otherwise it waits until they have been out for a week.": "Orrery las ofrece en cuanto superan sus pruebas automáticas. Si no, espera a que lleven una semana publicadas.",
   "If Orrery helps you, a star on GitHub helps others find it.": "Si Orrery te ayuda, una estrella en GitHub ayuda a otros a encontrarlo.",
-  "A star on GitHub": "Una estrella en GitHub"
+  "A star on GitHub": "Una estrella en GitHub",
+  "A phone on mobile data may not be able to stream from this PC.": "Un móvil con datos móviles quizá no pueda recibir la imagen de este PC.",
+  "The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.": "El motor de transmisión tiene que permitirlo una vez. Windows pide permiso y la transmisión se reinicia.",
+  "Open Status in Orrery on the PC and allow it there.": "Abre Estado en Orrery, en el PC, y permítelo allí.",
+  "a device is streaming. Try again when it is done": "Un dispositivo está transmitiendo. Inténtalo de nuevo cuando termine.",
+  "the streaming engine could not be changed. Restart this PC, then try again": "No se pudo cambiar el motor de transmisión. Reinicia este PC e inténtalo de nuevo."
 }

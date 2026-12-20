@@ -66,6 +66,27 @@ func TestMissingCertificatesWarn(t *testing.T) {
 	}
 }
 
+func TestMobileDataWarns(t *testing.T) {
+	in := healthy()
+	for _, c := range []struct {
+		usage  state.Usage
+		family string
+		err    error
+		want   Level
+	}{
+		{state.UsageAnywhere, "", nil, Warn},
+		{state.UsageAnywhere, "both", nil, ""},
+		{state.UsageAnywhere, "", engine.ErrNoConfig, ""},
+		{state.UsageHome, "", nil, ""},
+	} {
+		in.Usage, in.ConfigErr = c.usage, c.err
+		in.Config.Values["address_family"] = c.family
+		if got := levels(Evaluate(in))["engine.mobile-data"]; got != c.want {
+			t.Errorf("%+v: got %q", c, got)
+		}
+	}
+}
+
 func TestSleepWarns(t *testing.T) {
 	in := healthy()
 	in.SleepAfter = 30 * time.Minute
