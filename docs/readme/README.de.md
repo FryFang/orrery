@@ -1,6 +1,7 @@
-<p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
+<p align="center"><a href="https://connect-orrery.github.io/orrery/de/"><img src="../../docs/images/hero.svg" alt="Orrery"></a></p>
 <h1 align="center">Orrery</h1>
 <p align="center"><b>Der PC bleibt, der Desktop reist. Und jeder Bildschirm glänzt wie neu.</b><br>Wo du bist, ist dein Studio. Hinter jedem Bildschirm: dein bester PC und deine KI.</p>
+<h3 align="center"><a href="https://connect-orrery.github.io/orrery/de/">Zur Website →</a></h3>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·

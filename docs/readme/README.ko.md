@@ -1,6 +1,7 @@
-<p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
+<p align="center"><a href="https://connect-orrery.github.io/orrery/ko/"><img src="../../docs/images/hero.svg" alt="Orrery"></a></p>
 <h1 align="center">Orrery</h1>
 <p align="center"><b>머무는 PC, 따라나서는 데스크톱. 닿는 화면마다, 새것처럼.</b><br>내가 있는 곳이 곧 Studio. 모든 화면 뒤에는, 가장 좋은 PC와 AI.</p>
+<h3 align="center"><a href="https://connect-orrery.github.io/orrery/ko/">공식 웹사이트 둘러보기 →</a></h3>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·

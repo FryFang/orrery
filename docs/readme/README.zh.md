@@ -1,6 +1,7 @@
-<p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
+<p align="center"><a href="https://connect-orrery.github.io/orrery/zh/"><img src="../../docs/images/hero.svg" alt="Orrery"></a></p>
 <h1 align="center">Orrery</h1>
 <p align="center"><b>电脑在家，桌面随行。所到之屏，焕然一新。</b><br>人在哪里，Studio 就在哪里。每块屏幕背后，都是你最强的电脑和 AI。</p>
+<h3 align="center"><a href="https://connect-orrery.github.io/orrery/zh/">去官网看看 →</a></h3>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <b>简体中文</b> ·

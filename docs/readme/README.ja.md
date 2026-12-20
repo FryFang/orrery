@@ -1,6 +1,7 @@
-<p align="center"><img src="../../docs/images/hero.svg" alt=""></p>
+<p align="center"><a href="https://connect-orrery.github.io/orrery/ja/"><img src="../../docs/images/hero.svg" alt="Orrery"></a></p>
 <h1 align="center">Orrery</h1>
 <p align="center"><b>PC は家に、デスクトップは旅に。行く先々の画面が、見ちがえる。</b><br>あなたのいる場所が、Studio になる。どの画面の向こうにも、いちばんの PC と AI。</p>
+<h3 align="center"><a href="https://connect-orrery.github.io/orrery/ja/">公式サイトを見る →</a></h3>
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh.md">简体中文</a> ·
