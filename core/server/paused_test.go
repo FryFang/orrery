@@ -1,9 +1,12 @@
 package server
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 
+	"github.com/yulunwang/orrery/core/doctor"
 	"github.com/yulunwang/orrery/core/engine"
 )
 
@@ -32,5 +35,24 @@ func TestPaused(t *testing.T) {
 	p.see(engine.Running{}, now)
 	if p.waiting() != "" {
 		t.Fatal("an ended app still waits")
+	}
+}
+
+// TestEngineGone ends the open session of an engine that stopped, which would
+// otherwise hold up every update for good.
+func TestEngineGone(t *testing.T) {
+	for _, gone := range []bool{true, false} {
+		s := &Server{Sessions: OpenSessions("")}
+		s.Gather = func(context.Context) doctor.Input {
+			if gone {
+				return doctor.Input{EngineErr: errors.New("connection refused")}
+			}
+			return doctor.Input{}
+		}
+		s.Sessions.Record(Event{Type: "session.start", Time: time.Now(), Env: map[string]string{"APOLLO_CLIENT_UUID": "tv"}})
+		s.noticeStop(t.Context())
+		if s.Sessions.streaming() == gone {
+			t.Errorf("engine gone %v: streaming %v", gone, !gone)
+		}
 	}
 }

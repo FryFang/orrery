@@ -757,6 +757,7 @@ function awayInstallStep(to) {
       [fill(tv ? say("Open Tailscale on the TV and sign in with the same account: {owner}. Allow the VPN when it asks.")
         : say("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks."), { owner: tn.ownerLogin || t("the one on this PC") }),
         [tv ? null : get("tailscale"), online ? el("p", "sub", fill("Connected now: {names}", { names: online })) : null]],
+      ...mobileDataStep(adding.type),
     ]),
     el("details", "", el("summary", "", t("Does it belong to someone else?")), el("div", "stack", el("p", "sub", t("They use a Tailscale account of their own. Never sign in to yours on their device.")),
       steps([
@@ -802,8 +803,7 @@ const awakeText = say("Orrery can keep it awake. Its screens still turn off, and
 
 const awakeButton = () => button("Keep it awake", "", "awake", async () => {
   try {
-    const now = await get("/v1/settings");
-    await post("/v1/settings", { ...now, keepAwake: true });
+    await post("/v1/settings", { keepAwake: true });
     saved = null;
   } catch (e) {
     tell(t("That did not work"), sentence(e.message));
@@ -1217,7 +1217,8 @@ async function save(changes) {
   const next = { ...saved, ...changes };
   settingsError = "";
   try {
-    await post("/v1/settings", next);
+    // Only what changed, because another device may have changed the rest.
+    await post("/v1/settings", changes);
     // The page is drawn in one language and theme, so a change needs a new one.
     if (next.language !== saved.language || next.theme !== saved.theme) {
       if (window.orreryReload) window.orreryReload(); else location.reload();
@@ -1723,6 +1724,10 @@ const outside = (key, text) => button(text || "Open", "quiet", "open " + key, ()
 const mobileDataText = () => t(onHost ? say("The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.")
   : say("Open Status in Orrery on the PC and allow it there."));
 
+// mobileDataStep comes before the address, which changes with it.
+const mobileDataStep = type => type !== "phone" || !status.mobileData ? []
+  : [[t("A phone on mobile data may not be able to stream from this PC."), [el("p", "sub", mobileDataText()), onHost ? mobileDataControl() : null]]];
+
 // mobileDataControl lets phones on mobile data reach the engine. Only someone at
 // this PC can allow that.
 function mobileDataControl() {
@@ -1748,9 +1753,6 @@ function mobileDataControl() {
 // addressSteps bring this PC's address into Moonlight on a device. The one for
 // a phone is too long to type, so it is copied on the phone itself.
 function addressSteps(type) {
-  if (type === "phone" && status.mobileData) {
-    return [[t("A phone on mobile data may not be able to stream from this PC."), [el("p", "sub", mobileDataText()), onHost ? mobileDataControl() : null]], ...addressSteps()];
-  }
   const long = type === "phone" ? status.phoneAddress : "", address = long || tailnetAddress();
   const paste = [t("Open Moonlight on the phone, choose + (Add PC) and paste it."), []];
   const code = long && onHost ? qrCode("address") : null;
@@ -1781,6 +1783,7 @@ function awaySteps(type) {
       tailscaleStep(),
       [fill("On the device, install Tailscale and sign in with the same account: {owner}. Allow the VPN when it asks.", { owner: tn.ownerLogin || t("the one on this PC") }),
         [el("div", "scan", type === "phone" ? qrCode("tailscale") : null, link("tailscale")), online ? el("p", "sub", fill("Connected now: {names}", { names: online })) : null]],
+      ...mobileDataStep(type),
       ...addressSteps(type),
     ]),
     el("p", "", t("From then on there is nothing to switch. Away from home, Tailscale has to be on.")),
@@ -1795,6 +1798,7 @@ function awaySteps(type) {
 async function allowPhones(on) {
   const error = await post("/v1/usage", { usage: on ? "anywhere" : "home" }).then(() => "", e => e.message);
   await load();
+  loadStatusPage(); // more has to be right for use away from home
   return error;
 }
 

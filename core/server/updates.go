@@ -14,6 +14,9 @@ const (
 	// updateDelay keeps the first check out of the way of signing in.
 	updateDelay    = 2 * time.Minute
 	updateInterval = 24 * time.Hour
+	// checkPatience is how long the owner waits for a check, which is less than
+	// the desktop app waits for an answer.
+	checkPatience = 20 * time.Second
 )
 
 // Updates finds new releases of Orrery and installs one when the owner says so.
@@ -144,8 +147,13 @@ func (s *Server) watchUpdates(ctx context.Context) {
 }
 
 func (s *Server) postUpdateCheck(w http.ResponseWriter, r *http.Request) {
-	s.Software.look(r.Context())
-	if err := s.Updates.Check(r.Context(), s.Version); err != nil {
+	ctx, cancel := context.WithTimeout(r.Context(), checkPatience)
+	defer cancel()
+	var looking sync.WaitGroup
+	looking.Go(func() { s.Software.look(ctx) })
+	err := s.Updates.Check(ctx, s.Version)
+	looking.Wait()
+	if err != nil {
 		writeError(w, http.StatusBadGateway, err)
 		return
 	}

@@ -136,6 +136,15 @@ func (s *Sessions) follow(active []engine.Stream, clientOf func(name string) str
 	}
 }
 
+// stop ends every open session, because the engine itself is gone.
+func (s *Sessions) stop(now time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.end("", now) {
+		s.save()
+	}
+}
+
 // streaming reports whether any session is open.
 func (s *Sessions) streaming() bool {
 	s.mu.Lock()

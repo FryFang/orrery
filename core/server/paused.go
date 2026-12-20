@@ -66,10 +66,13 @@ func (s *Server) watchPaused(ctx context.Context, logger *log.Logger) {
 		case <-tick.C:
 		}
 		admin, err := s.Admin()
+		if err == nil {
+			err = s.followStreams(ctx, admin)
+		}
 		if err != nil {
+			s.noticeStop(ctx)
 			continue
 		}
-		s.followStreams(ctx, admin)
 		running, err := admin.Running(ctx)
 		if err != nil {
 			continue
@@ -83,16 +86,24 @@ func (s *Server) watchPaused(ctx context.Context, logger *log.Logger) {
 	}
 }
 
+// noticeStop ends the open sessions if the engine does not run. It can no longer
+// say that they ended, and an open one holds up the updates that may repair it.
+func (s *Server) noticeStop(ctx context.Context) {
+	if s.Sessions.streaming() && s.Gather(ctx).EngineErr != nil {
+		s.Sessions.stop(time.Now().UTC())
+	}
+}
+
 // followStreams brings the session history up to date.
-func (s *Server) followStreams(ctx context.Context, admin *engine.Admin) {
+func (s *Server) followStreams(ctx context.Context, admin *engine.Admin) error {
 	active, err := admin.ActiveStreams(ctx)
 	if err != nil {
-		return
+		return err
 	}
 	var clients []engine.Client
 	if len(active) > 0 {
 		if clients, err = admin.Clients(ctx); err != nil {
-			return
+			return err
 		}
 	}
 	s.Sessions.follow(active, func(name string) string {
@@ -106,6 +117,7 @@ func (s *Server) followStreams(ctx context.Context, admin *engine.Admin) {
 	if len(active) > 0 && s.Route != nil {
 		s.Sessions.noteRoute(time.Now(), func() (tailnet.Route, bool) { return s.Route(ctx) })
 	}
+	return nil
 }
 
 // postEnd ends what a device that left has paused.

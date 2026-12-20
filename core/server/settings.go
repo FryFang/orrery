@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"slices"
@@ -32,26 +33,29 @@ func (s *Server) getSettings(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) postSettings(w http.ResponseWriter, r *http.Request) {
-	// What the request leaves out stays as it is.
-	req := Settings{Settings: s.state().Settings.WithDefaults()}
-	if s.Autostart != nil {
-		req.Autostart = s.Autostart.Enabled()
-	}
-	if !readJSON(w, r, &req) {
+	var body json.RawMessage
+	if !readJSON(w, r, &body) {
 		return
-	}
-	if req.Language != "auto" && !words.Known(req.Language) || !slices.Contains([]string{"auto", "light", "dark"}, req.Theme) {
-		writeError(w, http.StatusBadRequest, errors.New("unknown language or theme"))
-		return
-	}
-	if s.Autostart != nil && s.Autostart.Enabled() != req.Autostart {
-		if err := s.Autostart.SetEnabled(req.Autostart); err != nil {
-			writeError(w, http.StatusInternalServerError, err)
-			return
-		}
 	}
 	s.changeState(w, func(st *state.State) error {
-		st.Settings = req.Settings
+		// What the request leaves out stays as it is.
+		next := Settings{Settings: st.Settings.WithDefaults()}
+		if s.Autostart != nil {
+			next.Autostart = s.Autostart.Enabled()
+		}
+		before := next.Autostart
+		if err := json.Unmarshal(body, &next); err != nil {
+			return err
+		}
+		if next.Language != "auto" && !words.Known(next.Language) || !slices.Contains([]string{"auto", "light", "dark"}, next.Theme) {
+			return errors.New("unknown language or theme")
+		}
+		if s.Autostart != nil && next.Autostart != before {
+			if err := s.Autostart.SetEnabled(next.Autostart); err != nil {
+				return err
+			}
+		}
+		st.Settings = next.Settings
 		return nil
 	})
 }

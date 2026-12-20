@@ -353,7 +353,7 @@ func (s *Server) postRole(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// postRemove ends a device's session and takes back its access.
+// postScreen sets what a device shows from the next time it connects.
 func (s *Server) postScreen(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Screen engine.Screen `json:"screen"`
@@ -369,6 +369,7 @@ func (s *Server) postScreen(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// postRemove ends a device's session and takes back its access.
 func (s *Server) postRemove(w http.ResponseWriter, r *http.Request) {
 	ok := s.changeClient(w, r, func(ctx context.Context, admin *engine.Admin, _ []engine.Client, id string) error {
 		// Unpairing decides; a session that cannot be ended loses its access

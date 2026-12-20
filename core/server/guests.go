@@ -24,10 +24,15 @@ var errUntil = errors.New("choose a time in the future, at most a year away")
 func (s *Server) watchGuests(ctx context.Context, logger *log.Logger) {
 	tick := time.NewTicker(guestPoll)
 	defer tick.Stop()
-	for {
+	for last := ""; ; {
+		problem := ""
 		if err := s.endGuests(ctx, time.Now()); err != nil {
-			logger.Printf("ending a guest's access: %v", err)
+			problem = err.Error()
 		}
+		if problem != "" && problem != last {
+			logger.Printf("ending a guest's access: %s", problem)
+		}
+		last = problem
 		select {
 		case <-ctx.Done():
 			return

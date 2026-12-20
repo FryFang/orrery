@@ -163,7 +163,11 @@ func Save(path string, s State) error {
 		return err
 	}
 	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(data); err != nil {
+	_, err = tmp.Write(data)
+	if err == nil {
+		err = tmp.Sync() // a power cut must not leave an empty file
+	}
+	if err != nil {
 		tmp.Close()
 		return err
 	}
