@@ -21,7 +21,7 @@ Android TV、Google TV 和 Apple TV，从应用商店安装 Moonlight 就行。�
 
 ### 串流玩游戏够快吗？
 
-大多数游戏都够。较新的显卡准备一帧只要几毫秒，好的家庭网络增加的延迟也很小。最有用的是两件事：电脑用网线连接路由器，电视打开游戏模式。如果你玩竞技射击游戏，还是坐在电脑前更好。
+大多数游戏都没问题。较新的显卡处理一帧只要几毫秒，家里网络好的话，延迟也很小。最管用的是两件事：电脑用网线连接路由器，电视打开游戏模式。要打竞技射击游戏，还是坐到电脑前更稳妥。
 
 ### 画面卡顿怎么办？
 
@@ -77,13 +77,13 @@ Claude Code，或者任何支持 MCP（Model Context Protocol）的 AI。它运�
 
 ### Orrery 和 Moonlight、Sunshine 有什么区别？
 
-Orrery 建立在它们之上。Moonlight 是每块屏幕上的应用，Vibepollo 是电脑上的串流引擎，跟 Sunshine 同源。Orrery 帮你把它们装好、配好，再加上家里多台设备需要的东西：每台设备的权限和到期时间、手机管理页面、异地连接、卡顿诊断，以及给 AI 用的 Add-on。
+Orrery 就是在它们的基础上做的。Moonlight 是每块屏幕上的应用，Vibepollo 是电脑上的串流引擎，跟 Sunshine 同源。Orrery 帮你把它们装好、配好，再补上设备一多就用得着的东西：每台设备的权限和到期时间、手机上的管理页面、在外面也能连、卡顿时查原因，还有给 AI 用的 Add-on。
 
 如果你喜欢自己动手配置 Sunshine，而且只有一块屏幕，那就不需要 Orrery。
 
 ### Orrery、Steam Link、Parsec、Chrome 远程桌面，选哪个？
 
-看你用什么屏幕，以及用来做什么。
+看你有哪些屏幕，想拿来做什么。
 
 | | Orrery | Steam Link | Parsec | Chrome 远程桌面 |
 | --- | --- | --- | --- | --- |

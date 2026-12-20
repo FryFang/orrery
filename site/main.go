@@ -116,14 +116,6 @@ func (p page) standalone(name string) ([]byte, error) {
 	return []byte(head + ">\n<style>\n" + string(style) + "</style>\n" + string(glass) + body), nil
 }
 
-// pictureName is a diagram's file in docs/images.
-func pictureName(name, language string) string {
-	if language == words.English {
-		return name + ".svg"
-	}
-	return name + "." + language + ".svg"
-}
-
 // drawPictures writes the README's diagrams.
 func drawPictures(out string) error {
 	for _, l := range words.Languages() {
@@ -136,7 +128,7 @@ func drawPictures(out string) error {
 			if err != nil {
 				return err
 			}
-			if err := write(out, pictureName(name, l.Code), svg); err != nil {
+			if err := write(out, p.Localized(name)+".svg", svg); err != nil {
 				return err
 			}
 		}
@@ -144,12 +136,17 @@ func drawPictures(out string) error {
 	return nil
 }
 
+// Localized is the name of a picture in the page's language, without its ending.
+func (p page) Localized(name string) string {
+	if p.Language.Code == words.English {
+		return name
+	}
+	return name + "." + p.Language.Code
+}
+
 // Screenshot leads to a picture of the app in the page's language.
 func (p page) Screenshot(name string) string {
-	if p.Language.Code != words.English {
-		name += "." + p.Language.Code
-	}
-	return p.Root + "images/" + name + ".webp"
+	return p.Root + "images/" + p.Localized(name) + ".webp"
 }
 
 // questionsAt is where the questions and answers are within a language.

@@ -17,12 +17,18 @@ func TestSite(t *testing.T) {
 	if err := build(out, os.DirFS("..")); err != nil {
 		t.Fatal(err)
 	}
+	shared := regexp.MustCompile(`property="og:image" content="` + regexp.QuoteMeta(address) + `([^"]+)"`)
 	reference := regexp.MustCompile(`(?:href|src|srcset)="([^"#][^"]*)"`)
 	for _, l := range words.Languages() {
 		dir := filepath.Join(out, page{}.Path(l.Code))
 		html, err := os.ReadFile(filepath.Join(dir, "index.html"))
 		if err != nil {
 			t.Fatal(err)
+		}
+		if m := shared.FindStringSubmatch(string(html)); m == nil {
+			t.Errorf("%s has no picture for shared links", l.Code)
+		} else if _, err := os.Stat(filepath.Join(out, filepath.FromSlash(m[1]))); err != nil {
+			t.Error(err)
 		}
 		for _, m := range reference.FindAllStringSubmatch(string(html), -1) {
 			if strings.HasPrefix(m[1], "https://") {
@@ -70,7 +76,7 @@ func TestPictures(t *testing.T) {
 	}
 	for _, l := range words.Languages() {
 		for _, name := range pictures {
-			file := pictureName(name, l.Code)
+			file := page{Language: l}.Localized(name) + ".svg"
 			want, err := os.ReadFile(filepath.Join(out, file))
 			if err != nil {
 				t.Fatal(err)
