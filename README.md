@@ -19,9 +19,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off.
+Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on.
 
-The Studio PC has to run Windows. Its AI can also clean up a Google TV that has become slow.
+The Studio PC is the best computer in your house, running Windows. As for the screens, almost anything you already own will do.
 
 <p align="center"><img src="docs/images/screens.svg" alt="The Studio PC, with its picture on screens at home, for remote work, in another home and on a phone"></p>
 
@@ -29,27 +29,27 @@ The Studio PC has to run Windows. Its AI can also clean up a Google TV that has 
 
 | Example | What happens |
 | --- | --- |
-| **Play your PC games on the TV** | Pick Steam on the TV, and your library opens in Big Picture mode. Grab a gamepad and play. |
-| **Use a tablet as a second monitor** | Put it next to your monitor, no cable needed. An old laptop works too. |
-| **Leave the heavy laptop at home** | Take a thin one, and use the graphics card, programs and files of your Studio PC. |
-| **Let a friend play too** | They can connect from their own TV. You can allow just a gamepad, and have it end on Sunday. |
-| **Find out why your TV is slow** | Ask the AI on your Studio PC. It checks the TV's memory, storage and apps, and tells you what's wrong. |
-| **[Turn off the apps you never asked for](#spring-clean-your-google-tv-with-claude-code)** | The AI finds the preinstalled apps on your Google TV that you never open. If you agree, it turns them off, which frees up memory. |
+| **Game night on the big screen** | Open Steam on the TV, and your whole library is there. Grab a gamepad and sink into the couch. |
+| **A second monitor, minus the cable** | Stand a tablet next to your monitor, and your desktop gets wider. An old laptop works just as well. |
+| **Pack the light laptop** | The graphics card, the programs and the files stay home, ready when you are. The lighter the laptop, the better. |
+| **Share it with a friend** | They play from the TV at their place. Hand over a gamepad and nothing else, and on Sunday the access ends by itself. |
+| **Ask why the TV is slow** | Your AI goes through its memory, storage and apps, then tells you what's holding it back. |
+| **[Lighten the load on your Google TV](#spring-clean-your-google-tv-with-claude-code)** | The AI spots the preinstalled apps you never open. Say yes, and it turns them off and frees the memory they were using. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
   <img src="docs/images/home-light.webp" alt="Orrery's list of devices">
 </picture>
 
-## The same PC, at home and away
+## Home or away, it's the same PC
 
 Up to 4K at 120 frames per second, with HDR.
 
 - **At home, over your local network (LAN).** Wi-Fi or cable, and the picture never leaves the house.
 - **Away, over the internet.** Encrypted by Tailscale, with no open ports on your router.
-- **Three ways to show the PC.** Use only this screen, show the same as the PC, or add one more screen. When you disconnect, the PC's screens go back to the way they were.
-- **Permissions for each device.** View only, gamepad, touch or full control, with an end date if you like.
-- **Manage it from your phone.** See what's connected, lock the PC, or use the phone as a touchpad and keyboard.
+- **Three ways to show the PC.** Use only this screen, show the same as the PC, or add one more screen. Disconnect, and the PC's screens go back to the way they were.
+- **Permissions for each device.** View only, gamepad, touch or full control, until whatever day you pick.
+- **Your phone is the remote.** See what's connected, lock the PC, or use the phone as a touchpad and keyboard.
 - **Works with what you have.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS and Linux.
 
 <p align="center">
@@ -79,7 +79,7 @@ No role can use the clipboard, transfer files or run server commands.
 
 ### How fast is it?
 
-Your graphics card has a dedicated video encoder. It compresses each frame, which then goes straight to the screen. At 120 frames per second, there are 8.3 ms for each one. A 4K frame takes about:
+Your graphics card has a part that does nothing but video. It compresses each frame and sends it off to the screen. At 120 frames per second, each one gets 8.3 ms. Compressing a 4K frame takes about:
 
 | Graphics card | One 4K frame | Good for |
 | --- | --- | --- |
@@ -87,28 +87,28 @@ Your graphics card has a dedicated video encoder. It compresses each frame, whic
 | RTX 3060 | 4–5 ms | 4K at 120 frames per second |
 | GTX 1060 | 7–8 ms | 4K at 60 or 1440p at 120 |
 
-Cheaper cards are about as fast at this as expensive ones of the same generation. The network and the screen add a little delay too. If the picture stutters, Orrery tells you whether it's the PC, the network or the device. The picture isn't stored or converted by any server on the way.
+Within a generation, a budget card does this about as fast as a flagship. The network and the screen each add a little delay. And if the picture ever stutters, Orrery tells you which one is to blame: the PC, the network or the device. No server stores or converts the picture along the way.
 
-## The AI on your PC can clean up your TV, too
+## Your AI reaches beyond the PC
 
-Claude Code runs on your Studio PC. Talk to it there, or from any screen you've connected. With an add-on, it can look into a device's system and change things. Android devices don't need root, and nothing changes until you approve it.
+Claude Code lives on your Studio PC, and you can talk to it from any screen. Add-ons let it look inside other devices and make changes there. Android needs no root, and nothing changes without your approval.
 
-You can use another AI too, as long as it supports MCP (Model Context Protocol).
+Prefer another AI? Any that speaks MCP (Model Context Protocol) will do.
 
 ### Spring-clean your Google TV with Claude Code
 
-Many TVs come loaded with things you never asked for: stores, demos, trial apps. They start on their own and eat up what little memory there is. Connect your TV, then tell the AI:
+Many TVs come out of the box full of apps you never asked for: stores, demos, trials. They start on their own and fill what little memory there is. Connect the TV, and tell your AI:
 
-> Help me clear out my TV with Orrery.
+> Help me clean up my TV with Orrery.
 
 You can also choose **Hand it to your AI** in Orrery.
 
-1. **It checks the TV.** How much memory and storage is left, and which apps are installed.
-2. **It asks what you use.** Whatever you use stays. For the rest, it explains what each app does and what you'd lose without it.
-3. **You approve the list.** Up to 10 apps at a time, each listed by name.
-4. **It checks that everything still works.** The home screen, the keyboard and streaming all have to work before it starts the next batch.
+1. **It takes a look around.** How much memory and storage is left, and which apps are installed.
+2. **It asks what you use.** Those apps stay. For the others, it explains what each one does and what you'd miss.
+3. **You approve the list.** Ten apps a round at most, each one by name.
+4. **It double-checks.** The home screen, the keyboard and streaming must all work before the next round.
 
-When it's done, you have more free memory and only the apps you picked. The rest are turned off, not deleted, so you can always bring them back.
+You end up with the apps you chose and memory to spare. The others are only turned off, not deleted, so any of them can come back.
 
 <p align="center">
   <picture>
@@ -130,11 +130,11 @@ When it's done, you have more free memory and only the apps you picked. The rest
 | [TV report](addons/android-tv/device-insight) | Android TV, Google TV | Reads the TV's hardware, software, video formats and settings |
 | [Clear out a TV](addons/android-tv/system-debloat) | Android TV, Google TV | Turns off apps you don't need, and can turn them back on |
 
-To build one for any platform, see the [add-on protocol](sdk/PROTOCOL.md).
+To write your own, for any platform, start with the [add-on protocol](sdk/PROTOCOL.md).
 
 ## How it works
 
-Orrery is the only app you need to open on the Studio PC. It installs everything else it needs, tells you about updates, and walks you through adding each device.
+Orrery is all you open. It installs the rest, tells you when there's an update, and walks you through every device you add.
 
 <p align="center"><img src="docs/images/parts.svg" alt="Orrery on the Studio PC joins the streaming engine, your AI, the local network, Tailscale and the Moonlight app on each device"></p>
 
@@ -151,15 +151,15 @@ Requirements: Windows 10 or 11 (64-bit) and a graphics card with a hardware vide
 3. Choose **Add a device** and follow the steps for your device.
 
 > [!TIP]
-> Existing Sunshine, Apollo and Vibepollo installations are supported, and paired devices are kept.
+> Already using Sunshine, Apollo or Vibepollo? Orrery works with it, and your paired devices stay paired.
 
 ## Security
 
-Orrery has no account and no telemetry. Network exposure, permissions and how to verify a download are described in [SECURITY.md](SECURITY.md).
+Orrery has no accounts and collects nothing about you. [SECURITY.md](SECURITY.md) explains what is open to the network, what each permission allows and how to verify a download.
 
 ## Contributing
 
-Bug reports and ideas are welcome in the [issues](https://github.com/yulunwang/orrery/issues), add-ons and translations as pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a bug, or have an idea? Open an [issue](https://github.com/yulunwang/orrery/issues). Add-ons and translations are welcome as pull requests, and [CONTRIBUTING.md](CONTRIBUTING.md) shows how.
 
 ## License
 

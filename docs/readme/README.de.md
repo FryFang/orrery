@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Dein Studio PC ist der beste Computer, den du hast. Deine Spiele, deine Arbeit und eine KI wie Claude Code sind dort zu Hause. Schalte den Fernseher im Wohnzimmer, das Tablet auf dem Sofa, den Laptop fürs mobile Arbeiten oder das Handy in deiner Hand ein, und mach dort weiter, wo du aufgehört hast.
+Orrery bringt das Bild deines PCs live auf Fernseher, Tablet, Laptop und Handy. Das angefangene Spiel, der halbfertige Text, das Gespräch mit deiner KI: Bildschirm wechseln, weitermachen.
 
-Der Studio PC braucht Windows. Die KI darauf kann auch einen Google TV aufräumen, der langsam geworden ist.
+Der Studio PC ist der beste Windows-Computer, den du hast. Als Bildschirm taugt fast alles, was schon da ist.
 
 <p align="center"><img src="../../docs/images/screens.de.svg" alt="Der Studio PC und sein Bild auf Bildschirmen zu Hause, beim mobilen Arbeiten, in einer anderen Wohnung und auf einem Handy"></p>
 
@@ -29,12 +29,12 @@ Der Studio PC braucht Windows. Die KI darauf kann auch einen Google TV aufräume
 
 | Beispiel | Was passiert |
 | --- | --- |
-| **Spiel deine PC-Spiele am Fernseher** | Wähle am Fernseher Steam, und deine Spiele öffnen sich im Big-Picture-Modus. Gamepad nehmen und losspielen. |
-| **Mach ein Tablet zum Monitor** | Auf den Schreibtisch stellen, ganz ohne Kabel. Ein alter Laptop geht auch. |
-| **Lass den schweren Laptop zu Hause** | Nimm einen dünnen Laptop mit und arbeite mit Grafikkarte, Programmen und Dateien des Studio PC. |
-| **Lass Freunde mitspielen** | Sie verbinden sich vom Fernseher bei sich zu Hause. Wenn du willst, erlaubst du nur ein Gamepad und lässt den Zugang am Sonntag enden. |
-| **Frag, was den Fernseher bremst** | Die KI auf dem Studio PC prüft Arbeitsspeicher, Speicherplatz und Apps und nennt dir die Ursache. |
-| **[Schalte Apps ab, die du nie wolltest](#frühjahrsputz-für-deinen-google-tv-mit-claude-code)** | Die KI findet die mitgelieferten Apps auf deinem Google TV, die du nie öffnest, und schaltet sie ab, sobald du zustimmst. Das schafft freien Speicher, und es bleibt nur, was du nutzt. |
+| **Spieleabend auf dem großen Bildschirm** | Steam am Fernseher öffnen, und deine ganze Bibliothek ist da. Gamepad schnappen, aufs Sofa, losspielen. |
+| **Ein zweiter Monitor, ganz ohne Kabel** | Stell ein Tablet neben deinen Monitor, und dein Desktop wird breiter. Ein alter Laptop tut es genauso. |
+| **Unterwegs reicht der leichte Laptop** | Grafikkarte, Programme und Dateien bleiben zu Hause und stehen bereit. Je leichter der Laptop, desto besser. |
+| **Teil ihn mit Freunden** | Sie spielen am eigenen Fernseher. Gib ihnen nur das Gamepad, und am Sonntag endet der Zugang von selbst. |
+| **Frag, warum der Fernseher lahmt** | Deine KI sieht sich Arbeitsspeicher, Speicherplatz und Apps an und sagt dir, woran es liegt. |
+| **[Entlaste deinen Google TV](#frühjahrsputz-für-deinen-google-tv-mit-claude-code)** | Die KI findet die vorinstallierten Apps, die du nie öffnest. Sagst du Ja, schaltet sie sie ab, und der Speicher wird wieder frei. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.de.webp">
@@ -49,7 +49,7 @@ Bis zu 4K mit 120 Bildern pro Sekunde und HDR.
 - **Unterwegs über das Internet.** Verschlüsselt von Tailscale, ohne einen Port am Router zu öffnen.
 - **Die Anzeige, die du willst.** Übernimm das Bild des PCs, spiegle es oder füge einen Bildschirm hinzu. Nach dem Trennen ist der Desktop wie zuvor.
 - **Rechte für jeden Bildschirm.** Nur sehen, Gamepad, Touch oder volle Kontrolle, auf Wunsch mit Enddatum.
-- **Vom Handy aus verwalten.** Sieh jedes Gerät, sperre den PC oder nutze das Handy als Touchpad und Tastatur.
+- **Dein Handy ist die Fernbedienung.** Sieh jedes Gerät, sperre den PC oder nutze das Handy als Touchpad und Tastatur.
 - **Läuft mit dem, was du hast.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS und Linux.
 
 <p align="center">
@@ -79,7 +79,7 @@ Zwischenablage, Dateiübertragung und Serverbefehle sind mit keinem Recht mögli
 
 ### Wie schnell ist es?
 
-Deine Grafikkarte hat einen eigenen Video-Encoder, der jedes Bild komprimiert und direkt an den Bildschirm schickt. Bei 120 Bildern pro Sekunde hat er dafür 8,3 ms. So lange braucht ein 4K-Bild ungefähr:
+In deiner Grafikkarte steckt ein Teil, der nur für Video da ist. Er komprimiert jedes Bild und schickt es zum Bildschirm. Bei 120 Bildern pro Sekunde bleiben dafür je 8,3 ms. Ein 4K-Bild zu komprimieren dauert etwa:
 
 | Grafikkarte | Ein 4K-Bild | Gut für |
 | --- | --- | --- |
@@ -87,28 +87,28 @@ Deine Grafikkarte hat einen eigenen Video-Encoder, der jedes Bild komprimiert un
 | RTX 3060 | 4–5 ms | 4K mit 120 Bildern pro Sekunde |
 | GTX 1060 | 7–8 ms | 4K mit 60 oder 1440p mit 120 |
 
-Innerhalb einer Generation komprimiert eine kleine Karte fast so schnell wie eine große. Netzwerk und Bildschirm haben ihre eigene Verzögerung. Ist ein Stream langsam, sagt dir Orrery, ob es am PC, am Netzwerk oder am Gerät liegt. Kein Server speichert oder wandelt das Bild unterwegs um.
+Innerhalb einer Generation ist eine günstige Karte dabei etwa so schnell wie das Spitzenmodell. Netzwerk und Bildschirm bringen jeweils etwas Verzögerung mit. Und wenn das Bild doch einmal ruckelt, sagt dir Orrery, woran es liegt: am PC, am Netzwerk oder am Gerät. Kein Server speichert oder wandelt das Bild unterwegs um.
 
-## Die KI auf deinem PC bringt auch den Fernseher in Ordnung
+## Deine KI kann mehr als nur den PC
 
-Claude Code läuft auf dem Studio PC. Du nutzt es dort oder von jedem verbundenen Bildschirm aus. Mit einem Add-on kann es das System eines Geräts ansehen und ändern. Android-Geräte brauchen kein Root. Geändert wird erst etwas, wenn du es genehmigst.
+Claude Code ist auf deinem Studio PC zu Hause, und du erreichst es von jedem Bildschirm aus. Mit Add-ons kann es in andere Geräte hineinsehen und dort etwas ändern. Android braucht dafür kein Root, und nichts ändert sich ohne deine Zustimmung.
 
 Eine andere KI geht auch, wenn sie das Model Context Protocol (MCP) unterstützt.
 
 ### Frühjahrsputz für deinen Google TV mit Claude Code
 
-Viele Fernseher kommen voll mit Dingen, um die du nie gebeten hast: Shops, Demos, Testversionen. Sie starten von selbst und belegen den knappen Arbeitsspeicher. Verbinde den Fernseher und sag einen Satz:
+Viele Fernseher stecken schon beim Auspacken voller Apps, die du nie wolltest: Shops, Demos, Testversionen. Sie starten von selbst und füllen den ohnehin knappen Speicher. Verbinde den Fernseher und sag deiner KI:
 
 > Hilf mir, meinen Fernseher mit Orrery aufzuräumen.
 
 Oder wähle in Orrery **Deiner KI übergeben**.
 
-1. **Sie sieht sich den Fernseher an.** Arbeitsspeicher, Speicherplatz und jede installierte App.
-2. **Sie fragt, was du nutzt.** Was du nutzt, bleibt. Bei allem anderen erklärt sie, was die App tut und was dir fehlen würde.
-3. **Du genehmigst die Liste.** Höchstens 10 Apps auf einmal, jede mit Namen.
-4. **Sie prüft, ob noch alles läuft.** Startbildschirm, Tastatur und Streaming müssen funktionieren, bevor es weitergeht.
+1. **Sie verschafft sich einen Überblick.** Wie viel Speicher noch frei ist und welche Apps installiert sind.
+2. **Sie fragt, was du nutzt.** Diese Apps bleiben. Bei den übrigen erklärt sie, wozu sie da sind und was dir fehlen würde.
+3. **Du genehmigst die Liste.** Höchstens 10 Apps pro Runde, jede mit Namen.
+4. **Sie prüft nach.** Erst wenn Startbildschirm, Tastatur und Streaming laufen, geht es in die nächste Runde.
 
-Am Ende hast du mehr freien Speicher und nur die Apps, die du gewählt hast. Die anderen sind abgeschaltet, nicht gelöscht. Du kannst jede davon zurückholen.
+Am Ende bleiben die Apps, die du gewählt hast, und reichlich freier Speicher. Die übrigen sind nur abgeschaltet, nicht gelöscht, und jede kann zurückkommen.
 
 <p align="center">
   <picture>
@@ -134,7 +134,7 @@ Wie du selbst eines entwickelst, steht im [Add-on-Protokoll](../../sdk/PROTOCOL.
 
 ## So funktioniert es
 
-Du öffnest nur Orrery. Es installiert die Teile auf dem Studio PC, bietet ihre Updates an und führt dich durch jedes Gerät.
+Du öffnest nur Orrery. Es installiert alles Weitere, meldet sich bei Updates und führt dich durch jedes Gerät, das du hinzufügst.
 
 <p align="center"><img src="../../docs/images/parts.de.svg" alt="Orrery auf dem Studio PC verbindet die Streaming-Engine, deine KI, das lokale Netzwerk, Tailscale und die Moonlight-App auf jedem Gerät"></p>
 

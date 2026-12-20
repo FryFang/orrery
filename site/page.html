@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orrery · {{.T "Your PC stays home. Your desktop roams."}}</title>
-<meta name="description" content="{{.T "Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off."}}">
+<meta name="description" content="{{.T "Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on."}}">
 <meta property="og:title" content="Orrery">
 <meta property="og:description" content="{{.T "Your PC stays home. Your desktop roams."}} {{.T "Every screen it meets, made new."}}">
 <link rel="canonical" href="{{.Address}}{{.Path .Language.Code}}">
@@ -16,7 +16,7 @@
     <img class="planet" src="{{.Root}}images/hero.svg" alt="" width="1280" height="420">
     <h1><span>{{.T "Your PC stays home. Your desktop roams."}}</span> <span>{{.T "Every screen it meets, made new."}}</span></h1>
     <p class="subtitle"><span>{{.T "Your Studio goes where you go."}}</span> <span>{{.T "Behind every screen, your best PC and your AI."}}</span></p>
-    <p class="lead">{{.T "Your Studio PC is the best computer you own. Your games, your work and an AI such as Claude Code all live there. Turn on the living room TV, the tablet on the couch, the laptop you work on remotely or the phone in your hand, and pick up where you left off."}}</p>
+    <p class="lead">{{.T "Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on."}}</p>
     <p class="actions">
       <a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a>
       <a class="btn quiet" href="{{.Repository}}">{{.T "View on GitHub"}}</a>
@@ -31,12 +31,12 @@
   <section id="uses">
     <h2>{{.T "What you can do with it"}}</h2>
     <div class="cards three">
-      <div><h3>{{.T "Play your PC games on the TV"}}</h3><p>{{.T "Pick Steam on the TV, and your library opens in Big Picture mode. Grab a gamepad and play."}}</p></div>
-      <div><h3>{{.T "Use a tablet as a second monitor"}}</h3><p>{{.T "Put it next to your monitor, no cable needed. An old laptop works too."}}</p></div>
-      <div><h3>{{.T "Leave the heavy laptop at home"}}</h3><p>{{.T "Take a thin one, and use the graphics card, programs and files of your Studio PC."}}</p></div>
-      <div><h3>{{.T "Let a friend play too"}}</h3><p>{{.T "They can connect from their own TV. You can allow just a gamepad, and have it end on Sunday."}}</p></div>
-      <div><h3>{{.T "Find out why your TV is slow"}}</h3><p>{{.T "Ask the AI on your Studio PC. It checks the TV's memory, storage and apps, and tells you what's wrong."}}</p></div>
-      <a class="bright" href="#clean"><h3>{{.T "Turn off the apps you never asked for"}}</h3><p>{{.T "The AI finds the preinstalled apps on your Google TV that you never open. If you agree, it turns them off, which frees up memory."}}</p></a>
+      <div><h3>{{.T "Game night on the big screen"}}</h3><p>{{.T "Open Steam on the TV, and your whole library is there. Grab a gamepad and sink into the couch."}}</p></div>
+      <div><h3>{{.T "A second monitor, minus the cable"}}</h3><p>{{.T "Stand a tablet next to your monitor, and your desktop gets wider. An old laptop works just as well."}}</p></div>
+      <div><h3>{{.T "Pack the light laptop"}}</h3><p>{{.T "The graphics card, the programs and the files stay home, ready when you are. The lighter the laptop, the better."}}</p></div>
+      <div><h3>{{.T "Share it with a friend"}}</h3><p>{{.T "They play from the TV at their place. Hand over a gamepad and nothing else, and on Sunday the access ends by itself."}}</p></div>
+      <div><h3>{{.T "Ask why the TV is slow"}}</h3><p>{{.T "Your AI goes through its memory, storage and apps, then tells you what's holding it back."}}</p></div>
+      <a class="bright" href="#clean"><h3>{{.T "Lighten the load on your Google TV"}}</h3><p>{{.T "The AI spots the preinstalled apps you never open. Say yes, and it turns them off and frees the memory they were using."}}</p></a>
     </div>
     <picture>
       <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="{{.Screenshot "phone-light"}}" width="780" height="1560">
@@ -47,23 +47,23 @@
   </section>
 
   <section id="screens">
-    <h2>{{.T "The same PC, at home and away"}}</h2>
-    <p class="lead">{{.T "Up to 4K at 120 frames per second, with HDR. At home it uses your local network, over Wi-Fi or cable. Away from home it goes over the internet, encrypted by Tailscale."}}</p>
+    <h2>{{.T "Home or away, it's the same PC"}}</h2>
+    <p class="lead">{{.T "Up to 4K at 120 frames per second, with HDR. At home, the picture travels over your own network, by Wi-Fi or cable. On the road, it goes over the internet, encrypted by Tailscale."}}</p>
 
     <div class="modes">
       <div role="radiogroup" aria-label="{{.T "Display mode"}}" class="choices">
-        <label><input type="radio" name="mode" value="only" checked><span><b>{{.T "Only this screen"}}</b>{{.T "Everything opens on the device. The PC's own screens turn off."}}</span></label>
-        <label><input type="radio" name="mode" value="mirror"><span><b>{{.T "Same as the PC"}}</b>{{.T "You see what's on the PC's main screen."}}</span></label>
-        <label><input type="radio" name="mode" value="extend"><span><b>{{.T "One more screen"}}</b>{{.T "The device becomes an extra monitor."}}</span></label>
+        <label><input type="radio" name="mode" value="only" checked><span><b>{{.T "Only this screen"}}</b>{{.T "Everything opens here, and the PC's own screens go dark."}}</span></label>
+        <label><input type="radio" name="mode" value="mirror"><span><b>{{.T "Same as the PC"}}</b>{{.T "Whatever is on the PC's main screen is here, too."}}</span></label>
+        <label><input type="radio" name="mode" value="extend"><span><b>{{.T "One more screen"}}</b>{{.T "It sits beside the PC's screens and gives you more desktop."}}</span></label>
       </div>
       <svg viewBox="0 0 520 250" role="img" aria-label="{{.T "What the PC and the device show in this mode"}}">
         <g class="pc"><rect class="frame" x="20" y="50" width="220" height="136" rx="10"/><g class="windows"><rect class="a" x="38" y="68" width="112" height="66" rx="6"/><rect class="b" x="112" y="100" width="110" height="68" rx="6"/></g><text x="130" y="214">{{.T "PC"}}</text></g>
         <g class="device"><rect class="frame" x="280" y="50" width="220" height="136" rx="10"/><g class="windows"><rect class="a" x="298" y="68" width="112" height="66" rx="6"/><rect class="b" x="372" y="100" width="110" height="68" rx="6"/></g><text x="390" y="214">{{.T "Device"}}</text></g>
       </svg>
     </div>
-    <p class="after">{{.T "When you disconnect, the PC's screens go back to the way they were."}}</p>
+    <p class="after">{{.T "Disconnect, and the PC's screens go back to the way they were."}}</p>
 
-    <h3>{{.T "Decide what each device can do"}}</h3>
+    <h3>{{.T "You decide what each device can do"}}</h3>
     <div class="scroll"><table>
       <thead><tr><th>{{.T "Permission"}}</th><th>{{.T "Watch"}}</th><th>{{.T "Gamepad"}}</th><th>{{.T "Touch and mouse"}}</th><th>{{.T "Keyboard"}}</th></tr></thead>
       <tbody>
@@ -75,7 +75,7 @@
     </table></div>
 
     <div class="beside">
-      <div><h3>{{.T "Manage it from your phone"}}</h3><p class="lead">{{.T "See what's connected, lock the PC, or disconnect everything at once."}} {{.T "Your phone also works as a touchpad and keyboard. You allow it once on the PC, and the PC always shows who's in control."}}</p></div>
+      <div><h3>{{.T "Your phone is the remote"}}</h3><p class="lead">{{.T "See what's connected, lock the PC, or disconnect everything at once."}} {{.T "It's a touchpad and a keyboard, too. Allow it once on the PC, and the PC always shows who's in control."}}</p></div>
       <picture>
         <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "touchpad-light"}}">
         <img class="shot phone" src="{{.Screenshot "touchpad-dark"}}" width="780" height="1560" loading="lazy" alt="{{.T "The phone as a touchpad and keyboard"}}">
@@ -85,33 +85,33 @@
 
   <section id="speed">
     <h2>{{.T "How fast is it?"}}</h2>
-    <p class="lead">{{.T "Your graphics card has a dedicated video encoder. It compresses each frame, which then goes straight to the screen. At 120 frames per second, there are 8.3 ms for each one. A 4K frame takes about:"}}</p>
+    <p class="lead">{{.T "Your graphics card has a part that does nothing but video. It compresses each frame and sends it off to the screen. At 120 frames per second, each one gets 8.3 ms. Compressing a 4K frame takes about:"}}</p>
     <dl class="cards three figures">
       <div><dt><b>{{.T "RTX 40 series"}}</b>{{.T "4K at 120 frames per second"}}</dt><dd>3.4 ms</dd></div>
       <div><dt><b>RTX 3060</b>{{.T "4K at 120 frames per second"}}</dt><dd>4–5 ms</dd></div>
       <div><dt><b>GTX 1060</b>{{.T "4K at 60 or 1440p at 120"}}</dt><dd>7–8 ms</dd></div>
     </dl>
-    <p class="after">{{.T "Cheaper cards are about as fast at this as expensive ones of the same generation. The network and the screen add a little delay too. If the picture stutters, Orrery tells you whether it's the PC, the network or the device."}}</p>
+    <p class="after">{{.T "Within a generation, a budget card does this about as fast as a flagship. The network and the screen each add a little delay. And if the picture ever stutters, Orrery tells you which one is to blame: the PC, the network or the device."}}</p>
   </section>
 
   <section id="ai">
-    <h2>{{.T "The AI on your PC can clean up your TV, too"}}</h2>
-    <p class="lead">{{.T "Claude Code runs on your Studio PC. Talk to it there, or from any screen you've connected. With an add-on, it can look into a device's system and change things. Android devices don't need root, and nothing changes until you approve it."}}</p>
+    <h2>{{.T "Your AI reaches beyond the PC"}}</h2>
+    <p class="lead">{{.T "Claude Code lives on your Studio PC, and you can talk to it from any screen. Add-ons let it look inside other devices and make changes there. Android needs no root, and nothing changes without your approval."}}</p>
     <div class="cards three">
-      <div><h3>{{.T "Bring your own AI"}}</h3><p>{{.T "Use Claude Code, or any other AI that supports MCP (Model Context Protocol)."}}</p></div>
-      <div><h3>{{.T "Works on the device itself"}}</h3><p>{{.T "Add-ons can read and change the device's own system. There are two so far, both for Android TV and Google TV."}}</p></div>
-      <div><h3>{{.T "Write your own add-on"}}</h3><p>{{.Link "Want your AI to handle another kind of device? Write an add-on for it. [Here's how]." "sdk/PROTOCOL.md"}}</p></div>
+      <div><h3>{{.T "Bring your own AI"}}</h3><p>{{.T "Claude Code, or any AI that speaks MCP (Model Context Protocol)."}}</p></div>
+      <div><h3>{{.T "Right inside the device"}}</h3><p>{{.T "Add-ons read and change the device's own system. There are two so far, for Android TV and Google TV."}}</p></div>
+      <div><h3>{{.T "Or write your own"}}</h3><p>{{.Link "Want your AI to know another device? Write an add-on for it, on any platform. [See how]." "sdk/PROTOCOL.md"}}</p></div>
     </div>
 
     <div id="clean" class="clean">
       <h2>{{.T "Spring-clean your Google TV with Claude Code"}}</h2>
-      <p class="lead">{{.T "Many TVs come loaded with things you never asked for: stores, demos, trial apps. They start on their own and eat up what little memory there is. Connect your TV, then tell the AI:"}}</p>
-      <blockquote>{{.T "Help me clear out my TV with Orrery."}}</blockquote>
+      <p class="lead">{{.T "Many TVs come out of the box full of apps you never asked for: stores, demos, trials. They start on their own and fill what little memory there is. Connect the TV, and tell your AI:"}}</p>
+      <blockquote>{{.T "Help me clean up my TV with Orrery."}}</blockquote>
       <ol class="cards steps">
-        <li><h3>{{.T "It checks the TV"}}</h3><p>{{.T "How much memory and storage is left, and which apps are installed."}}</p></li>
-        <li><h3>{{.T "It asks what you use"}}</h3><p>{{.T "Whatever you use stays. For the rest, it explains what each app does and what you'd lose without it."}}</p></li>
-        <li><h3>{{.T "You approve the list"}}</h3><p>{{.T "Up to 10 apps at a time, each listed by name."}}</p></li>
-        <li><h3>{{.T "It checks that everything still works"}}</h3><p>{{.T "The home screen, the keyboard and streaming all have to work before it starts the next batch."}}</p></li>
+        <li><h3>{{.T "It takes a look around"}}</h3><p>{{.T "How much memory and storage is left, and which apps are installed."}}</p></li>
+        <li><h3>{{.T "It asks what you use"}}</h3><p>{{.T "Those apps stay. For the others, it explains what each one does and what you'd miss."}}</p></li>
+        <li><h3>{{.T "You approve the list"}}</h3><p>{{.T "Ten apps a round at most, each one by name."}}</p></li>
+        <li><h3>{{.T "It double-checks"}}</h3><p>{{.T "The home screen, the keyboard and streaming must all work before the next round."}}</p></li>
       </ol>
       <picture>
         <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "addons-light"}}">
@@ -123,34 +123,34 @@
       <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "approve-light"}}">
       <img class="shot" src="{{.Screenshot "approve-dark"}}" width="2000" height="1280" loading="lazy" alt="{{.T "A change that the AI asks for, with exactly what will run and the buttons Approve and Deny"}}">
     </picture>
-      <p class="after">{{.T "When it's done, you have more free memory and only the apps you picked. The rest are turned off, not deleted, so you can always bring them back."}}</p>
+      <p class="after">{{.T "You end up with the apps you chose and memory to spare. The others are only turned off, not deleted, so any of them can come back."}}</p>
     </div>
   </section>
 
   <section id="parts">
     <h2>{{.T "How it works"}}</h2>
-    <p class="lead">{{.T "Orrery is the only app you need to open on the Studio PC. It installs everything else it needs, tells you about updates, and walks you through adding each device."}}</p>
+    <p class="lead">{{.T "Orrery is all you open. It installs the rest, tells you when there's an update, and walks you through every device you add."}}</p>
     <div class="scroll"><div class="diagram">{{.Picture "parts"}}</div></div>
   </section>
 
   <section id="security">
-    <h2>{{.T "How it stays secure"}}</h2>
+    <h2>{{.T "Secure from the start"}}</h2>
     <div class="cards three">
-      <div><h3>{{.T "No port forwarding"}}</h3><p>{{.T "You don't open anything on your router. Devices away from home connect through your own private network."}}</p></div>
-      <div><h3>{{.T "No account, no telemetry"}}</h3><p>{{.T "Orrery has no servers of its own and doesn't collect any data."}}</p></div>
-      <div><h3>{{.T "Only you can open it"}}</h3><p>{{.T "When Orrery is opened from another device, Tailscale checks that it's you, every time."}}</p></div>
-      <div><h3>{{.T "Encrypted passwords"}}</h3><p>{{.T "Keys and passwords are encrypted, and only your Windows account can unlock them."}}</p></div>
-      <div><h3>{{.T "Every download is checked"}}</h3><p>{{.T "The streaming engine is installed only if its SHA-256 matches."}}</p></div>
-      <div><h3>{{.T "Built in the open"}}</h3><p>{{.Link "GitHub builds every release from the published source, and [you can check that yourself]." "SECURITY.md#verify-a-download"}}</p></div>
+      <div><h3>{{.T "No open ports"}}</h3><p>{{.T "Devices away from home come in through your own private network. Your router stays just as it is."}}</p></div>
+      <div><h3>{{.T "No account, no tracking"}}</h3><p>{{.T "Orrery runs no servers and collects nothing about you."}}</p></div>
+      <div><h3>{{.T "It opens only for you"}}</h3><p>{{.T "Each time another device opens Orrery, Tailscale confirms that it's you."}}</p></div>
+      <div><h3>{{.T "Passwords under lock and key"}}</h3><p>{{.T "They're encrypted, and only your Windows account can open them."}}</p></div>
+      <div><h3>{{.T "Downloads are verified"}}</h3><p>{{.T "The streaming engine is installed only if its SHA-256 checks out."}}</p></div>
+      <div><h3>{{.T "Built in the open"}}</h3><p>{{.Link "GitHub builds every release from the public source code. [See for yourself]." "SECURITY.md#verify-a-download"}}</p></div>
     </div>
   </section>
 
   <section id="install">
-    <h2>{{.T "Set it up in three steps"}}</h2>
+    <h2>{{.T "Ready in three steps"}}</h2>
     <ol class="cards three steps">
-      <li><h3>{{.T "Run OrrerySetup"}}</h3><p>{{.T "It installs the streaming engine. If you already use Sunshine, Apollo or Vibepollo, Orrery works with that instead."}}</p></li>
-      <li><h3>{{.T "Choose where you'll use it"}}</h3><p>{{.T "Just at home, or away from home too. You can change this later."}}</p></li>
-      <li><h3>{{.T "Add a device"}}</h3><p>{{.T "Install the Moonlight app on it, then type in the 4 digits it shows."}}</p></li>
+      <li><h3>{{.T "Run OrrerySetup"}}</h3><p>{{.T "It installs the streaming engine. Already using Sunshine, Apollo or Vibepollo? Orrery works with it."}}</p></li>
+      <li><h3>{{.T "Choose where you'll use it"}}</h3><p>{{.T "Just at home, or on the road as well. You can change your mind later."}}</p></li>
+      <li><h3>{{.T "Add a device"}}</h3><p>{{.T "Install the Moonlight app on it, and type in the 4 digits it shows."}}</p></li>
     </ol>
     <p class="platforms">Android TV · Google TV · Apple TV · iPhone · iPad · Android · Windows · macOS · Linux</p>
     <p class="actions"><a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a></p>

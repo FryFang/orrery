@@ -19,9 +19,9 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
 
-Seu Studio PC é o melhor computador que você tem. Seus jogos, seu trabalho e uma IA como o Claude Code moram nele. Ligue a TV da sala, o tablet do sofá, o notebook do trabalho remoto ou o celular na sua mão e continue de onde parou.
+O Orrery leva a imagem do seu PC, ao vivo, para a TV, o tablet, o notebook e o celular. O jogo em pausa, o texto pela metade, a conversa com a sua IA: troque de tela e continue.
 
-O Studio PC precisa ter Windows. A IA dele também pode fazer a faxina de uma Google TV que ficou lenta.
+O Studio PC é o seu melhor computador com Windows. Como tela, serve quase tudo o que você já tem.
 
 <p align="center"><img src="../../docs/images/screens.pt.svg" alt="O Studio PC, com sua imagem em telas em casa, no trabalho remoto, em outra casa e em um celular"></p>
 
@@ -29,12 +29,12 @@ O Studio PC precisa ter Windows. A IA dele também pode fazer a faxina de uma Go
 
 | Exemplo | O que acontece |
 | --- | --- |
-| **Jogue os jogos do PC na TV** | Escolha Steam na TV, e sua biblioteca abre no modo Big Picture. Pegue um controle e jogue. |
-| **Transforme um tablet em monitor** | Coloque na mesa, sem cabo. Um notebook antigo também serve. |
-| **Deixe o notebook pesado em casa** | Leve um notebook fino e trabalhe com a placa de vídeo, os programas e os arquivos do Studio PC. |
-| **Deixe um amigo jogar também** | Ele se conecta pela TV da casa dele. Se quiser, permita só um controle e defina que o acesso acaba no domingo. |
-| **Pergunte o que deixa sua TV lenta** | A IA do Studio PC verifica a memória, o armazenamento e os apps, e diz qual é a causa. |
-| **[Desative os apps que você nunca pediu](#faxina-na-sua-google-tv-com-o-claude-code)** | A IA encontra os apps que vieram na sua Google TV e você nunca abre, e os desativa se você concordar. Isso libera memória, e fica só o que você usa. |
+| **Noite de jogos na tela grande** | Abra o Steam na TV e sua biblioteca inteira está lá. Pegue um controle, sente no sofá e jogue. |
+| **Um segundo monitor, sem cabo** | Coloque um tablet ao lado do monitor e sua área de trabalho fica maior. Um notebook antigo também serve. |
+| **Na viagem, só o notebook leve** | A placa de vídeo, os programas e os arquivos ficam em casa, à sua espera. Quanto mais leve o notebook, melhor. |
+| **Divida com um amigo** | Ele joga da TV da casa dele. Dê só o controle, e no domingo o acesso acaba sozinho. |
+| **Pergunte por que a TV está lenta** | Sua IA olha a memória, o armazenamento e os apps, e diz o que está atrapalhando. |
+| **[Alivie sua Google TV](#faxina-na-sua-google-tv-com-o-claude-code)** | A IA encontra os apps de fábrica que você nunca abre. Se você concordar, ela os desativa e libera a memória que ocupavam. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/home-dark.pt.webp">
@@ -49,7 +49,7 @@ Até 4K a 120 quadros por segundo, com HDR.
 - **Fora, pela internet.** Criptografado pelo Tailscale, sem abrir portas no roteador.
 - **A exibição que você quiser.** Assuma a imagem do PC, espelhe ou acrescente mais uma tela. Ao desconectar, a área de trabalho do PC volta a ser como era.
 - **Permissões para cada tela.** Só ver, controle, toque ou controle total, com data para acabar, se quiser.
-- **Gerencie pelo celular.** Veja todos os dispositivos, bloqueie o PC ou use o celular como touchpad e teclado.
+- **Seu celular é o controle remoto.** Veja todos os dispositivos, bloqueie o PC ou use o celular como touchpad e teclado.
 - **Funciona com o que você já tem.** Android TV, Google TV, Apple TV, iOS, Android, Windows, macOS e Linux.
 
 <p align="center">
@@ -79,7 +79,7 @@ Nenhuma permissão dá acesso à área de transferência, à transferência de a
 
 ### Qual é a velocidade?
 
-Sua placa de vídeo tem um codificador de vídeo próprio, que comprime cada quadro e o envia direto à tela. A 120 quadros por segundo, ele tem 8,3 ms para cada um. Um quadro em 4K leva cerca de:
+Sua placa de vídeo tem uma parte só para vídeo: ela comprime cada quadro e o envia para a tela. A 120 quadros por segundo, cada um tem 8,3 ms. Comprimir um em 4K leva mais ou menos:
 
 | Placa de vídeo | Um quadro em 4K | Boa para |
 | --- | --- | --- |
@@ -87,28 +87,28 @@ Sua placa de vídeo tem um codificador de vídeo próprio, que comprime cada qua
 | RTX 3060 | 4–5 ms | 4K a 120 quadros por segundo |
 | GTX 1060 | 7–8 ms | 4K a 60 ou 1440p a 120 |
 
-Dentro de uma geração, uma placa simples comprime quase tão rápido quanto uma top. A rede e a tela têm seu próprio atraso. Quando uma transmissão fica lenta, o Orrery diz se é o PC, a rede ou o dispositivo. Nenhum servidor guarda ou converte a imagem no caminho.
+Na mesma geração, uma placa barata faz isso quase tão rápido quanto a mais cara. A rede e a tela acrescentam um pouco de atraso cada uma. E, se a imagem engasgar, o Orrery diz de quem é a culpa: do PC, da rede ou do dispositivo. Nenhum servidor guarda ou converte a imagem no caminho.
 
-## A IA do seu PC também arruma a TV
+## Sua IA vai além do PC
 
-O Claude Code roda no Studio PC. Use-o lá ou de qualquer tela conectada. Com um complemento, ele pode ver o sistema de um dispositivo e alterá-lo. Aparelhos Android não precisam de root. Nada muda até você aprovar.
+O Claude Code mora no seu Studio PC, e você fala com ele de qualquer tela. Com complementos, ele consegue olhar dentro de outros dispositivos e fazer mudanças neles. O Android não precisa de root, e nada muda sem a sua aprovação.
 
 Outra IA também serve, desde que aceite o Model Context Protocol (MCP).
 
 ### Faxina na sua Google TV com o Claude Code
 
-Muitas TVs vêm cheias de coisas que você nunca pediu: lojas, demonstrações, apps de teste. Eles iniciam sozinhos e ocupam a pouca memória que existe. Conecte a TV e diga uma frase:
+Muitas TVs saem da caixa cheias de apps que você nunca pediu: lojas, demonstrações, versões de teste. Eles abrem sozinhos e enchem a pouca memória que existe. Conecte a TV e diga à sua IA:
 
 > Ajude-me a limpar minha TV com o Orrery.
 
 Ou escolha **Passar para sua IA** no Orrery.
 
-1. **Ela verifica a TV.** Memória, armazenamento e todos os apps instalados.
-2. **Ela pergunta o que você usa.** O que você usa fica. Do resto, ela explica o que cada app faz e o que você perderia.
-3. **Você aprova a lista.** No máximo 10 apps por vez, cada um com seu nome.
-4. **Ela confere se tudo ainda funciona.** A tela inicial, o teclado e o streaming precisam funcionar antes de continuar.
+1. **Ela dá uma olhada.** Quanta memória e armazenamento restam, e quais apps estão instalados.
+2. **Ela pergunta o que você usa.** Esses ficam. Dos outros, ela explica para que serve cada um e do que você sentiria falta.
+3. **Você aprova a lista.** No máximo 10 apps por rodada, cada um pelo nome.
+4. **Ela confere tudo.** A tela inicial, o teclado e o streaming precisam funcionar antes da próxima rodada.
 
-No fim, você tem mais memória livre e só os apps que escolheu. Os outros estão desativados, não apagados, e você pode trazer qualquer um de volta.
+No fim, ficam os apps que você escolheu e memória de sobra. Os outros só estão desativados, não apagados, e qualquer um pode voltar.
 
 <p align="center">
   <picture>
@@ -134,7 +134,7 @@ Para criar um, consulte o [protocolo de complementos](../../sdk/PROTOCOL.md).
 
 ## Como funciona
 
-Você só abre o Orrery. Ele instala as partes no Studio PC, oferece as atualizações e orienta você em cada dispositivo.
+Você só abre o Orrery. Ele instala o resto, avisa quando há atualização e guia você em cada dispositivo novo.
 
 <p align="center"><img src="../../docs/images/parts.pt.svg" alt="O Orrery no Studio PC une o mecanismo de transmissão, sua IA, a rede local, o Tailscale e o app Moonlight de cada dispositivo"></p>
 
