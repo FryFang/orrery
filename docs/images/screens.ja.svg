@@ -1,21 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="Studio PC と、家、リモートワーク、別の家、スマホの画面に映るその画面">
 <style>
-  .card { fill: #0b1019; }
-  .zone { fill: #18202d; stroke: #323d4e; stroke-width: 2; }
-  .frame { fill: #0d121b; stroke: #97a2b3; stroke-width: 3; }
-  .glow { fill: #d4a54a; fill-opacity: .1; stroke: #d4a54a; stroke-width: 2; }
-  .one { fill: #5fb3d9; } .two { fill: #d4a54a; }
+  .zone { fill: url(#glass); stroke: url(#edge); stroke-width: 2; }
+  .frame { fill: #1a202b; stroke: #8d95a3; stroke-width: 3; }
+  .glow { fill: #ecbc64; fill-opacity: .1; stroke: #ecbc64; stroke-width: 2; }
+  .one { fill: #93d6fa; } .two { fill: #ecbc64; }
   .stand, .vent, .base { fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linecap: round; } .base { fill: #8b95a3; stroke: none; }
-  .light { fill: #d4a54a; }
+  .light { fill: #ecbc64; }
   .near path, .far path, .ai path { fill: none; stroke-width: 3; }
-  .near path { stroke: #5fb3d9; } .far path { stroke: #d4a54a; stroke-dasharray: 9 7; } .ai path { stroke: #d4a54a; }
-  .head { fill: #5fb3d9; } .head.two { fill: #d4a54a; }
-  .part { fill: #0d121b; stroke: #74808f; stroke-width: 2; } .part.core { stroke: #d4a54a; stroke-width: 3; }
-  text { fill: #ece6d8; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
-  .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #d4a54a; }
-  .with { fill: #a39f95; font-size: 17px; font-weight: 400; } .name.left { fill: #a39f95; font-weight: 400; } .with.two { fill: #d4a54a; } .with.one, .name.one { fill: #5fb3d9; } .name.two { fill: #d4a54a; }
+  .near path { stroke: #93d6fa; } .far path { stroke: #ecbc64; stroke-dasharray: 9 7; } .ai path { stroke: #ecbc64; }
+  .head { fill: #93d6fa; } .head.two { fill: #ecbc64; }
+  .part { fill: #1a202b; stroke: #8d95a3; stroke-width: 2; } .part.core { stroke: #ecbc64; stroke-width: 3; }
+  text { fill: #f7f6f2; font: 600 20px "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans", "Malgun Gothic", sans-serif; text-anchor: middle; }
+  .where { text-anchor: start; font-size: 22px; } .left { text-anchor: start; } .title { font-size: 30px; fill: #ecbc64; }
+  .with { fill: #cbd0d9; font-size: 17px; font-weight: 400; } .name.left { fill: #cbd0d9; font-weight: 400; } .with.two { fill: #ecbc64; } .with.one, .name.one { fill: #93d6fa; } .name.two { fill: #ecbc64; }
 </style>
-<rect class="card" width="100%" height="100%" rx="20"/>
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171d28"/><stop offset="1" stop-color="#0e121a"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+  </defs>
+  <rect width="100%" height="100%" rx="20" fill="url(#card)"/>
+
   <defs>
     <symbol id="windows" viewBox="0 0 160 90" preserveAspectRatio="none"><rect class="one" x="12" y="11" width="84" height="46" rx="4"/><rect class="two" x="62" y="33" width="86" height="46" rx="4"/></symbol>
   </defs>
@@ -27,7 +32,7 @@
   <g class="near"><path d="M382 270C320 270 320 154 246 154"/><path d="M382 306H226"/><path d="M382 342C320 342 320 468 234 468"/></g>
   <text class="name one" x="304" y="294">LAN</text><text class="with one" x="304" y="330">Wi-Fi または有線</text>
   <g class="far"><path d="M656 270C748 270 726 108 812 108"/><path d="M656 306H812"/><path d="M656 342C748 342 726 492 812 492"/></g>
-  <text class="name two" x="750" y="294">インターネット</text><text class="with two" x="750" y="330">暗号化</text>
+  <text class="name two" x="750" y="294">ネット経由</text><text class="with two" x="750" y="330">暗号化</text>
 
   <rect class="glow" x="382" y="186" width="274" height="236" rx="24"/>
   <rect class="frame" x="408" y="216" width="158" height="104" rx="8"/><use href="#windows" x="414" y="222" width="146" height="92"/>

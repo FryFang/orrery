@@ -105,11 +105,15 @@ func (p page) standalone(name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	glass, err := files.ReadFile("pictures/glass.svg")
+	if err != nil {
+		return nil, err
+	}
 	head, body, ok := strings.Cut(string(svg), ">")
 	if !ok {
 		return nil, fmt.Errorf("pictures/%s.svg is empty", name)
 	}
-	return []byte(head + ">\n<style>\n" + string(style) + "</style>\n<rect class=\"card\" width=\"100%\" height=\"100%\" rx=\"20\"/>" + body), nil
+	return []byte(head + ">\n<style>\n" + string(style) + "</style>\n" + string(glass) + body), nil
 }
 
 // pictureName is a diagram's file in docs/images.
