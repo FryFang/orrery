@@ -71,7 +71,7 @@ Orrery 會讀取電視的記憶體、儲存空間和應用程式，由你的 AI 
 
 ### 可以用哪些 AI？
 
-Claude Code，或者任何支援 MCP（Model Context Protocol）的 AI。它在你的電腦上執行，用你自己的帳號。Orrery 本身不帶 AI，也不會向任何 AI 傳送資料。
+Claude Code、Codex、Cursor，或其他任何支援 MCP（Model Context Protocol）的 AI。它在你的電腦上執行，用你自己的帳號。Orrery 本身不帶 AI，也不會向任何 AI 傳送資料。
 
 ## 怎麼選
 
@@ -97,7 +97,7 @@ Orrery 就是在它們的基礎上做的。Moonlight 是每塊螢幕上的應用
 
 ### 什麼情況下不該選 Orrery？
 
-- 你的主力電腦是 macOS 或 Linux。Orrery 需要一台 Windows 電腦。
+- 你的主力電腦是 macOS 或 Linux。Orrery 目前只支援 Windows，以後可能會加上其他系統。
 - 你想直接用瀏覽器連線，不裝應用程式。
 - 你需要在兩台電腦之間傳檔案或共用剪貼簿。出於安全考量，Orrery 特意沒有做這些。
 

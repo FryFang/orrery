@@ -71,7 +71,7 @@ Every step can be undone. Apps are turned off, not deleted, and Orrery can turn 
 
 ### Which AI can I use?
 
-Claude Code, or any other AI that supports the Model Context Protocol (MCP). It runs on your PC under your own account. Orrery doesn't include an AI, and it doesn't send anything to one.
+Claude Code, Codex, Cursor, or any other AI that supports the Model Context Protocol (MCP). It runs on your PC under your own account. Orrery doesn't include an AI, and it doesn't send anything to one.
 
 ## Choosing
 
@@ -97,7 +97,7 @@ From the makers' own pages, December 2026.
 
 ### When should I choose something else?
 
-- Your main computer runs macOS or Linux. Orrery needs a Windows PC.
+- Your main computer runs macOS or Linux. Orrery only supports Windows for now, though other systems may follow.
 - You want to connect from a browser without installing an app.
 - You need to copy files or share a clipboard between computers. Orrery leaves that out on purpose, for security.
 

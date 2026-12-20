@@ -79,7 +79,7 @@ Aucune autorisation ne donne accès au presse-papiers, au transfert de fichiers 
 
 ### Quelle rapidité ?
 
-Votre carte graphique a une partie réservée à la vidéo : elle compresse chaque image et l’envoie à l’écran. À 120 images par seconde, chacune dispose de 8,3 ms. En compresser une en 4K prend environ :
+Votre carte graphique encode l’image en matériel, puis l’envoie à l’écran. À 120 images par seconde, chacune dispose de 8,3 ms. En encoder une en 4K prend environ :
 
 | Carte graphique | Une image 4K | Idéal pour |
 | --- | --- | --- |
@@ -91,9 +91,22 @@ Au sein d’une même génération, une carte bon marché est presque aussi rapi
 
 ## Votre IA va plus loin que le PC
 
-Claude Code vit sur votre Studio PC, et vous pouvez lui parler depuis n’importe quel écran. Avec les modules, il peut regarder à l’intérieur d’autres appareils et y faire des changements. Android n’a pas besoin de root, et rien ne change sans votre accord.
+Votre IA vit sur votre Studio PC, et vous pouvez lui parler depuis n’importe quel écran. Avec les modules, elle peut regarder à l’intérieur d’autres appareils et y faire des changements. Android n’a pas besoin de root, et rien ne change sans votre accord.
 
-Une autre IA convient aussi, si elle prend en charge le Model Context Protocol (MCP).
+Ce peut être Claude Code, Codex, Cursor ou toute autre IA compatible avec MCP (Model Context Protocol).
+
+### Modules
+
+Télé, tablette, ordinateur portable : le matériel et le système changent. Chaque module est écrit pour l’un d’eux, et le connaît donc de l’intérieur.
+
+Les deux premiers sont pour Android TV et Google TV : l’un lit le matériel et le système, l’autre fait le tri dans les applications. D’autres écrans suivront.
+
+| Module | Plateforme | Rôle |
+| --- | --- | --- |
+| [Rapport sur la télé](../../addons/android-tv/device-insight) | Android TV, Google TV | Lit le matériel, le logiciel, les capacités vidéo et les réglages |
+| [Faire le ménage sur une télé](../../addons/android-tv/system-debloat) | Android TV, Google TV | Désactive les applications inutiles et les rétablit |
+
+Les modules sont ouverts à tous, pour toutes les plateformes. [Écrivez le vôtre](../../sdk/PROTOCOL.md), ou [dites-nous ce qui manque à votre écran](https://github.com/yulunwang/orrery/issues).
 
 ### Grand ménage de votre Google TV avec Claude Code
 
@@ -123,15 +136,6 @@ Ou choisissez **Confier à votre IA** dans Orrery.
   </picture>
 </p>
 
-### Modules
-
-| Module | Plateforme | Rôle |
-| --- | --- | --- |
-| [Rapport sur la télé](../../addons/android-tv/device-insight) | Android TV, Google TV | Lit le matériel, le logiciel, les capacités vidéo et les réglages |
-| [Faire le ménage sur une télé](../../addons/android-tv/system-debloat) | Android TV, Google TV | Désactive les applications inutiles et les rétablit |
-
-Pour en créer un, consultez le [protocole des modules](../../sdk/PROTOCOL.md).
-
 ## Comment ça marche
 
 Vous n’ouvrez qu’Orrery. Il installe le reste, vous prévient des mises à jour et vous guide pour chaque appareil ajouté.
@@ -144,7 +148,7 @@ Vous n’ouvrez qu’Orrery. Il installe le reste, vous prévient des mises à j
 
 ## Installation
 
-Configuration requise : Windows 10 ou 11 (64 bits) et une carte graphique avec encodeur vidéo matériel.
+Configuration requise : Windows 10 ou 11 (64 bits) et une carte graphique avec encodeur vidéo matériel. Seul Windows est pris en charge pour l’instant ; d’autres systèmes suivront peut-être.
 
 1. Téléchargez `OrrerySetup.exe` (6 Mo) depuis la [dernière version](https://github.com/yulunwang/orrery/releases/latest) et lancez-le. Si SmartScreen s’affiche, choisissez **Informations complémentaires**, puis **Exécuter quand même**.
 2. Suivez l’installation. Elle met en place le moteur de streaming et, si vous voulez un accès à distance, Tailscale.
@@ -152,6 +156,16 @@ Configuration requise : Windows 10 ou 11 (64 bits) et une carte graphique avec e
 
 > [!TIP]
 > Les installations existantes de Sunshine, Apollo et Vibepollo sont prises en charge, et les appareils associés sont conservés.
+
+### Confier l’installation à votre IA
+
+Collez ceci dans Claude Code, Codex, Cursor ou toute autre IA capable d’exécuter des commandes sur votre PC.
+
+```text
+Aide-moi à installer Orrery sur ce PC Windows. Lis d’abord ce guide, puis suis-le étape par étape. Avant chaque étape, dis-moi ce qu’elle fait.
+
+https://yulunwang.github.io/orrery/install.md
+```
 
 ## Sécurité
 

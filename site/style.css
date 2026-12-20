@@ -32,7 +32,7 @@ p { margin: 0; }
 .brand img { border-radius: 8px; }
 nav { display: flex; gap: 22px; }
 nav > a, .languages div a { color: var(--muted); text-decoration: none; font-size: 15px; }
-nav > a:hover { color: var(--ink); }
+nav > a:hover, nav > [aria-current] { color: var(--ink); }
 
 .languages { position: relative; }
 .languages summary { color: var(--muted); font-size: 15px; cursor: pointer; white-space: nowrap; }
@@ -59,7 +59,7 @@ h1 span, .subtitle span { display: block; text-wrap: balance; }
 main > section:not(.hero) .lead, .cards p, .choices span, .after { text-wrap: pretty; }
 .planet { border-radius: 16px; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 0 28px; border-radius: 999px; background: var(--brass); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4); color: var(--on-brass); font-weight: 600; text-decoration: none; }
+.btn { border: 0; font: 600 17px/1.6 var(--sans); cursor: pointer; display: inline-flex; align-items: center; min-height: 50px; padding: 0 28px; border-radius: 999px; background: var(--brass); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4); color: var(--on-brass); font-weight: 600; text-decoration: none; }
 .btn:hover { filter: brightness(1.08); }
 .btn.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .note, .platforms, .after { color: var(--muted); font-size: 15px; }
@@ -96,6 +96,7 @@ th:first-child { text-align: left; }
 td { color: var(--muted); }
 
 .cards { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+.two { grid-template-columns: repeat(2, 1fr); }
 .three { grid-template-columns: repeat(3, 1fr); }
 .cards > * { padding: 22px; border-radius: 22px; }
 .cards p { color: var(--muted); font-size: 16px; line-height: 1.5; }
@@ -108,10 +109,10 @@ td { color: var(--muted); }
 footer { margin-top: 24px; padding: 32px 24px 44px; border-top: 1px solid var(--orbit); text-align: center; color: var(--muted); font-size: 15px; display: grid; gap: 8px; }
 
 @media (max-width: 760px) {
-  .modes, .three { grid-template-columns: 1fr; }
+  .modes, .two, .three { grid-template-columns: 1fr; }
   section { padding: 36px 0; }
   nav { gap: 16px; }
-  nav > a:nth-child(-n+5) { display: none; }
+  nav > a:nth-child(-n+2) { display: none; }
   .planet { aspect-ratio: 16 / 9; object-fit: cover; }
   table { font-size: 14px; }
   thead th { font-size: 13px; }
@@ -156,6 +157,13 @@ a.bright h3 { color: var(--brass); }
 .figures dt { color: var(--muted); font-size: 16px; }
 .clean { margin-top: 64px; padding: 36px; border-radius: 28px; }
 .clean .steps { grid-template-columns: repeat(4, 1fr); }
+.example { color: var(--brass); font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+dialog { max-width: 600px; width: calc(100% - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 30px; border: 1px solid var(--orbit); border-radius: 28px; background: var(--solid); color: var(--ink); box-shadow: var(--drop); }
+dialog::backdrop { background: rgb(5 7 12 / .6); }
+dialog h2 { font-size: 27px; }
+dialog p { color: var(--muted); font-size: 16px; }
+dialog pre { margin: 18px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--orbit); font: 16px/1.6 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+dialog .actions { justify-content: flex-start; margin-top: 20px; }
 blockquote { margin: 22px 0 0; padding: 16px 20px; border-left: 3px solid var(--brass); border-radius: 0 12px 12px 0; background: var(--raised); font-size: 19px; }
 @media (max-width: 760px) {
   .beside, .clean .steps { grid-template-columns: 1fr; }

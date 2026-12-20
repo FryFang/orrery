@@ -17,6 +17,9 @@ func TestSite(t *testing.T) {
 	if err := build(out, os.DirFS("..")); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := os.Stat(filepath.Join(out, "install.md")); err != nil {
+		t.Error("the guide for AIs is missing:", err)
+	}
 	shared := regexp.MustCompile(`property="og:image" content="` + regexp.QuoteMeta(address) + `([^"]+)"`)
 	reference := regexp.MustCompile(`(?:href|src|srcset)="([^"#][^"]*)"`)
 	for _, l := range words.Languages() {

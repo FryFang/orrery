@@ -71,7 +71,7 @@ Orrery가 TV의 메모리, 저장 공간, 앱을 읽고, 없어도 되는 앱이
 
 ### 어떤 AI를 쓸 수 있나요?
 
-Claude Code, 또는 Model Context Protocol(MCP)을 지원하는 다른 AI입니다. 내 PC에서 내 계정으로 실행됩니다. Orrery 자체에는 AI가 없고, AI에 아무것도 보내지 않습니다.
+Claude Code, Codex, Cursor, 또는 Model Context Protocol(MCP)을 지원하는 다른 AI입니다. 내 PC에서 내 계정으로 실행됩니다. Orrery 자체에는 AI가 없고, AI에 아무것도 보내지 않습니다.
 
 ## 고르기
 
@@ -97,7 +97,7 @@ Sunshine을 직접 설정하는 것이 즐겁고 화면이 하나뿐이라면 Or
 
 ### 다른 것을 고르는 편이 나은 때는?
 
-- 주로 쓰는 컴퓨터가 macOS나 Linux일 때. Orrery에는 Windows PC가 필요합니다.
+- 주로 쓰는 컴퓨터가 macOS나 Linux일 때. Orrery는 지금 Windows만 지원하며, 앞으로 다른 운영 체제가 추가될 수 있습니다.
 - 앱을 설치하지 않고 브라우저로 연결하고 싶을 때.
 - 컴퓨터끼리 파일이나 클립보드를 주고받아야 할 때. Orrery는 안전을 위해 일부러 넣지 않았습니다.
 

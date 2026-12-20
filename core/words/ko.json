@@ -126,7 +126,7 @@
   "Your AI will see this TV's model and its list of apps, and so will the company that runs the AI.": "이 TV의 모델과 앱 목록이 사용하는 AI와 그 AI를 운영하는 회사에 보입니다.",
   "Allow": "허용",
   "First run this command on this PC (in PowerShell, put & in front). It prints a guide. Follow it step by step, and explain every change to me before you ask for it.": "먼저 이 PC에서 이 명령을 실행하세요(PowerShell에서는 앞에 &를 붙이세요). 안내서가 출력됩니다. 순서대로 따르고, 변경을 요청하기 전에 매번 저에게 설명해 주세요.",
-  "Copy this and paste it to the AI on your PC, such as Claude Code:": "이 내용을 복사해 Claude Code 같은 PC의 AI에 붙여넣으세요:",
+  "Copy this and paste it to the AI on your PC, such as Claude Code, Codex or Cursor:": "이 내용을 복사해 Claude Code, Codex, Cursor 같은 PC의 AI에 붙여넣으세요:",
   "Your AI takes it from here. It asks what you use the TV for and explains what it suggests. Each change shows up on the Devices page, and nothing happens until you approve it.": "이제부터 AI가 진행합니다. TV를 어떻게 쓰는지 묻고 제안을 설명합니다. 변경 사항은 기기 페이지에 표시되며, 승인하기 전에는 아무 일도 일어나지 않습니다.",
   "My AI cannot run commands": "내 AI가 명령을 실행할 수 없어요",
   "Connect it through MCP instead, with this program and argument:": "대신 이 프로그램과 인수로 MCP를 통해 연결하세요:",

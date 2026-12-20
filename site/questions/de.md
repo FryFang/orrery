@@ -71,7 +71,7 @@ Alles ist so gemacht, dass es sich rückgängig machen lässt. Apps werden abges
 
 ### Welche KI kann ich nutzen?
 
-Claude Code oder jede andere KI, die das Model Context Protocol (MCP) unterstützt. Sie läuft auf deinem PC unter deinem eigenen Konto. Orrery selbst enthält keine KI und sendet auch nichts an eine.
+Claude Code, Codex, Cursor oder jede andere KI, die das Model Context Protocol (MCP) unterstützt. Sie läuft auf deinem PC unter deinem eigenen Konto. Orrery selbst enthält keine KI und sendet auch nichts an eine.
 
 ## Die Wahl
 
@@ -97,7 +97,7 @@ Nach den Seiten der Hersteller, Dezember 2026.
 
 ### Wann sollte ich etwas anderes wählen?
 
-- Dein Hauptcomputer läuft mit macOS oder Linux. Orrery braucht einen Windows-PC.
+- Dein Hauptcomputer läuft mit macOS oder Linux. Orrery unterstützt derzeit nur Windows. Andere Systeme kommen vielleicht später dazu.
 - Du möchtest dich im Browser verbinden, ohne eine App zu installieren.
 - Du musst Dateien oder die Zwischenablage zwischen den Computern austauschen. Darauf verzichtet Orrery mit Absicht.
 

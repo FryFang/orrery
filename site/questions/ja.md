@@ -71,7 +71,7 @@ Orrery がテレビのメモリ、ストレージ、アプリを読み取り、�
 
 ### どの AI が使えますか？
 
-Claude Code か、Model Context Protocol（MCP）に対応したほかの AI です。あなたの PC で、あなた自身のアカウントで動きます。Orrery 自体に AI は入っておらず、AI にデータを送ることもありません。
+Claude Code、Codex、Cursor のほか、Model Context Protocol（MCP）に対応した AI なら何でも使えます。あなたの PC で、あなた自身のアカウントで動きます。Orrery 自体に AI は入っておらず、AI にデータを送ることもありません。
 
 ## 選び方
 
@@ -97,7 +97,7 @@ Sunshine を自分で設定するのが好きで、画面が 1 つだけなら�
 
 ### Orrery が向いていないのは？
 
-- メインのパソコンが macOS か Linux の場合。Orrery には Windows PC が必要です。
+- メインのパソコンが macOS か Linux の場合。Orrery がいま対応しているのは Windows だけです。今後、ほかの OS に対応する可能性もあります。
 - アプリを入れずに、ブラウザからつなぎたい場合。
 - パソコン間でファイルやクリップボードをやり取りしたい場合。Orrery は安全のため、あえて対応していません。
 

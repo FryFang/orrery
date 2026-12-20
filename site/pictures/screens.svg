@@ -2,7 +2,7 @@
   <defs>
     <symbol id="windows" viewBox="0 0 160 90" preserveAspectRatio="none"><rect class="one" x="12" y="11" width="84" height="46" rx="4"/><rect class="two" x="62" y="33" width="86" height="46" rx="4"/></symbol>
   </defs>
-  <rect class="zone" x="24" y="24" width="664" height="552" rx="26"/><text class="where" x="54" y="66">{{.T "Home"}}</text>
+  <rect class="zone" x="24" y="24" width="664" height="552" rx="26"/><text class="where" x="54" y="66">{{.T "At home"}}</text>
   <rect class="zone" x="812" y="24" width="364" height="168" rx="26"/><text class="where" x="838" y="66">{{.T "Remote work"}}</text>
   <rect class="zone" x="812" y="216" width="364" height="168" rx="26"/><text class="where" x="838" y="258">{{.T "Another home"}}</text>
   <rect class="zone" x="812" y="408" width="364" height="168" rx="26"/><text class="where" x="838" y="450">{{.T "On the way"}}</text>

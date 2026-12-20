@@ -79,7 +79,7 @@ Zwischenablage, Dateiübertragung und Serverbefehle sind mit keinem Recht mögli
 
 ### Wie schnell ist es?
 
-In deiner Grafikkarte steckt ein Teil, der nur für Video da ist. Er komprimiert jedes Bild und schickt es zum Bildschirm. Bei 120 Bildern pro Sekunde bleiben dafür je 8,3 ms. Ein 4K-Bild zu komprimieren dauert etwa:
+Deine Grafikkarte encodiert das Bild in Hardware und schickt es dann zum Bildschirm. Bei 120 Bildern pro Sekunde bleiben für jedes 8,3 ms. Ein 4K-Bild zu encodieren dauert etwa:
 
 | Grafikkarte | Ein 4K-Bild | Gut für |
 | --- | --- | --- |
@@ -91,9 +91,22 @@ Innerhalb einer Generation ist eine günstige Karte dabei etwa so schnell wie da
 
 ## Deine KI kann mehr als nur den PC
 
-Claude Code ist auf deinem Studio PC zu Hause, und du erreichst es von jedem Bildschirm aus. Mit Add-ons kann es in andere Geräte hineinsehen und dort etwas ändern. Android braucht dafür kein Root, und nichts ändert sich ohne deine Zustimmung.
+Deine KI ist auf deinem Studio PC zu Hause, und du erreichst sie von jedem Bildschirm aus. Mit Add-ons kann sie in andere Geräte hineinsehen und dort etwas ändern. Android braucht dafür kein Root, und nichts ändert sich ohne deine Zustimmung.
 
-Eine andere KI geht auch, wenn sie das Model Context Protocol (MCP) unterstützt.
+Das kann Claude Code, Codex, Cursor oder jede andere KI sein, die MCP (Model Context Protocol) unterstützt.
+
+### Add-ons
+
+Fernseher, Tablet und Laptop unterscheiden sich in Hardware und System. Jedes Add-on ist für eines davon geschrieben und kennt sich darin aus.
+
+Die ersten beiden sind für Android TV und Google TV: Eines liest Hardware und System aus, das andere räumt Apps auf. Andere Bildschirme folgen.
+
+| Add-on | Plattform | Zweck |
+| --- | --- | --- |
+| [Fernseher-Bericht](../../addons/android-tv/device-insight) | Android TV, Google TV | Liest Hardware, Software, Videofähigkeiten und Einstellungen aus |
+| [Fernseher aufräumen](../../addons/android-tv/system-debloat) | Android TV, Google TV | Schaltet nicht benötigte Apps ab und wieder ein |
+
+Bei Add-ons kann jeder mitmachen, für jede Plattform. [Schreib dein eigenes](../../sdk/PROTOCOL.md) oder [sag uns, was deinem Bildschirm fehlt](https://github.com/yulunwang/orrery/issues).
 
 ### Frühjahrsputz für deinen Google TV mit Claude Code
 
@@ -123,15 +136,6 @@ Am Ende bleiben die Apps, die du gewählt hast, und reichlich freier Speicher. D
   </picture>
 </p>
 
-### Add-ons
-
-| Add-on | Plattform | Zweck |
-| --- | --- | --- |
-| [Fernseher-Bericht](../../addons/android-tv/device-insight) | Android TV, Google TV | Liest Hardware, Software, Videofähigkeiten und Einstellungen aus |
-| [Fernseher aufräumen](../../addons/android-tv/system-debloat) | Android TV, Google TV | Schaltet nicht benötigte Apps ab und wieder ein |
-
-Wie du selbst eines entwickelst, steht im [Add-on-Protokoll](../../sdk/PROTOCOL.md).
-
 ## So funktioniert es
 
 Du öffnest nur Orrery. Es installiert alles Weitere, meldet sich bei Updates und führt dich durch jedes Gerät, das du hinzufügst.
@@ -144,7 +148,7 @@ Du öffnest nur Orrery. Es installiert alles Weitere, meldet sich bei Updates un
 
 ## Installation
 
-Voraussetzungen: Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Hardware-Videoencoder.
+Voraussetzungen: Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Hardware-Videoencoder. Derzeit wird nur Windows unterstützt, andere Systeme kommen vielleicht später dazu.
 
 1. Lade `OrrerySetup.exe` (6 MB) aus dem [neuesten Release](https://github.com/yulunwang/orrery/releases/latest) herunter und führe sie aus. Erscheint SmartScreen, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
 2. Folge der Einrichtung. Sie installiert die Streaming-Engine und, wenn du Fernzugriff möchtest, Tailscale.
@@ -152,6 +156,16 @@ Voraussetzungen: Windows 10 oder 11 (64 Bit) und eine Grafikkarte mit Hardware-V
 
 > [!TIP]
 > Vorhandene Installationen von Sunshine, Apollo und Vibepollo werden unterstützt, gekoppelte Geräte bleiben erhalten.
+
+### Von deiner KI installieren lassen
+
+Füge das in Claude Code, Codex, Cursor oder eine andere KI ein, die auf deinem PC Befehle ausführen kann.
+
+```text
+Hilf mir, Orrery auf diesem Windows-PC zu installieren. Lies zuerst diese Anleitung und folge ihr Schritt für Schritt. Sag mir vor jedem Schritt, was er bewirkt.
+
+https://yulunwang.github.io/orrery/install.md
+```
 
 ## Sicherheit
 

@@ -79,7 +79,7 @@ Nenhuma permissão dá acesso à área de transferência, à transferência de a
 
 ### Qual é a velocidade?
 
-Sua placa de vídeo tem uma parte só para vídeo: ela comprime cada quadro e o envia para a tela. A 120 quadros por segundo, cada um tem 8,3 ms. Comprimir um em 4K leva mais ou menos:
+Sua placa de vídeo codifica a imagem por hardware e a envia para a tela. A 120 quadros por segundo, cada um tem 8,3 ms. Codificar um em 4K leva mais ou menos:
 
 | Placa de vídeo | Um quadro em 4K | Boa para |
 | --- | --- | --- |
@@ -91,9 +91,22 @@ Na mesma geração, uma placa barata faz isso quase tão rápido quanto a mais c
 
 ## Sua IA vai além do PC
 
-O Claude Code mora no seu Studio PC, e você fala com ele de qualquer tela. Com complementos, ele consegue olhar dentro de outros dispositivos e fazer mudanças neles. O Android não precisa de root, e nada muda sem a sua aprovação.
+Sua IA mora no seu Studio PC, e você fala com ela de qualquer tela. Com complementos, ela consegue olhar dentro de outros dispositivos e fazer mudanças neles. O Android não precisa de root, e nada muda sem a sua aprovação.
 
-Outra IA também serve, desde que aceite o Model Context Protocol (MCP).
+Pode ser o Claude Code, o Codex, o Cursor ou qualquer outra IA compatível com MCP (Model Context Protocol).
+
+### Complementos
+
+TV, tablet e notebook têm hardware e sistemas diferentes. Cada complemento é escrito para um deles e, por isso, o conhece por dentro.
+
+Os dois primeiros são para Android TV e Google TV: um lê o hardware e o sistema, o outro faz a limpeza dos apps. Outras telas virão depois.
+
+| Complemento | Plataforma | Finalidade |
+| --- | --- | --- |
+| [Relatório da TV](../../addons/android-tv/device-insight) | Android TV, Google TV | Lê hardware, software, capacidades de vídeo e configurações |
+| [Limpar uma TV](../../addons/android-tv/system-debloat) | Android TV, Google TV | Desativa apps desnecessários e os restaura |
+
+Os complementos são abertos a todos, para qualquer plataforma. [Escreva o seu](../../sdk/PROTOCOL.md) ou [conte o que falta na sua tela](https://github.com/yulunwang/orrery/issues).
 
 ### Faxina na sua Google TV com o Claude Code
 
@@ -123,15 +136,6 @@ No fim, ficam os apps que você escolheu e memória de sobra. Os outros só est�
   </picture>
 </p>
 
-### Complementos
-
-| Complemento | Plataforma | Finalidade |
-| --- | --- | --- |
-| [Relatório da TV](../../addons/android-tv/device-insight) | Android TV, Google TV | Lê hardware, software, capacidades de vídeo e configurações |
-| [Limpar uma TV](../../addons/android-tv/system-debloat) | Android TV, Google TV | Desativa apps desnecessários e os restaura |
-
-Para criar um, consulte o [protocolo de complementos](../../sdk/PROTOCOL.md).
-
 ## Como funciona
 
 Você só abre o Orrery. Ele instala o resto, avisa quando há atualização e guia você em cada dispositivo novo.
@@ -144,7 +148,7 @@ Você só abre o Orrery. Ele instala o resto, avisa quando há atualização e g
 
 ## Instalação
 
-Requisitos: Windows 10 ou 11 (64 bits) e uma placa de vídeo com codificador de vídeo por hardware.
+Requisitos: Windows 10 ou 11 (64 bits) e uma placa de vídeo com codificador de vídeo por hardware. Por enquanto, só o Windows é compatível; outros sistemas podem vir depois.
 
 1. Baixe o `OrrerySetup.exe` (6 MB) da [versão mais recente](https://github.com/yulunwang/orrery/releases/latest) e execute-o. Se o SmartScreen aparecer, escolha **Mais informações** e depois **Executar assim mesmo**.
 2. Siga a configuração. Ela instala o mecanismo de transmissão e, se você quiser acesso remoto, o Tailscale.
@@ -152,6 +156,16 @@ Requisitos: Windows 10 ou 11 (64 bits) e uma placa de vídeo com codificador de 
 
 > [!TIP]
 > Instalações existentes do Sunshine, Apollo e Vibepollo são compatíveis, e os dispositivos pareados são mantidos.
+
+### Deixe sua IA instalar
+
+Cole isto no Claude Code, no Codex, no Cursor ou em qualquer outra IA que possa executar comandos no seu PC.
+
+```text
+Me ajude a instalar o Orrery neste PC com Windows. Leia primeiro este guia e siga-o passo a passo. Antes de cada passo, me diga o que ele faz.
+
+https://yulunwang.github.io/orrery/install.md
+```
 
 ## Segurança
 

@@ -126,7 +126,7 @@
   "Your AI will see this TV's model and its list of apps, and so will the company that runs the AI.": "このテレビの機種とアプリの一覧が、あなたの AI と、それを提供する会社に見えます。",
   "Allow": "許可",
   "First run this command on this PC (in PowerShell, put & in front). It prints a guide. Follow it step by step, and explain every change to me before you ask for it.": "まずこの PC で次のコマンドを実行してください（PowerShell では先頭に & を付けます）。手順書が表示されます。その手順どおりに進め、変更を求める前に毎回内容を説明してください。",
-  "Copy this and paste it to the AI on your PC, such as Claude Code:": "これをコピーして、Claude Code など PC 上の AI に貼り付けてください：",
+  "Copy this and paste it to the AI on your PC, such as Claude Code, Codex or Cursor:": "これをコピーして、Claude Code、Codex、Cursor など PC 上の AI に貼り付けてください：",
   "Your AI takes it from here. It asks what you use the TV for and explains what it suggests. Each change shows up on the Devices page, and nothing happens until you approve it.": "ここからは AI が進めます。テレビの使い方を聞き、提案を説明します。変更はそのつど「デバイス」に表示され、承認するまで何も起きません。",
   "My AI cannot run commands": "AI がコマンドを実行できない場合",
   "Connect it through MCP instead, with this program and argument:": "代わりに MCP で、このプログラムと引数を使って接続してください：",

@@ -126,7 +126,7 @@
   "Your AI will see this TV's model and its list of apps, and so will the company that runs the AI.": "你的 AI 会看到这台电视的型号和应用清单，提供这个 AI 的公司也会收到这些内容。",
   "Allow": "允许",
   "First run this command on this PC (in PowerShell, put & in front). It prints a guide. Follow it step by step, and explain every change to me before you ask for it.": "先在这台电脑上运行下面的命令（在 PowerShell 里，前面要加 &），它会给出一份指南。请照着一步步来，每次提出改动之前，先跟我解释清楚。",
-  "Copy this and paste it to the AI on your PC, such as Claude Code:": "复制下面这段话，粘贴给你电脑上的 AI，比如 Claude Code：",
+  "Copy this and paste it to the AI on your PC, such as Claude Code, Codex or Cursor:": "复制下面这段话，粘贴给你电脑上的 AI，比如 Claude Code、Codex 或 Cursor：",
   "Your AI takes it from here. It asks what you use the TV for and explains what it suggests. Each change shows up on the Devices page, and nothing happens until you approve it.": "接下来由 AI 接手。它会问你平时怎么用电视，并解释它的建议。每次改动都会出现在「设备」页，你批准之后才会执行。",
   "My AI cannot run commands": "我的 AI 不能运行命令",
   "Connect it through MCP instead, with this program and argument:": "改用 MCP 连接，填这个程序和参数：",

@@ -79,7 +79,7 @@ No role can use the clipboard, transfer files or run server commands.
 
 ### How fast is it?
 
-Your graphics card has a part that does nothing but video. It compresses each frame and sends it off to the screen. At 120 frames per second, each one gets 8.3 ms. Compressing a 4K frame takes about:
+Your graphics card encodes the picture in hardware, then sends it off to the screen. At 120 frames per second, each frame gets 8.3 ms. Encoding one in 4K takes about:
 
 | Graphics card | One 4K frame | Good for |
 | --- | --- | --- |
@@ -91,9 +91,22 @@ Within a generation, a budget card does this about as fast as a flagship. The ne
 
 ## Your AI reaches beyond the PC
 
-Claude Code lives on your Studio PC, and you can talk to it from any screen. Add-ons let it look inside other devices and make changes there. Android needs no root, and nothing changes without your approval.
+Your AI lives on your Studio PC, and you can talk to it from any screen. Add-ons let it look inside other devices and make changes there. Android needs no root, and nothing changes without your approval.
 
-Prefer another AI? Any that speaks MCP (Model Context Protocol) will do.
+It can be Claude Code, Codex, Cursor or any other AI that speaks MCP (Model Context Protocol).
+
+### Add-ons
+
+A TV, a tablet and a laptop differ in hardware and system. Each add-on is written for one of them, so it knows its way around inside.
+
+The first two are for Android TV and Google TV: one reads the hardware and the system, the other clears out apps. Other screens will follow.
+
+| Add-on | Platform | Purpose |
+| --- | --- | --- |
+| [TV report](addons/android-tv/device-insight) | Android TV, Google TV | Reads the TV's hardware, software, video formats and settings |
+| [Clear out a TV](addons/android-tv/system-debloat) | Android TV, Google TV | Turns off apps you don't need, and can turn them back on |
+
+Add-ons are open to everyone, for any platform. [Write your own](sdk/PROTOCOL.md), or [tell us what your screen could use](https://github.com/yulunwang/orrery/issues).
 
 ### Spring-clean your Google TV with Claude Code
 
@@ -123,15 +136,6 @@ You end up with the apps you chose and memory to spare. The others are only turn
   </picture>
 </p>
 
-### Add-ons
-
-| Add-on | Platform | Purpose |
-| --- | --- | --- |
-| [TV report](addons/android-tv/device-insight) | Android TV, Google TV | Reads the TV's hardware, software, video formats and settings |
-| [Clear out a TV](addons/android-tv/system-debloat) | Android TV, Google TV | Turns off apps you don't need, and can turn them back on |
-
-To write your own, for any platform, start with the [add-on protocol](sdk/PROTOCOL.md).
-
 ## How it works
 
 Orrery is all you open. It installs the rest, tells you when there's an update, and walks you through every device you add.
@@ -144,7 +148,7 @@ Orrery is all you open. It installs the rest, tells you when there's an update, 
 
 ## Installation
 
-Requirements: Windows 10 or 11 (64-bit) and a graphics card with a hardware video encoder.
+Requirements: Windows 10 or 11 (64-bit) and a graphics card with a hardware video encoder. Only Windows is supported for now, and other systems may follow.
 
 1. Download `OrrerySetup.exe` (6 MB) from the [latest release](https://github.com/yulunwang/orrery/releases/latest) and run it. If SmartScreen appears, choose **More info**, then **Run anyway**.
 2. Follow the setup. It installs the streaming engine, and Tailscale if you want remote access.
@@ -152,6 +156,16 @@ Requirements: Windows 10 or 11 (64-bit) and a graphics card with a hardware vide
 
 > [!TIP]
 > Already using Sunshine, Apollo or Vibepollo? Orrery works with it, and your paired devices stay paired.
+
+### Let your AI install it
+
+Paste this into Claude Code, Codex, Cursor or any other AI that can run commands on your PC.
+
+```text
+Help me install Orrery on this Windows PC. Read this guide first and follow it step by step. Tell me what each step does before you run it.
+
+https://yulunwang.github.io/orrery/install.md
+```
 
 ## Security
 

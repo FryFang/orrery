@@ -126,7 +126,7 @@
   "Your AI will see this TV's model and its list of apps, and so will the company that runs the AI.": "Deine KI sieht das Modell dieses Fernsehers und seine App-Liste, ebenso die Firma, die die KI betreibt.",
   "Allow": "Erlauben",
   "First run this command on this PC (in PowerShell, put & in front). It prints a guide. Follow it step by step, and explain every change to me before you ask for it.": "Führe zuerst diesen Befehl auf diesem PC aus (in PowerShell mit & davor). Er gibt eine Anleitung aus. Folge ihr Schritt für Schritt und erkläre mir jede Änderung, bevor du sie anfragst.",
-  "Copy this and paste it to the AI on your PC, such as Claude Code:": "Kopiere das und füge es in die KI auf deinem PC ein, zum Beispiel Claude Code:",
+  "Copy this and paste it to the AI on your PC, such as Claude Code, Codex or Cursor:": "Kopiere das und füge es in die KI auf deinem PC ein, zum Beispiel Claude Code, Codex oder Cursor:",
   "Your AI takes it from here. It asks what you use the TV for and explains what it suggests. Each change shows up on the Devices page, and nothing happens until you approve it.": "Ab hier übernimmt deine KI. Sie fragt, wofür du den Fernseher nutzt, und erklärt ihre Ideen. Jede Änderung erscheint dann auf der Seite Geräte, und nichts passiert, bevor du zustimmst.",
   "My AI cannot run commands": "Meine KI kann keine Befehle ausführen",
   "Connect it through MCP instead, with this program and argument:": "Verbinde sie stattdessen über MCP, mit diesem Programm und Argument:",

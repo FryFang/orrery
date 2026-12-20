@@ -71,7 +71,7 @@ Tudo foi feito para poder ser desfeito. Os apps são desativados, não apagados,
 
 ### Qual IA posso usar?
 
-O Claude Code ou qualquer outra IA compatível com o Model Context Protocol (MCP). Ela roda no seu PC, com a sua própria conta. O Orrery em si não contém nenhuma IA e não envia nada a nenhuma.
+O Claude Code, o Codex, o Cursor ou qualquer outra IA compatível com o Model Context Protocol (MCP). Ela roda no seu PC, com a sua própria conta. O Orrery em si não contém nenhuma IA e não envia nada a nenhuma.
 
 ## Como escolher
 
@@ -97,7 +97,7 @@ Segundo as páginas dos fabricantes, dezembro de 2026.
 
 ### Quando devo escolher outra coisa?
 
-- Seu computador principal usa macOS ou Linux. O Orrery precisa de um PC com Windows.
+- Seu computador principal usa macOS ou Linux. Por enquanto, o Orrery só funciona no Windows; outros sistemas podem vir depois.
 - Você quer se conectar pelo navegador, sem instalar um app.
 - Você precisa trocar arquivos ou a área de transferência entre os computadores. O Orrery deixa isso de fora de propósito.
 

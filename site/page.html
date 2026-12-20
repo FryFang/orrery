@@ -19,7 +19,7 @@
     <p class="lead">{{.T "Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on."}}</p>
     <p class="actions">
       <a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a>
-      <a class="btn quiet" href="{{.Repository}}">{{.T "View on GitHub"}}</a>
+      <button class="btn quiet" type="button" popovertarget="with-ai">{{.T "Let your AI install it"}}</button>
     </p>
     <p class="note">{{.T "Windows 10 or 11 · 6 MB installer · Free and open source"}}</p>
   </section>
@@ -85,7 +85,7 @@
 
   <section id="speed">
     <h2>{{.T "How fast is it?"}}</h2>
-    <p class="lead">{{.T "Your graphics card has a part that does nothing but video. It compresses each frame and sends it off to the screen. At 120 frames per second, each one gets 8.3 ms. Compressing a 4K frame takes about:"}}</p>
+    <p class="lead">{{.T "Your graphics card encodes the picture in hardware, then sends it off to the screen. At 120 frames per second, each frame gets 8.3 ms. Encoding one in 4K takes about:"}}</p>
     <dl class="cards three figures">
       <div><dt><b>{{.T "RTX 40 series"}}</b>{{.T "4K at 120 frames per second"}}</dt><dd>3.4 ms</dd></div>
       <div><dt><b>RTX 3060</b>{{.T "4K at 120 frames per second"}}</dt><dd>4–5 ms</dd></div>
@@ -96,14 +96,16 @@
 
   <section id="ai">
     <h2>{{.T "Your AI reaches beyond the PC"}}</h2>
-    <p class="lead">{{.T "Claude Code lives on your Studio PC, and you can talk to it from any screen. Add-ons let it look inside other devices and make changes there. Android needs no root, and nothing changes without your approval."}}</p>
-    <div class="cards three">
-      <div><h3>{{.T "Bring your own AI"}}</h3><p>{{.T "Claude Code, or any AI that speaks MCP (Model Context Protocol)."}}</p></div>
-      <div><h3>{{.T "Right inside the device"}}</h3><p>{{.T "Add-ons read and change the device's own system. There are two so far, for Android TV and Google TV."}}</p></div>
-      <div><h3>{{.T "Or write your own"}}</h3><p>{{.Link "Want your AI to know another device? Write an add-on for it, on any platform. [See how]." "sdk/PROTOCOL.md"}}</p></div>
+    <p class="lead">{{.T "Your AI lives on your Studio PC, and you can talk to it from any screen. Add-ons let it look inside other devices and make changes there. Android needs no root, and nothing changes without your approval."}}</p>
+    <div class="cards two">
+      <div><h3>{{.T "Bring your own AI"}}</h3><p>{{.T "Claude Code, Codex, Cursor, or any other AI that speaks MCP (Model Context Protocol)."}}</p></div>
+      <div><h3>{{.T "Add-ons made to fit the screen"}}</h3><p>{{.T "A TV, a tablet and a laptop differ in hardware and system. Each add-on is written for one of them, so it knows its way around inside."}}</p></div>
+      <div><h3>{{.T "TVs are only the beginning"}}</h3><p>{{.T "The first two are for Android TV and Google TV: one reads the hardware and the system, the other clears out apps. Other screens will follow."}}</p></div>
+      <div><h3>{{.T "Write one, or suggest one"}}</h3><p>{{.Link "Add-ons are open to everyone, for any platform. [Write your own], or [tell us what your screen could use]." "blob/main/sdk/PROTOCOL.md" "issues"}}</p></div>
     </div>
 
     <div id="clean" class="clean">
+      <p class="example">{{.T "An add-on at work"}}</p>
       <h2>{{.T "Spring-clean your Google TV with Claude Code"}}</h2>
       <p class="lead">{{.T "Many TVs come out of the box full of apps you never asked for: stores, demos, trials. They start on their own and fill what little memory there is. Connect the TV, and tell your AI:"}}</p>
       <blockquote>{{.T "Help me clean up my TV with Orrery."}}</blockquote>
@@ -141,7 +143,7 @@
       <div><h3>{{.T "It opens only for you"}}</h3><p>{{.T "Each time another device opens Orrery, Tailscale confirms that it's you."}}</p></div>
       <div><h3>{{.T "Passwords under lock and key"}}</h3><p>{{.T "They're encrypted, and only your Windows account can open them."}}</p></div>
       <div><h3>{{.T "Downloads are verified"}}</h3><p>{{.T "The streaming engine is installed only if its SHA-256 checks out."}}</p></div>
-      <div><h3>{{.T "Built in the open"}}</h3><p>{{.Link "GitHub builds every release from the public source code. [See for yourself]." "SECURITY.md#verify-a-download"}}</p></div>
+      <div><h3>{{.T "Built in the open"}}</h3><p>{{.Link "GitHub builds every release from the public source code. [See for yourself]." "blob/main/SECURITY.md#verify-a-download"}}</p></div>
     </div>
   </section>
 
@@ -153,8 +155,18 @@
       <li><h3>{{.T "Add a device"}}</h3><p>{{.T "Install the Moonlight app on it, and type in the 4 digits it shows."}}</p></li>
     </ol>
     <p class="platforms">Android TV · Google TV · Apple TV · iPhone · iPad · Android · Windows · macOS · Linux</p>
-    <p class="actions"><a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a></p>
+    <p class="actions"><a class="btn" href="{{.Repository}}/releases/latest/download/OrrerySetup.exe">{{.T "Download for Windows"}}</a> <button class="btn quiet" type="button" popovertarget="with-ai">{{.T "Let your AI install it"}}</button></p>
   </section>
+
+  <dialog id="with-ai" popover aria-labelledby="with-ai-title">
+    <h2 id="with-ai-title">{{.T "Let your AI install it"}}</h2>
+    <p>{{.T "Paste this into Claude Code, Codex, Cursor or any other AI that can run commands on your PC."}}</p>
+    <pre>{{.T "Help me install Orrery on this Windows PC. Read this guide first and follow it step by step. Tell me what each step does before you run it."}}
+
+{{.Address}}install.md</pre>
+    <p class="actions"><button class="btn" type="button" autofocus data-done="{{.T "Copied"}}" onclick="navigator.clipboard.writeText(this.closest('dialog').querySelector('pre').textContent).then(() => this.textContent = this.dataset.done)">{{.T "Copy"}}</button> <button class="btn quiet" type="button" popovertarget="with-ai" popovertargetaction="hide">{{.T "Close"}}</button></p>
+    <p class="note">{{.Link "The AI follows [this guide], and Windows asks you before anything is installed." "blob/main/site/install.md"}}</p>
+  </dialog>
 </main>
 
 {{template "bottom" .}}

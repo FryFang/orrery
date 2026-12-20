@@ -13,10 +13,7 @@
 <header class="top">
   <a class="brand" href="{{.Home}}"><img src="{{.Root}}images/icon.png" width="32" height="32" alt="">Orrery</a>
   <nav>
-    <a href="{{.Home}}#uses">{{.T "Uses"}}</a>
-    <a href="{{.Home}}#screens">{{.T "Screens"}}</a>
-    <a href="{{.Home}}#ai">{{.T "AI"}}</a>
-    <a href="{{.Home}}#security">{{.T "Security"}}</a>
+    <a href="{{.Home}}"{{if not .At}} aria-current="page"{{end}}>{{.T "Home"}}</a>
     <a href="{{.QuestionsLink}}"{{if .At}} aria-current="page"{{end}}>{{.T "Questions"}}</a>
     <a href="{{.Repository}}">GitHub</a>
     <details class="languages">

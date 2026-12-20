@@ -1052,7 +1052,7 @@ function startSteps(id, addonID) {
   return [
     steps([
       on ? allowed : allow,
-      [t("Copy this and paste it to the AI on your PC, such as Claude Code:"), on ? [copyBox(prompt)] : []],
+      [t("Copy this and paste it to the AI on your PC, such as Claude Code, Codex or Cursor:"), on ? [copyBox(prompt)] : []],
       [t("Your AI takes it from here. It asks what you use the TV for and explains what it suggests. Each change shows up on the Devices page, and nothing happens until you approve it.")],
     ]),
     on ? el("details", "", el("summary", "", t("My AI cannot run commands")), el("div", "stack",

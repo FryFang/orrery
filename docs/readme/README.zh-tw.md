@@ -79,21 +79,34 @@ Studio PC 指的就是你家最好的那台 Windows 電腦。至於螢幕，手�
 
 ### 有多快
 
-顯示卡裡有一塊電路專管影片：每一幀畫面，壓縮好就送往螢幕。要跑滿 120 幀，留給每幀的時間是 8.3 毫秒。而壓縮一幀 4K 畫面，大約需要：
+畫面由顯示卡硬體編碼，再送往螢幕。要跑滿 120 幀，每幀只有 8.3 毫秒。編碼一幀 4K 畫面，大約需要：
 
-| 顯示卡 | 壓縮一幀 4K | 適合 |
+| 顯示卡 | 編碼一幀 4K | 適合 |
 | --- | --- | --- |
 | RTX 40 系列 | 3.4 ms | 4K 120 幀 |
 | RTX 3060 | 4–5 ms | 4K 120 幀 |
 | GTX 1060 | 7–8 ms | 4K 60 幀或 1440p 120 幀 |
 
-同一代顯示卡裡，入門款和旗艦做這件事差不多快。網路和螢幕會各添一點延遲。萬一畫面卡了，Orrery 會告訴你，是電腦、網路還是裝置拖了後腿。畫面一路上不經任何伺服器儲存或轉碼。
+同一代顯示卡裡，入門款和旗艦的編碼速度差不多。網路和螢幕會各添一點延遲。萬一畫面卡了，Orrery 會告訴你，是電腦、網路還是裝置拖了後腿。畫面一路上不經任何伺服器儲存或轉碼。
 
 ## AI 的本事，不止於電腦
 
-Claude Code 就住在 Studio PC 上，從哪個螢幕都能跟它說話。裝上 Add-on，它還能看懂別的裝置，替你動手調整。Android 不用 root，每次改動都先經你同意。
+你的 AI 就住在 Studio PC 上，從哪個螢幕都能跟它說話。裝上 Add-on，它還能看懂別的裝置，替你動手調整。Android 不用 root，每次改動都先經你同意。
 
-換成別的 AI 也行，只要支援 MCP（Model Context Protocol）。
+Claude Code、Codex、Cursor 都可以，其他支援 MCP（Model Context Protocol）的 AI 也行。
+
+### Add-on
+
+電視、平板、筆電，硬體和系統各不相同。每個 Add-on 只為其中一種而寫，所以摸得透它的底細。
+
+最早的兩個給了 Android TV 和 Google TV：一個讀懂硬體和系統，一個清理用不到的應用程式。別的螢幕會陸續跟上。
+
+| Add-on | 平台 | 用途 |
+| --- | --- | --- |
+| [電視報告](../../addons/android-tv/device-insight) | Android TV、Google TV | 讀取硬體、系統、影片能力和設定 |
+| [清理電視](../../addons/android-tv/system-debloat) | Android TV、Google TV | 停用不需要的應用程式，並可恢復 |
+
+Add-on 歡迎所有人參與，什麼平台都行。你可以[自己寫一個](../../sdk/PROTOCOL.md)，也可以[告訴我們你的螢幕還缺什麼](https://github.com/yulunwang/orrery/issues)。
 
 ### 用 Claude Code 幫 Google TV 做一次大掃除
 
@@ -123,15 +136,6 @@ Claude Code 就住在 Studio PC 上，從哪個螢幕都能跟它說話。裝上
   </picture>
 </p>
 
-### Add-on
-
-| Add-on | 平台 | 用途 |
-| --- | --- | --- |
-| [電視報告](../../addons/android-tv/device-insight) | Android TV、Google TV | 讀取硬體、系統、影片能力和設定 |
-| [清理電視](../../addons/android-tv/system-debloat) | Android TV、Google TV | 停用不需要的應用程式，並可恢復 |
-
-想自己寫一個，從 [Add-on 協定](../../sdk/PROTOCOL.md) 看起，什麼平台都行。
-
 ## 背後的運作
 
 你只需要打開 Orrery。其餘的軟體由它來裝，有更新它會提醒，每新增一台裝置，它都會一步步帶著你做。
@@ -144,7 +148,7 @@ Claude Code 就住在 Studio PC 上，從哪個螢幕都能跟它說話。裝上
 
 ## 安裝
 
-系統需求：64 位元 Windows 10 或 11，以及支援硬體視訊編碼的顯示卡。
+系統需求：64 位元 Windows 10 或 11，以及支援硬體視訊編碼的顯示卡。目前只支援 Windows，以後可能會加上其他系統。
 
 1. 從[最新版本](https://github.com/yulunwang/orrery/releases/latest)下載 `OrrerySetup.exe`（6 MB） 並執行。如果出現 SmartScreen 提示，選擇**其他資訊**，再選擇**仍要執行**。
 2. 依照精靈完成設定。它會安裝串流引擎；需要遠端連線時，還會安裝 Tailscale。
@@ -152,6 +156,16 @@ Claude Code 就住在 Studio PC 上，從哪個螢幕都能跟它說話。裝上
 
 > [!TIP]
 > 已經在用 Sunshine、Apollo 或 Vibepollo？Orrery 會直接沿用，配對過的裝置也都還在。
+
+### 讓 AI 幫你安裝
+
+把這段文字貼給 Claude Code、Codex、Cursor，或其他能在你電腦上執行指令的 AI。
+
+```text
+幫我在這台 Windows 電腦上安裝 Orrery。先讀完下面這份指南，再一步步照著做。每一步動手之前，先告訴我它會做什麼。
+
+https://yulunwang.github.io/orrery/install.md
+```
 
 ## 安全
 

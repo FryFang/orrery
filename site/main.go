@@ -25,7 +25,7 @@ const (
 	repository = "https://github.com/yulunwang/orrery"
 )
 
-//go:embed page.html questions.html shared.html style.css images words pictures questions
+//go:embed page.html questions.html shared.html style.css install.md images words pictures questions
 var files embed.FS
 
 // page is what the template knows about one language's page.
@@ -66,18 +66,21 @@ func (p page) T(text string) (string, error) {
 
 var bracketed = regexp.MustCompile(`\[(.+?)\]`)
 
-// Link translates text and turns its part in brackets into a link to file in
-// the repository.
-func (p page) Link(text, file string) (template.HTML, error) {
+// Link translates text and turns each of its parts in brackets into a link to a
+// place in the repository, in the order of to.
+func (p page) Link(text string, to ...string) (template.HTML, error) {
 	text, err := p.T(text)
 	if err != nil {
 		return "", err
 	}
-	if len(bracketed.FindAllString(text, -1)) != 1 {
-		return "", fmt.Errorf("%s: %q needs one part in brackets", p.Language.Code, text)
+	if n := len(bracketed.FindAllString(text, -1)); n != len(to) {
+		return "", fmt.Errorf("%s: %q has %d parts in brackets, not %d", p.Language.Code, text, n, len(to))
 	}
-	link := `<a href="` + template.HTMLEscapeString(repository+"/blob/main/"+file) + `">$1</a>`
-	return template.HTML(bracketed.ReplaceAllString(template.HTMLEscapeString(text), link)), nil
+	return template.HTML(bracketed.ReplaceAllStringFunc(template.HTMLEscapeString(text), func(part string) string {
+		link := `<a href="` + template.HTMLEscapeString(repository+"/"+to[0]) + `">` + part[1:len(part)-1] + "</a>"
+		to = to[1:]
+		return link
+	})), nil
 }
 
 // Picture draws a diagram with its texts in the page's language. The page's
@@ -283,7 +286,7 @@ func build(out string, repo fs.FS) error {
 		glob string
 		to   string
 	}{
-		{files, "style.css", ""}, {files, "images/*", "images"},
+		{files, "style.css", ""}, {files, "install.md", ""}, {files, "images/*", "images"},
 		{repo, "docs/images/*", "images"}, {repo, "core/server/icon.png", "images"}, {repo, "core/server/sky-*.webp", "images"},
 	}
 	for _, c := range copies {

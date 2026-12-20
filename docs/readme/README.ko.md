@@ -79,7 +79,7 @@ Studio PC는 집에서 가장 좋은 Windows 컴퓨터를 말합니다. 화면�
 
 ### 얼마나 빠른가요?
 
-그래픽 카드에는 영상만 맡는 부분이 따로 있습니다. 프레임마다 압축해서 화면으로 보냅니다. 초당 120프레임이면 한 프레임에 주어진 시간은 8.3ms. 4K 한 프레임을 압축하는 데는 대략:
+화면은 그래픽 카드가 하드웨어로 인코딩해 보냅니다. 초당 120프레임이면 한 프레임에 주어진 시간은 8.3ms. 4K 한 프레임을 인코딩하는 데는 대략:
 
 | 그래픽 카드 | 4K 한 프레임 | 알맞은 화질 |
 | --- | --- | --- |
@@ -91,9 +91,22 @@ Studio PC는 집에서 가장 좋은 Windows 컴퓨터를 말합니다. 화면�
 
 ## AI의 손길은 PC 밖까지
 
-Claude Code는 Studio PC에 있고, 어느 화면에서든 말을 걸 수 있습니다. 애드온을 더하면 다른 기기를 들여다보고 손볼 수도 있습니다. Android 루팅은 필요 없고, 무엇이든 바꾸기 전에 먼저 묻습니다.
+내 AI는 Studio PC에 있고, 어느 화면에서든 말을 걸 수 있습니다. 애드온을 더하면 다른 기기를 들여다보고 손볼 수도 있습니다. Android 루팅은 필요 없고, 무엇이든 바꾸기 전에 먼저 묻습니다.
 
-MCP(Model Context Protocol)를 지원한다면 다른 AI도 쓸 수 있습니다.
+Claude Code, Codex, Cursor는 물론, MCP(Model Context Protocol)를 지원하는 다른 AI도 쓸 수 있습니다.
+
+### 애드온
+
+TV, 태블릿, 노트북은 하드웨어도 시스템도 다릅니다. 애드온은 그중 하나만을 위해 만들어지기에 그 속을 잘 압니다.
+
+첫 두 개는 Android TV와 Google TV용입니다. 하나는 하드웨어와 시스템을 읽고, 하나는 쓰지 않는 앱을 정리합니다. 다른 화면도 뒤를 잇습니다.
+
+| 애드온 | 플랫폼 | 용도 |
+| --- | --- | --- |
+| [TV 보고서](../../addons/android-tv/device-insight) | Android TV, Google TV | 하드웨어, 소프트웨어, 영상 성능, 설정 읽기 |
+| [TV 정리](../../addons/android-tv/system-debloat) | Android TV, Google TV | 필요 없는 앱을 끄고 다시 켜기 |
+
+애드온은 누구나, 어떤 플랫폼용으로든 만들 수 있습니다. [직접 만들어 보거나](../../sdk/PROTOCOL.md), [내 화면에 필요한 것을 알려 주세요](https://github.com/yulunwang/orrery/issues).
 
 ### Claude Code로 Google TV 대청소
 
@@ -123,15 +136,6 @@ Orrery에서 ‘AI에게 맡기기’를 골라도 됩니다.
   </picture>
 </p>
 
-### 애드온
-
-| 애드온 | 플랫폼 | 용도 |
-| --- | --- | --- |
-| [TV 보고서](../../addons/android-tv/device-insight) | Android TV, Google TV | 하드웨어, 소프트웨어, 영상 성능, 설정 읽기 |
-| [TV 정리](../../addons/android-tv/system-debloat) | Android TV, Google TV | 필요 없는 앱을 끄고 다시 켜기 |
-
-애드온을 만들려면 [애드온 프로토콜](../../sdk/PROTOCOL.md)을 참고하세요.
-
 ## 작동 방식
 
 Orrery만 열면 됩니다. 나머지는 알아서 설치하고, 업데이트가 있으면 알려 주고, 기기를 더할 때마다 차근차근 안내합니다.
@@ -144,7 +148,7 @@ Orrery만 열면 됩니다. 나머지는 알아서 설치하고, 업데이트가
 
 ## 설치
 
-요구 사항: 64비트 Windows 10 또는 11, 하드웨어 동영상 인코더가 있는 그래픽 카드.
+요구 사항: 64비트 Windows 10 또는 11, 하드웨어 동영상 인코더가 있는 그래픽 카드. 지금은 Windows만 지원하며, 앞으로 다른 운영 체제가 추가될 수 있습니다.
 
 1. [최신 릴리스](https://github.com/yulunwang/orrery/releases/latest)에서 `OrrerySetup.exe` (6 MB)를 내려받아 실행합니다. SmartScreen이 나타나면 **추가 정보**, **실행** 순서로 선택합니다.
 2. 안내에 따라 설정합니다. 스트리밍 엔진이 설치되고, 원격 연결을 원하면 Tailscale도 설치됩니다.
@@ -152,6 +156,16 @@ Orrery만 열면 됩니다. 나머지는 알아서 설치하고, 업데이트가
 
 > [!TIP]
 > 기존에 설치된 Sunshine, Apollo, Vibepollo를 지원하며, 페어링된 기기는 그대로 유지됩니다.
+
+### AI에게 설치 맡기기
+
+Claude Code, Codex, Cursor처럼 내 PC에서 명령을 실행할 수 있는 AI에 붙여넣으세요.
+
+```text
+이 Windows PC에 Orrery를 설치하는 걸 도와줘. 먼저 아래 안내서를 읽고 차례대로 진행해 줘. 각 단계를 실행하기 전에 무엇을 하는지 알려 줘.
+
+https://yulunwang.github.io/orrery/install.md
+```
 
 ## 보안
 
