@@ -12,10 +12,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/orrery-app/orrery/core/addonhost"
-	"github.com/orrery-app/orrery/core/discover"
-	"github.com/orrery-app/orrery/core/engine"
-	"github.com/orrery-app/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/addonhost"
+	"github.com/connect-orrery/orrery/core/discover"
+	"github.com/connect-orrery/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/state"
 )
 
 // Device is one of the owner's screens, with what the engine, the saved state

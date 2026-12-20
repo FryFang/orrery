@@ -4,11 +4,11 @@ Thank you for helping. This is where each kind of contribution starts:
 
 | Contribution | Start here |
 | --- | --- |
-| Bugs and ideas | [Open an issue](https://github.com/orrery-app/orrery/issues) |
+| Bugs and ideas | [Open an issue](https://github.com/connect-orrery/orrery/issues) |
 | Vulnerabilities | [Security](SECURITY.md) |
 | Add-ons | Pull request |
 | Translations | Pull request |
-| Changes to the core | [Open an issue](https://github.com/orrery-app/orrery/issues) to discuss them. The maintainers implement them. |
+| Changes to the core | [Open an issue](https://github.com/connect-orrery/orrery/issues) to discuss them. The maintainers implement them. |
 
 Code, comments, commits and issues are in English.
 

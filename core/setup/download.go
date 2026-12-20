@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orrery-app/orrery/core/update"
+	"github.com/connect-orrery/orrery/core/update"
 )
 
 // Release is an engine installer pinned by version and SHA-256. Orrery only

@@ -19,11 +19,11 @@ import (
 	webview2 "github.com/jchv/go-webview2"
 	"golang.org/x/sys/windows"
 
-	"github.com/orrery-app/orrery/core/engine"
-	"github.com/orrery-app/orrery/core/proc"
-	"github.com/orrery-app/orrery/core/server"
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/desktop/icon"
+	"github.com/connect-orrery/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/proc"
+	"github.com/connect-orrery/orrery/core/server"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/desktop/icon"
 )
 
 // Exit codes of the install window, which tell the installer how to go on.

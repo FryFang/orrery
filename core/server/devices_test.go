@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orrery-app/orrery/core/engine"
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/tailnet"
 )
 
 // fakeEngine is an engine with paired clients and one device waiting to pair

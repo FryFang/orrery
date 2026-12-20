@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/orrery-app/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/engine"
 )
 
 // The engine keeps what a device may do as one number. If its bits came to mean

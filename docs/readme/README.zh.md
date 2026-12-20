@@ -13,8 +13,8 @@
   <a href="README.pt.md">Português</a>
 </p>
 <p align="center">
-  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/connect-orrery/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/connect-orrery/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/connect-orrery/orrery/actions/workflows/ci.yml"><img src="https://github.com/connect-orrery/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ Claude Code、Codex、Cursor 都可以，其他支持 MCP（Model Context Protoc
 | [电视报告](../../addons/android-tv/device-insight) | Android TV、Google TV | 读取硬件、软件、视频能力和设置 |
 | [清理电视](../../addons/android-tv/system-debloat) | Android TV、Google TV | 关闭不需要的应用，也能恢复 |
 
-Add-on 欢迎所有人参与，什么平台都行。你可以[自己写一个](../../sdk/PROTOCOL.md)，也可以[告诉我们你的屏幕还缺什么](https://github.com/orrery-app/orrery/issues)。
+Add-on 欢迎所有人参与，什么平台都行。你可以[自己写一个](../../sdk/PROTOCOL.md)，也可以[告诉我们你的屏幕还缺什么](https://github.com/connect-orrery/orrery/issues)。
 
 ### 用 Claude Code 给 Google TV 做一次大扫除
 
@@ -150,7 +150,7 @@ Add-on 欢迎所有人参与，什么平台都行。你可以[自己写一个](.
 
 系统要求：64 位 Windows 10 或 11，以及支持硬件视频编码的显卡。目前只支持 Windows，以后可能会加上其他系统。
 
-1. 从[最新版本](https://github.com/orrery-app/orrery/releases/latest)下载 `OrrerySetup.exe`（6 MB）并运行。如果出现 SmartScreen 提示，选择**更多信息**，再选择**仍要运行**。
+1. 从[最新版本](https://github.com/connect-orrery/orrery/releases/latest)下载 `OrrerySetup.exe`（6 MB）并运行。如果出现 SmartScreen 提示，选择**更多信息**，再选择**仍要运行**。
 2. 按照向导完成设置。它会安装串流引擎；需要远程连接时，还会安装 Tailscale。
 3. 点击**添加设备**，按照对应设备的步骤操作。
 
@@ -164,7 +164,7 @@ Add-on 欢迎所有人参与，什么平台都行。你可以[自己写一个](.
 ```text
 帮我在这台 Windows 电脑上安装 Orrery。先读完下面这份指南，再一步步照着做。每一步动手之前，先告诉我它会做什么。
 
-https://orrery-app.github.io/orrery/install.md
+https://connect-orrery.github.io/orrery/install.md
 ```
 
 ## 安全
@@ -173,10 +173,10 @@ Orrery 没有账号，也不收集你的信息。哪些部分对网络开放、�
 
 ## 参与贡献
 
-遇到问题，或者有好主意，请到 [Issues](https://github.com/orrery-app/orrery/issues) 告诉我们。Add-on 和翻译欢迎直接提 PR，做法见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
+遇到问题，或者有好主意，请到 [Issues](https://github.com/connect-orrery/orrery/issues) 告诉我们。Add-on 和翻译欢迎直接提 PR，做法见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
 
 ## 许可证
 
 [Apache License 2.0](../../LICENSE)
 
-<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>如果 Orrery 帮到了你，点个星标能让更多人找到它。</p>
+<p align="center"><a href="https://github.com/connect-orrery/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>如果 Orrery 帮到了你，点个星标能让更多人找到它。</p>

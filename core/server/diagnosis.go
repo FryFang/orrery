@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/orrery-app/orrery/core/doctor"
-	"github.com/orrery-app/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/doctor"
+	"github.com/connect-orrery/orrery/core/engine"
 )
 
 // StreamDiagnosis says what slows down a device's stream.

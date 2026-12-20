@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/orrery-app/orrery/core/doctor"
-	"github.com/orrery-app/orrery/core/proc"
-	"github.com/orrery-app/orrery/core/setup"
-	"github.com/orrery-app/orrery/core/tailnet"
-	"github.com/orrery-app/orrery/core/update"
+	"github.com/connect-orrery/orrery/core/doctor"
+	"github.com/connect-orrery/orrery/core/proc"
+	"github.com/connect-orrery/orrery/core/setup"
+	"github.com/connect-orrery/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/core/update"
 )
 
 // The programs Orrery works with, which it can update.

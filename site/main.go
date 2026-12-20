@@ -17,12 +17,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/orrery-app/orrery/core/words"
+	"github.com/connect-orrery/orrery/core/words"
 )
 
 const (
-	address    = "https://orrery-app.github.io/orrery/"
-	repository = "https://github.com/orrery-app/orrery"
+	address    = "https://connect-orrery.github.io/orrery/"
+	repository = "https://github.com/connect-orrery/orrery"
 )
 
 //go:embed page.html questions.html shared.html style.css install.md images words pictures questions

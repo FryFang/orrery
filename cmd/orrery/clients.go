@@ -7,9 +7,9 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/orrery-app/orrery/core/engine"
-	"github.com/orrery-app/orrery/core/server"
-	"github.com/orrery-app/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/server"
+	"github.com/connect-orrery/orrery/core/state"
 )
 
 func runPair(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/update"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/update"
 )
 
 func TestUpdate(t *testing.T) {

@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orrery-app/orrery/addons"
-	"github.com/orrery-app/orrery/core/server"
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/addons"
+	"github.com/connect-orrery/orrery/core/server"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/tailnet"
 )
 
 // owners loads the saved owners and adds the user this host is signed in as.

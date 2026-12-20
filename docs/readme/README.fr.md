@@ -13,8 +13,8 @@
   <a href="README.pt.md">Português</a>
 </p>
 <p align="center">
-  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/connect-orrery/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/connect-orrery/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/connect-orrery/orrery/actions/workflows/ci.yml"><img src="https://github.com/connect-orrery/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ Les deux premiers sont pour Android TV et Google TV : l’un lit le matériel et
 | [Rapport sur la télé](../../addons/android-tv/device-insight) | Android TV, Google TV | Lit le matériel, le logiciel, les capacités vidéo et les réglages |
 | [Faire le ménage sur une télé](../../addons/android-tv/system-debloat) | Android TV, Google TV | Désactive les applications inutiles et les rétablit |
 
-Les modules sont ouverts à tous, pour toutes les plateformes. [Écrivez le vôtre](../../sdk/PROTOCOL.md), ou [dites-nous ce qui manque à votre écran](https://github.com/orrery-app/orrery/issues).
+Les modules sont ouverts à tous, pour toutes les plateformes. [Écrivez le vôtre](../../sdk/PROTOCOL.md), ou [dites-nous ce qui manque à votre écran](https://github.com/connect-orrery/orrery/issues).
 
 ### Grand ménage de votre Google TV avec Claude Code
 
@@ -150,7 +150,7 @@ Vous n’ouvrez qu’Orrery. Il installe le reste, vous prévient des mises à j
 
 Configuration requise : Windows 10 ou 11 (64 bits) et une carte graphique avec encodeur vidéo matériel. Seul Windows est pris en charge pour l’instant ; d’autres systèmes suivront peut-être.
 
-1. Téléchargez `OrrerySetup.exe` (6 Mo) depuis la [dernière version](https://github.com/orrery-app/orrery/releases/latest) et lancez-le. Si SmartScreen s’affiche, choisissez **Informations complémentaires**, puis **Exécuter quand même**.
+1. Téléchargez `OrrerySetup.exe` (6 Mo) depuis la [dernière version](https://github.com/connect-orrery/orrery/releases/latest) et lancez-le. Si SmartScreen s’affiche, choisissez **Informations complémentaires**, puis **Exécuter quand même**.
 2. Suivez l’installation. Elle met en place le moteur de streaming et, si vous voulez un accès à distance, Tailscale.
 3. Choisissez **Ajouter un appareil** et suivez les étapes pour le vôtre.
 
@@ -164,7 +164,7 @@ Collez ceci dans Claude Code, Codex, Cursor ou toute autre IA capable d’exécu
 ```text
 Aide-moi à installer Orrery sur ce PC Windows. Lis d’abord ce guide, puis suis-le étape par étape. Avant chaque étape, dis-moi ce qu’elle fait.
 
-https://orrery-app.github.io/orrery/install.md
+https://connect-orrery.github.io/orrery/install.md
 ```
 
 ## Sécurité
@@ -173,10 +173,10 @@ Orrery n’a ni compte ni télémétrie. L’exposition réseau, les autorisatio
 
 ## Contribuer
 
-Les rapports de bugs et les idées sont les bienvenus dans les [Issues](https://github.com/orrery-app/orrery/issues), les modules et les traductions en pull request. Voir [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Les rapports de bugs et les idées sont les bienvenus dans les [Issues](https://github.com/connect-orrery/orrery/issues), les modules et les traductions en pull request. Voir [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Licence
 
 [Apache License 2.0](../../LICENSE)
 
-<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Si Orrery vous aide, une étoile sur GitHub aide d’autres à le trouver.</p>
+<p align="center"><a href="https://github.com/connect-orrery/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Si Orrery vous aide, une étoile sur GitHub aide d’autres à le trouver.</p>

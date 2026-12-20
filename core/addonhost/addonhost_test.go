@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orrery-app/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/state"
 )
 
 // TestMain lets the test binary stand in for an add-on program.

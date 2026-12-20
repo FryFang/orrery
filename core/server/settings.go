@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/words"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/words"
 )
 
 // Autostart reads and sets whether Orrery starts when the user signs in.

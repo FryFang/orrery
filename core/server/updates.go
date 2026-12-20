@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/orrery-app/orrery/core/update"
+	"github.com/connect-orrery/orrery/core/update"
 )
 
 const (

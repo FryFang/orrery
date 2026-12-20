@@ -18,13 +18,13 @@ import (
 
 	"fyne.io/systray"
 
-	"github.com/orrery-app/orrery/addons"
-	"github.com/orrery-app/orrery/core/input"
-	"github.com/orrery-app/orrery/core/server"
-	"github.com/orrery-app/orrery/core/setup"
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/words"
-	"github.com/orrery-app/orrery/desktop/icon"
+	"github.com/connect-orrery/orrery/addons"
+	"github.com/connect-orrery/orrery/core/input"
+	"github.com/connect-orrery/orrery/core/server"
+	"github.com/connect-orrery/orrery/core/setup"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/words"
+	"github.com/connect-orrery/orrery/desktop/icon"
 )
 
 // runTray runs the background service and the tray icon until the user quits. It

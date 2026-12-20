@@ -1,4 +1,4 @@
-module github.com/orrery-app/orrery
+module github.com/connect-orrery/orrery
 
 go 1.27.5
 

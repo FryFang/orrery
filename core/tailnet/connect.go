@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orrery-app/orrery/core/proc"
+	"github.com/connect-orrery/orrery/core/proc"
 )
 
 // signInHost is where Tailscale lets people sign in.

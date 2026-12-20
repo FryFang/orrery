@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/orrery-app/orrery/core/proc"
+	"github.com/connect-orrery/orrery/core/proc"
 )
 
 // Route is how this host reaches a device on the tailnet.

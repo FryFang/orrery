@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orrery-app/orrery/core/doctor"
-	"github.com/orrery-app/orrery/core/engine"
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/tailnet"
-	"github.com/orrery-app/orrery/core/words"
+	"github.com/connect-orrery/orrery/core/doctor"
+	"github.com/connect-orrery/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/core/words"
 )
 
 var identities = map[string]tailnet.Identity{

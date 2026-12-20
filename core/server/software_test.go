@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orrery-app/orrery/core/doctor"
-	"github.com/orrery-app/orrery/core/setup"
-	"github.com/orrery-app/orrery/core/update"
+	"github.com/connect-orrery/orrery/core/doctor"
+	"github.com/connect-orrery/orrery/core/setup"
+	"github.com/connect-orrery/orrery/core/update"
 )
 
 func TestSoftware(t *testing.T) {

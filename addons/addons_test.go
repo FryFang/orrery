@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/orrery-app/orrery/core/addonhost"
+	"github.com/connect-orrery/orrery/core/addonhost"
 )
 
 func TestAddonsMatchTheirManifests(t *testing.T) {

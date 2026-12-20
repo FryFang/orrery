@@ -8,7 +8,7 @@ streams that PC to the owner's TV, tablet, laptop and phone.
 - Speak the owner's language. Say what a step does before you run it.
 - Leave every Windows permission prompt and every sign-in to the owner. Never ask
   for a password.
-- Download Orrery only from https://github.com/orrery-app/orrery. If the checksum
+- Download Orrery only from https://github.com/connect-orrery/orrery. If the checksum
   below does not match, stop and tell the owner.
 - Don't turn off antivirus, SmartScreen or the firewall. If one of them steps in,
   explain what it says and let the owner decide.
@@ -39,7 +39,7 @@ Test-Path "$env:ProgramFiles\Orrery\orrery.exe"
 ## 3. Download and install
 
 ```powershell
-$release = Invoke-RestMethod https://api.github.com/repos/orrery-app/orrery/releases/latest
+$release = Invoke-RestMethod https://api.github.com/repos/connect-orrery/orrery/releases/latest
 $asset = $release.assets | Where-Object name -eq 'OrrerySetup.exe'
 $setup = Join-Path $env:TEMP 'OrrerySetup.exe'
 Invoke-WebRequest $asset.browser_download_url -OutFile $setup -UseBasicParsing
@@ -101,7 +101,7 @@ servers. You can also do without MCP: `orrery.exe addon list` shows the add-ons,
 ## If something goes wrong
 
 - The installer writes a log to `%TEMP%`, named `Setup Log` and the date.
-- Common questions are answered at https://orrery-app.github.io/orrery/questions/.
-- Problems can be reported at https://github.com/orrery-app/orrery/issues. Show the
+- Common questions are answered at https://connect-orrery.github.io/orrery/questions/.
+- Problems can be reported at https://github.com/connect-orrery/orrery/issues. Show the
   owner the text first, and leave out names, addresses and other private details.
 - To undo everything, uninstall Orrery in the Windows settings.

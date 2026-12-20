@@ -13,8 +13,8 @@
   <a href="README.pt.md">Português</a>
 </p>
 <p align="center">
-  <a href="https://github.com/orrery-app/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/orrery-app/orrery?color=d4a54a" alt="Release"></a>
-  <a href="https://github.com/orrery-app/orrery/actions/workflows/ci.yml"><img src="https://github.com/orrery-app/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/connect-orrery/orrery/releases/latest"><img src="https://img.shields.io/github/v/release/connect-orrery/orrery?color=d4a54a" alt="Release"></a>
+  <a href="https://github.com/connect-orrery/orrery/actions/workflows/ci.yml"><img src="https://github.com/connect-orrery/orrery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-5fb3d9" alt="Windows 10 and 11">
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-66717f" alt="License"></a>
 </p>
@@ -106,7 +106,7 @@ Los dos primeros son para Android TV y Google TV: uno lee el hardware y el siste
 | [Informe de la tele](../../addons/android-tv/device-insight) | Android TV, Google TV | Lee el hardware, el software, las capacidades de vídeo y los ajustes |
 | [Limpiar una tele](../../addons/android-tv/system-debloat) | Android TV, Google TV | Desactiva las aplicaciones que no hacen falta y las restaura |
 
-Los complementos están abiertos a todo el mundo y a cualquier plataforma. [Escribe el tuyo](../../sdk/PROTOCOL.md) o [cuéntanos qué le falta a tu pantalla](https://github.com/orrery-app/orrery/issues).
+Los complementos están abiertos a todo el mundo y a cualquier plataforma. [Escribe el tuyo](../../sdk/PROTOCOL.md) o [cuéntanos qué le falta a tu pantalla](https://github.com/connect-orrery/orrery/issues).
 
 ### Limpieza a fondo de tu Google TV con Claude Code
 
@@ -150,7 +150,7 @@ Solo abres Orrery. Se encarga de instalar lo demás, te avisa cuando hay actuali
 
 Requisitos: Windows 10 u 11 (64 bits) y una tarjeta gráfica con codificador de vídeo por hardware. Por ahora solo funciona en Windows; más adelante podrían llegar otros sistemas.
 
-1. Descarga `OrrerySetup.exe` (6 MB) de la [última versión](https://github.com/orrery-app/orrery/releases/latest) y ejecútalo. Si aparece SmartScreen, elige **Más información** y luego **Ejecutar de todas formas**.
+1. Descarga `OrrerySetup.exe` (6 MB) de la [última versión](https://github.com/connect-orrery/orrery/releases/latest) y ejecútalo. Si aparece SmartScreen, elige **Más información** y luego **Ejecutar de todas formas**.
 2. Sigue la configuración. Instala el motor de transmisión y, si quieres acceso remoto, Tailscale.
 3. Elige **Añadir un dispositivo** y sigue los pasos para el tuyo.
 
@@ -164,7 +164,7 @@ Pégalo en Claude Code, Codex, Cursor o cualquier otra IA que pueda ejecutar com
 ```text
 Ayúdame a instalar Orrery en este PC con Windows. Lee primero esta guía y síguela paso a paso. Antes de cada paso, dime qué hace.
 
-https://orrery-app.github.io/orrery/install.md
+https://connect-orrery.github.io/orrery/install.md
 ```
 
 ## Seguridad
@@ -173,10 +173,10 @@ Orrery no tiene cuentas ni telemetría. La exposición en la red, los permisos y
 
 ## Contribuir
 
-Los avisos de errores y las ideas son bienvenidos en [Issues](https://github.com/orrery-app/orrery/issues); los complementos y las traducciones, como pull requests. Consulta [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Los avisos de errores y las ideas son bienvenidos en [Issues](https://github.com/connect-orrery/orrery/issues); los complementos y las traducciones, como pull requests. Consulta [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Licencia
 
 [Apache License 2.0](../../LICENSE)
 
-<p align="center"><a href="https://github.com/orrery-app/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Si Orrery te ayuda, una estrella en GitHub ayuda a otros a encontrarlo.</p>
+<p align="center"><a href="https://github.com/connect-orrery/orrery"><img src="../../docs/images/star.svg" width="44" alt=""></a><br>Si Orrery te ayuda, una estrella en GitHub ayuda a otros a encontrarlo.</p>

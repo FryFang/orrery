@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orrery-app/orrery/drivers/adb"
-	"github.com/orrery-app/orrery/sdk"
+	"github.com/connect-orrery/orrery/drivers/adb"
+	"github.com/connect-orrery/orrery/sdk"
 )
 
 // Manifest is the add-on's addon.json, and Guide the text it names.

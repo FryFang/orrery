@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"net/netip"
 
-	"github.com/orrery-app/orrery/core/engine"
-	"github.com/orrery-app/orrery/core/qr"
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/qr"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/tailnet"
 )
 
 // Links are the outside pages the panel's device guide points to.
@@ -19,9 +19,9 @@ var Links = map[string]string{
 	"tailscale":       tailnet.DownloadURL,
 	"tailscale-dns":   tailnet.DNSSettingsURL,
 	"tailscale-share": tailnet.MachinesURL,
-	"releases":        "https://github.com/orrery-app/orrery/releases/latest",
-	"issues":          "https://github.com/orrery-app/orrery/issues",
-	"repository":      "https://github.com/orrery-app/orrery",
+	"releases":        "https://github.com/connect-orrery/orrery/releases/latest",
+	"issues":          "https://github.com/connect-orrery/orrery/issues",
+	"repository":      "https://github.com/connect-orrery/orrery",
 }
 
 // homeAddress is this PC's address on the home network, which Moonlight takes

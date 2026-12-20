@@ -6,7 +6,7 @@ import (
 	"context"
 	"flag"
 
-	"github.com/orrery-app/orrery/desktop"
+	"github.com/connect-orrery/orrery/desktop"
 )
 
 func init() {

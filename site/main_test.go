@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/orrery-app/orrery/core/words"
+	"github.com/connect-orrery/orrery/core/words"
 )
 
 // TestSite builds every page, which fails when a translation is missing, and

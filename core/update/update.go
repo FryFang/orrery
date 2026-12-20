@@ -33,7 +33,7 @@ const (
 )
 
 const (
-	releases      = "https://github.com/orrery-app/orrery/releases"
+	releases      = "https://github.com/connect-orrery/orrery/releases"
 	maxInstaller  = 256 << 20
 	maxDescriptor = 4 << 10
 	// purpose keeps the signature from being good for anything else.

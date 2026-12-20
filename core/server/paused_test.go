@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orrery-app/orrery/core/doctor"
-	"github.com/orrery-app/orrery/core/engine"
+	"github.com/connect-orrery/orrery/core/doctor"
+	"github.com/connect-orrery/orrery/core/engine"
 )
 
 func TestPaused(t *testing.T) {

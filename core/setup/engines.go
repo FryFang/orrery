@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orrery-app/orrery/core/update"
+	"github.com/connect-orrery/orrery/core/update"
 )
 
 // EngineSource is where Orrery finds the engine versions that passed its tests
@@ -31,7 +31,7 @@ type EngineSource struct {
 const EngineListName = "engines.signed"
 
 const (
-	engineListURL = "https://github.com/orrery-app/orrery/releases/download/engines/" + EngineListName
+	engineListURL = "https://github.com/connect-orrery/orrery/releases/download/engines/" + EngineListName
 	engineFiles   = "https://github.com/Nonary/Vibepollo/releases/download/"
 	maxEngineList = 16 << 10
 	// enginesPurpose keeps the signature from being good for anything else.

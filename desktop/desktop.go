@@ -11,8 +11,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/orrery-app/orrery/core/proc"
-	"github.com/orrery-app/orrery/core/words"
+	"github.com/connect-orrery/orrery/core/proc"
+	"github.com/connect-orrery/orrery/core/words"
 )
 
 // version is Orrery's own.

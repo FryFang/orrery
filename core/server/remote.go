@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/orrery-app/orrery/core/state"
-	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/tailnet"
 )
 
 // RemoteState says whether tailnet devices can open the panel and, when they

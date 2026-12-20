@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/orrery-app/orrery/core/doctor"
-	"github.com/orrery-app/orrery/core/tailnet"
+	"github.com/connect-orrery/orrery/core/doctor"
+	"github.com/connect-orrery/orrery/core/tailnet"
 )
 
 func runStatus(ctx context.Context, fs *flag.FlagSet, args []string, out output) int {

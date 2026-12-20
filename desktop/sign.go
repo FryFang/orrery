@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/orrery-app/orrery/core/words"
+	"github.com/connect-orrery/orrery/core/words"
 )
 
 // The sign is a small bar at the top of the screen. It says which phone
