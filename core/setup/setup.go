@@ -72,8 +72,10 @@ var (
 
 // Host is what setup observed about this machine.
 type Host struct {
-	Tailnet   tailnet.Status
-	Config    engine.Config
+	Tailnet tailnet.Status
+	Config  engine.Config
+	// Leftover is the config that an engine left when it was uninstalled.
+	Leftover  engine.Config
 	AdminPort int
 	Service   string
 	Exe       string
@@ -100,6 +102,7 @@ func Observe(ctx context.Context, sys System) (Host, error) {
 	cfg, err := engine.FindConfig()
 	switch {
 	case errors.Is(err, engine.ErrNoConfig):
+		h.Leftover, _ = engine.FindLeftover()
 	case err != nil:
 		return h, err
 	default:
@@ -298,19 +301,30 @@ func SetupPlan(h Host, r *Run) []Step {
 				return err
 			}
 			defer held.Close()
-			err = r.Sys.Exec(ctx, installer, "/qn", "/norestart")
-			var exit interface{ ExitCode() int }
-			if !errors.As(err, &exit) {
-				return err
+			for deadline := time.Now().Add(busyWait); ; {
+				err := r.Sys.Exec(ctx, installer, "/qn", "/norestart")
+				var exit interface{ ExitCode() int }
+				if !errors.As(err, &exit) {
+					return err
+				}
+				switch known := update.ExitError(exit.ExitCode()); {
+				case known == update.ErrRestart:
+					r.windowsRestart = true
+					return nil
+				case known != update.ErrBusy:
+					return err
+				case time.Now().After(deadline):
+					return known
+				}
+				if err := update.WaitForWindows(ctx, deadline); err != nil {
+					return err
+				}
+				// A setup that was interrupted may have left this very installer
+				// running.
+				if engineService(ctx, r.Sys) != "" {
+					return nil
+				}
 			}
-			switch known := update.ExitError(exit.ExitCode()); known {
-			case update.ErrRestart:
-				r.windowsRestart = true
-				return nil
-			case update.ErrBusy:
-				return known
-			}
-			return err
 		},
 	}, Step{
 		// A new engine writes its settings when it first starts.
@@ -534,7 +548,11 @@ func AllowMobileData(ctx context.Context) error {
 // and the engine themselves stay installed.
 func UninstallPlan(h Host, r *Run) []Step {
 	var steps []Step
-	if h.engineInstalled() {
+	if !h.engineInstalled() {
+		// An engine that comes back would look for Orrery.
+		h.Config = h.Leftover
+	}
+	if h.Config.Path != "" {
 		conf, confErr := os.ReadFile(h.Config.Path)
 		hooked := confErr == nil && hasHookAny(conf)
 		restore := h.State.PreviousWebUIOrigin
@@ -724,6 +742,9 @@ func certFingerprint(installDir string) ([32]byte, error) {
 var settingsWait = 90 * time.Second
 
 // waitForSettings waits until the installed engine has written its settings.
+// busyWait is how long setup waits for another installation to finish.
+const busyWait = 10 * time.Minute
+
 func waitForSettings(ctx context.Context, observe func(context.Context) (Host, error)) error {
 	deadline := time.Now().Add(settingsWait)
 	for {

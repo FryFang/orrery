@@ -6,10 +6,14 @@ import (
 	"context"
 	"errors"
 	"os"
+	"time"
 )
 
 // Hold is for Windows hosts.
 func Hold(string, string) (*os.File, error) { return nil, errors.ErrUnsupported }
+
+// WaitForWindows is for Windows hosts.
+func WaitForWindows(context.Context, time.Time) error { return nil }
 
 // Install is for Windows hosts.
 func Install(string, Release) error { return errors.ErrUnsupported }

@@ -41,6 +41,8 @@ type fakeMachine struct {
 	// installs counts the engine installations. The engine's settings appear
 	// only after the host was looked at slow more times.
 	installs, slow int
+	// busy counts the installations that Windows refuses before that.
+	busy int
 }
 
 // exitCode is how a program ended.
@@ -58,6 +60,9 @@ func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error
 		return errors.New("winget: executable file not found")
 	case name == "winget":
 		m.tailscaleInstalled = true
+	case strings.HasPrefix(filepath.Base(name), "engine-") && m.busy > 0:
+		m.busy--
+		return fmt.Errorf("installer: %w", exitCode(1618))
 	case strings.HasPrefix(filepath.Base(name), "engine-"):
 		m.installs++
 		return fmt.Errorf("installer: %w", exitCode(3010))
@@ -168,7 +173,7 @@ func TestSetupAndUninstall(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("setup stores secrets with the Windows Data Protection API")
 	}
-	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, slow: 3}
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, slow: 3, busy: 2}
 
 	gamestream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `<root status_code="200"><hostname>PC</hostname><state>SUNSHINE_SERVER_FREE</state></root>`)
@@ -304,9 +309,15 @@ func TestMobileDataPlan(t *testing.T) {
 func TestUninstallWithoutEngine(t *testing.T) {
 	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, firewallRule: true, autostart: true}
 	m.installEngine()
-	observe := m.observe(0)
+	// The engine is gone, and its settings are still there.
+	found := m.observe(0)
+	observe := func(ctx context.Context) (Host, error) {
+		h, err := found(ctx)
+		h.Config, h.Leftover = engine.Config{}, h.Config
+		return h, err
+	}
 	ctx := context.Background()
-	h, _ := observe(ctx)
+	h, _ := found(ctx)
 	conf, err := withHook(confSet(confSet(mustRead(t, h.Config.Path), "address_family", "both"), "origin_web_ui_allowed", "pc"), h.Exe)
 	if err != nil {
 		t.Fatal(err)

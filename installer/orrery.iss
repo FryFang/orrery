@@ -92,6 +92,8 @@ begin
 end;
 
 function InitializeSetup: Boolean;
+var
+  State: AnsiString;
 begin
   // A second start would stop the first one halfway, so show that instead.
   Result := not CheckForMutexes(SetupMutex);
@@ -101,8 +103,9 @@ begin
     Exit;
   end;
   CreateMutex(SetupMutex);
-  // Orrery saves the owner's choices here, so this is an update.
-  Update := FileExists(ExpandConstant('{userappdata}\Orrery\state.json'));
+  // Orrery saves its access to the engine here at the end of setup, so this is
+  // an update.
+  Update := LoadStringFromFile(ExpandConstant('{userappdata}\Orrery\state.json'), State) and (Pos('"token"', State) > 0);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -134,15 +137,15 @@ begin
 end;
 
 // SetUp sets up streaming in Orrery's install window. A silent installation
-// shows nothing and asks nothing.
+// shows nothing and asks nothing. Its log and its exit code tell how it went.
 procedure SetUp;
 var
   Args: String;
 begin
   if WizardSilent then
   begin
-    if not Exec(ExpandConstant('{app}\orrery.exe'), 'setup --yes', '', SW_HIDE, ewWaitUntilTerminated, Ended) or (Ended <> 0) then
-      RaiseException('orrery setup failed');
+    if not ExecAndLogOutput(ExpandConstant('{app}\orrery.exe'), 'setup --yes', '', SW_HIDE, ewWaitUntilTerminated, Ended, nil) then
+      Ended := 1;
     Exit;
   end;
   Args := 'install';
@@ -151,6 +154,13 @@ begin
   WizardForm.Hide;
   if not Exec(ExpandConstant('{app}\orrery-desktop.exe'), Args, '', SW_SHOWNORMAL, ewWaitUntilTerminated, Ended) then
     Ended := 1;
+end;
+
+function GetCustomSetupExitCode: Integer;
+begin
+  Result := 0;
+  if WizardSilent then
+    Result := Ended;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

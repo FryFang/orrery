@@ -97,8 +97,17 @@ var ErrNoConfig = errors.New("engine config not found")
 
 // FindConfig loads the config of the first engine installed in a known
 // location.
-func FindConfig() (Config, error) {
-	for _, p := range configPaths() {
+func FindConfig() (Config, error) { return findConfig(configPaths(), true) }
+
+// FindLeftover loads the first config in a known location, even if its engine is
+// gone. Uninstalling an engine keeps its settings.
+func FindLeftover() (Config, error) { return findConfig(configPaths(), false) }
+
+func findConfig(paths []string, installed bool) (Config, error) {
+	for _, p := range paths {
+		if _, err := os.Stat(filepath.Join(filepath.Dir(filepath.Dir(p)), "sunshine.exe")); installed && errors.Is(err, os.ErrNotExist) {
+			continue
+		}
 		f, err := os.Open(p)
 		if errors.Is(err, os.ErrNotExist) {
 			continue

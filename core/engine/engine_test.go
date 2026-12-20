@@ -1,6 +1,9 @@
 package engine
 
 import (
+	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -56,5 +59,27 @@ func TestConfigDefaults(t *testing.T) {
 	c := Config{Values: map[string]string{"port": "not-a-number"}}
 	if c.WebUIOrigin() != "lan" || c.Port() != DefaultPort {
 		t.Fatalf("unexpected defaults: origin=%s port=%d", c.WebUIOrigin(), c.Port())
+	}
+}
+
+// TestFindConfigAfterUninstall passes over the settings of an engine that is gone.
+func TestFindConfigAfterUninstall(t *testing.T) {
+	dir := t.TempDir()
+	var paths []string
+	for _, name := range []string{"Old", "New"} {
+		path := filepath.Join(dir, name, "config", "sunshine.conf")
+		os.MkdirAll(filepath.Dir(path), 0o700)
+		os.WriteFile(path, []byte("port = 1\n"), 0o600)
+		paths = append(paths, path)
+	}
+	if c, err := findConfig(paths, true); !errors.Is(err, ErrNoConfig) {
+		t.Errorf("found %s without an engine: %v", c.Path, err)
+	}
+	os.WriteFile(filepath.Join(dir, "New", "sunshine.exe"), nil, 0o600)
+	if c, err := findConfig(paths, true); err != nil || c.Path != paths[1] {
+		t.Errorf("found %s, %v; want the installed one", c.Path, err)
+	}
+	if c, err := findConfig(paths, false); err != nil || c.Path != paths[0] {
+		t.Errorf("found %s, %v; want the first", c.Path, err)
 	}
 }

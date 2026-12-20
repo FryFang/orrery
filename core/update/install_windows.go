@@ -5,8 +5,12 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"runtime"
 	"syscall"
+	"time"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 const (
@@ -92,6 +96,40 @@ func Hold(path, sha256 string) (*os.File, error) {
 		return nil, err
 	}
 	return f, nil
+}
+
+// WaitForWindows waits until Windows Installer has finished the installation it
+// is busy with, but not beyond the deadline.
+func WaitForWindows(ctx context.Context, deadline time.Time) error {
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+		if !installing() || time.Now().After(deadline) {
+			return nil
+		}
+	}
+}
+
+// installing reports whether Windows Installer holds its lock.
+func installing() bool {
+	// A lock belongs to the thread that takes it.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	name, _ := windows.UTF16PtrFromString(`Global\_MSIExecute`)
+	lock, err := windows.OpenMutex(windows.SYNCHRONIZE|windows.MUTEX_MODIFY_STATE, false, name)
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(lock)
+	event, err := windows.WaitForSingleObject(lock, 0)
+	if err != nil || event == uint32(windows.WAIT_TIMEOUT) {
+		return err == nil
+	}
+	windows.ReleaseMutex(lock)
+	return false
 }
 
 // executeInfo is SHELLEXECUTEINFOW.
