@@ -91,12 +91,13 @@ Claude Code、Codex、Cursor のほか、MCP（Model Context Protocol）に対�
 
 テレビ、タブレット、ノート PC では、ハードウェアもシステムも違います。アドオンは、そのどれか一つに合わせて作られます。だから、中のことをよく知っています。
 
-最初の 2 つは Android TV と Google TV 用。一つはハードウェアとシステムを読み取り、もう一つは使わないアプリを整理します。ほかの画面にも広げていきます。
+最初の 3 つは Android TV と Google TV 用。一つはハードウェアとシステムを読み取り、一つは使わないアプリを整理し、もう一つはホーム画面を広告のないものに替えます。ほかの画面にも広げていきます。
 
 | アドオン | プラットフォーム | 用途 |
 | --- | --- | --- |
 | [テレビレポート](../../addons/android-tv/device-insight) | Android TV、Google TV | ハードウェア、ソフトウェア、映像性能、設定を読み取る |
 | [テレビを整理](../../addons/android-tv/system-debloat) | Android TV、Google TV | 不要なアプリを無効にし、元に戻す |
+| [すっきりしたホーム画面](../../addons/android-tv/home-screen) | Android TV、Google TV | ホーム画面を広告のないものに替え、元にも戻せる |
 
 アドオンづくりには誰でも参加でき、プラットフォームも問いません。[自分で作る](../../sdk/PROTOCOL.md)のも、[あなたの画面に足りないものを教える](https://github.com/connect-orrery/orrery/issues)のも歓迎です。
 
@@ -141,7 +142,7 @@ Orrery で「AI に任せる」を選んでもかまいません。
 3. **デバイスを追加** を選び、デバイスに合わせた手順に進みます。
 
 > [!TIP]
-> すでに Vibepollo をお使いですか？Orrery はそれをそのまま使い、ペアリング済みのデバイスも残ります。Sunshine と Apollo は先にアンインストールしてください。
+> すでに Sunshine、Apollo、Vibepollo をお使いですか？ペアリング済みのデバイスはそのまま残ります。Orrery は Vibepollo を使い、ほかの 2 つはこれに置き換えます。
 
 ### AI にインストールを任せる
 

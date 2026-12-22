@@ -39,6 +39,8 @@ Wähle bei der Installation von Orrery **Zu Hause und unterwegs** oder schalte e
 
 Der PC muss an und wach sein. Orrery kann ihn wach halten, aber keinen schlafenden PC wecken.
 
+Startet Windows für ein Update von selbst neu, ist der PC wieder in deinem privaten Netzwerk, noch bevor sich jemand anmeldet. Darum kümmert sich Orrery, wenn es den PC mit Tailscale verbindet. Starte den Stream und melde dich bei Windows an, dann geht auch Orrerys Seite auf deinem Handy wieder.
+
 ### Kann ein Freund meinen PC an seinem Fernseher nutzen?
 
 Ja. Teile den PC mit seinem eigenen Tailscale-Konto. Er erreicht damit diesen PC und keines deiner anderen Geräte. Orrery zeigt die Schritte. Erlaube seinem Fernseher nur ein Gamepad und wähle den Tag, an dem der Zugang endet.
@@ -64,6 +66,12 @@ Orrery liest Arbeitsspeicher, Speicherplatz und Apps des Fernsehers aus, und dei
 5. Genehmige die Anfrage in Orrery. Sie nennt die genauen Namen, höchstens 10 auf einmal.
 
 Nach jeder Runde prüft Claude Code, ob Startbildschirm und Tastatur noch funktionieren. Schalte das USB-Debugging wieder aus, wenn du fertig bist.
+
+### Werde ich die Werbung auf dem Startbildschirm los?
+
+Bei vielen Fernsehern ja. Installiere das Add-on **Ruhiger Startbildschirm** und wähle **Deiner KI übergeben**. Deine KI schlägt Startbildschirme aus dem Play Store des Fernsehers vor. Du installierst den, der dir gefällt, und Orrery stellt darauf um.
+
+Auch die Empfehlungen verschwinden, auf einem Google TV außerdem die Schnelleinstellungen. Fehlen sie dir, holt ein Schritt den alten Startbildschirm zurück. Manche Hersteller lassen keinen anderen Startbildschirm zu. Dann bleibt alles, wie es war.
 
 ### Kann mein Fernseher dabei kaputtgehen?
 
@@ -119,7 +127,7 @@ Windows 10 oder 11 auf einem 64-Bit-Prozessor von Intel oder AMD und eine Grafik
 
 Orrery arbeitet mit Vibepollo, das auf den beiden anderen aufbaut. Hast du Vibepollo, behält Orrery es bei, mit allen gekoppelten Geräten. Nur eines ändert sich: Orrery ersetzt die Zugangsdaten der Einstellungsseite, denn eingestellt wird jetzt alles in Orrery.
 
-Hast du Sunshine oder Apollo, deinstalliere es, bevor du OrrerySetup startest, und kopple deine Geräte danach neu.
+Hast du Sunshine oder Apollo, fragt OrrerySetup dich und setzt dann Vibepollo an seine Stelle. Deine Einstellungen bleiben, und deine Geräte verbinden sich wie bisher, ohne neu gekoppelt zu werden.
 
 ### Wie ziehe ich auf einen neuen PC um?
 

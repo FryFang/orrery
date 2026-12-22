@@ -91,12 +91,13 @@ Puede ser Claude Code, Codex, Cursor o cualquier otra IA compatible con MCP (Mod
 
 Una tele, una tableta y un portátil tienen hardware y sistemas distintos. Cada complemento se escribe para uno de ellos, y por eso lo conoce por dentro.
 
-Los dos primeros son para Android TV y Google TV: uno lee el hardware y el sistema, el otro quita de en medio las aplicaciones que sobran. Les seguirán otras pantallas.
+Los tres primeros son para Android TV y Google TV: uno lee el hardware y el sistema, otro quita de en medio las aplicaciones que sobran y otro pone una pantalla de inicio sin anuncios. Les seguirán otras pantallas.
 
 | Complemento | Plataforma | Uso |
 | --- | --- | --- |
 | [Informe de la tele](../../addons/android-tv/device-insight) | Android TV, Google TV | Lee el hardware, el software, las capacidades de vídeo y los ajustes |
 | [Limpiar una tele](../../addons/android-tv/system-debloat) | Android TV, Google TV | Desactiva las aplicaciones que no hacen falta y las restaura |
+| [Pantalla de inicio tranquila](../../addons/android-tv/home-screen) | Android TV, Google TV | Cambia la pantalla de inicio por una sin anuncios y puede recuperar la anterior |
 
 Los complementos están abiertos a todo el mundo y a cualquier plataforma. [Escribe el tuyo](../../sdk/PROTOCOL.md) o [cuéntanos qué le falta a tu pantalla](https://github.com/connect-orrery/orrery/issues).
 
@@ -141,7 +142,7 @@ Requisitos: Windows 10 u 11 en un procesador Intel o AMD de 64 bits y una tarjet
 3. Elige **Añadir un dispositivo** y sigue los pasos para el tuyo.
 
 > [!TIP]
-> ¿Ya usas Vibepollo? Orrery funciona con él y conserva tus dispositivos emparejados. Sunshine y Apollo hay que desinstalarlos antes.
+> ¿Ya usas Sunshine, Apollo o Vibepollo? Tus dispositivos siguen emparejados. Orrery funciona con Vibepollo y lo pone en lugar de los otros dos.
 
 ### Que lo instale tu IA
 

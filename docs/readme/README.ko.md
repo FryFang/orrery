@@ -91,12 +91,13 @@ Claude Code, Codex, Cursor는 물론, MCP(Model Context Protocol)를 지원하�
 
 TV, 태블릿, 노트북은 하드웨어도 시스템도 다릅니다. 애드온은 그중 하나에 맞춰 만들어져 그 속을 속속들이 압니다.
 
-첫 두 개는 Android TV와 Google TV용입니다. 하나는 하드웨어와 시스템을 읽고, 하나는 쓰지 않는 앱을 정리합니다. 다른 화면용도 차례로 나올 예정입니다.
+첫 세 개는 Android TV와 Google TV용입니다. 하나는 하드웨어와 시스템을 읽고, 하나는 쓰지 않는 앱을 정리하고, 하나는 홈 화면을 광고 없는 것으로 바꿉니다. 다른 화면용도 차례로 나올 예정입니다.
 
 | 애드온 | 플랫폼 | 용도 |
 | --- | --- | --- |
 | [TV 보고서](../../addons/android-tv/device-insight) | Android TV, Google TV | 하드웨어, 소프트웨어, 영상 성능, 설정 읽기 |
 | [TV 정리](../../addons/android-tv/system-debloat) | Android TV, Google TV | 필요 없는 앱을 끄고 다시 켜기 |
+| [깔끔한 홈 화면](../../addons/android-tv/home-screen) | Android TV, Google TV | 홈 화면을 광고 없는 것으로 바꾸고, 원래대로 되돌리기 |
 
 애드온은 누구나, 어떤 플랫폼용으로든 만들 수 있습니다. [직접 만들어 보거나](../../sdk/PROTOCOL.md), [내 화면에 필요한 것을 알려 주세요](https://github.com/connect-orrery/orrery/issues).
 
@@ -141,7 +142,7 @@ Orrery만 열면 됩니다. 나머지는 알아서 설치하고, 업데이트가
 3. **기기 추가** 버튼을 누르고 기기에 맞는 단계를 따릅니다.
 
 > [!TIP]
-> 이미 Vibepollo를 쓰고 있나요? Orrery가 그대로 사용하며, 페어링된 기기도 유지됩니다. Sunshine과 Apollo는 먼저 제거해야 합니다.
+> 이미 Sunshine, Apollo, Vibepollo를 쓰고 있나요? 페어링된 기기는 그대로 유지됩니다. Orrery는 Vibepollo를 사용하며, 나머지 둘은 Vibepollo로 바꿉니다.
 
 ### AI에게 설치 맡기기
 
