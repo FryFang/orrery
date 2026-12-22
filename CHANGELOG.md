@@ -27,7 +27,13 @@ Also better:
 - **Calm home screen** and the add-on that tidies up a TV can be undone in any order, and also after you removed an app from the TV yourself.
 - A blocked device can be let in again on its own page.
 - Explanations that you open on a page stay open.
-- An AI that is connected through MCP can use an add-on as soon as you allow it. Until now you had to restart the AI.
+- An AI that is connected through MCP can use an add-on as soon as you allow it, and finds Orrery when Orrery starts after it. Until now you had to restart the AI.
+- The phone as a touchpad: **Left click** is also the left click when you swapped the mouse buttons in Windows, and a key you hold stops when you leave the page.
+- When a guest's time is up and its stream can't be ended at once, Orrery tries again until it has ended.
+- When Orrery looks for TVs, it asks several times, because Wi-Fi often loses the question.
+- Orrery's page rests while nobody looks at it, and no longer says that it can't reach the PC in the moment after you unlock your phone.
+- The installer says right away when a PC has an ARM processor, on which streaming does not work yet.
+- When a new phone has the name an old one had before, Orrery no longer mixes up their streams when it explains why the picture stutters.
 - **Report a problem** now gives you the details that help us find it, without names or addresses.
 
 ## 0.6.0
