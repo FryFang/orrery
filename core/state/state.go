@@ -2,6 +2,7 @@
 package state
 
 import (
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -93,8 +94,9 @@ type State struct {
 	// the key was unset.
 	PreviousWebUIOrigin *string `json:"previousWebUIOrigin,omitempty"`
 	// Locked lists the clients that lock disabled, so unlock re-enables
-	// exactly those.
-	Locked []string `json:"locked,omitempty"`
+	// exactly those. The PC is locked until it is nil: an empty list is a lock
+	// whose devices are gone.
+	Locked []string `json:"locked,omitzero"`
 	// Devices are the paired devices, with what the engine does not know
 	// about them.
 	Devices []Device `json:"devices,omitempty"`
@@ -111,6 +113,9 @@ type Device struct {
 	// where they reach it. Both are empty until it is connected for add-ons.
 	Kind    string `json:"kind,omitempty"`
 	Address string `json:"address,omitempty"`
+	// Identity tells it apart from another device that has its address now. It
+	// is empty until add-ons have reached it.
+	Identity string `json:"identity,omitempty"`
 	// Addons are the IDs of the add-ons the owner installed for it.
 	Addons []string `json:"addons,omitempty"`
 	// Until is when its access ends. Nil is never.
@@ -131,7 +136,8 @@ func Path() (string, error) {
 
 // Load reads the state file at path. A missing file yields an empty State.
 func Load(path string) (State, error) {
-	data, err := os.ReadFile(path)
+	var data []byte
+	err := patiently(func() (err error) { data, err = os.ReadFile(path); return err })
 	if errors.Is(err, os.ErrNotExist) {
 		return State{SchemaVersion: SchemaVersion}, nil
 	}
@@ -174,11 +180,41 @@ func Save(path string, s State) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), path)
+	return patiently(func() error { return os.Rename(tmp.Name(), path) })
+}
+
+// patiently repeats do for a moment while it fails, because Windows does not let
+// one program read a file while another replaces it.
+func patiently(do func() error) error {
+	for tries := 0; ; tries++ {
+		err := do()
+		if err == nil || errors.Is(err, os.ErrNotExist) || tries == 50 {
+			return err
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 // ErrNoEngineAccess means setup has not saved engine access yet.
 var ErrNoEngineAccess = errors.New("engine access is not set up on this host yet")
+
+// ErrAccessLost means that what setup saved no longer opens the engine, as after
+// the engine was installed anew.
+var ErrAccessLost = errors.New("Orrery can't sign in to the streaming engine")
+
+// AccessLost reports whether err is one that only another setup ends.
+func AccessLost(err error) bool {
+	return errors.Is(err, ErrAccessLost) || errors.Is(err, engine.ErrUnauthorized) || errors.Is(err, engine.ErrCertMismatch)
+}
+
+// CheckAccess signs in to the engine.
+func (s State) CheckAccess(ctx context.Context) error {
+	admin, err := s.EngineAdmin()
+	if err == nil {
+		_, err = admin.Clients(ctx)
+	}
+	return err
+}
 
 // EngineAdmin opens the engine admin API with the saved token and pinned
 // certificate.
@@ -188,11 +224,13 @@ func (s State) EngineAdmin() (*engine.Admin, error) {
 	}
 	fp, err := hex.DecodeString(s.Engine.CertSHA256)
 	if err != nil || len(fp) != 32 {
-		return nil, errors.New("the saved engine certificate fingerprint is invalid")
+		return nil, ErrAccessLost
 	}
 	token, err := secret.Unprotect(s.Engine.Token)
 	if err != nil {
-		return nil, fmt.Errorf("decrypting the engine token: %w", err)
+		// Windows only decrypts it for the account and the installation of
+		// Windows that encrypted it.
+		return nil, ErrAccessLost
 	}
 	return engine.NewAdmin(s.Engine.Port, [32]byte(fp), engine.BearerAuth(string(token))), nil
 }

@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -187,7 +188,20 @@ func TestSetupAndUninstall(t *testing.T) {
 	t.Cleanup(gamestream.Close)
 	m.gamestreamPort = portOf(t, gamestream)
 
+	var blocked []string
 	admin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/clients/update" && r.Header.Get("Authorization") == "Bearer scoped-token" {
+			var change struct {
+				UUID    string
+				Enabled bool
+			}
+			json.NewDecoder(r.Body).Decode(&change)
+			if !change.Enabled {
+				blocked = append(blocked, change.UUID)
+			}
+			fmt.Fprint(w, `{"status":true}`)
+			return
+		}
 		user, pass, ok := r.BasicAuth()
 		if !ok || user != AdminUser || pass != m.password || r.URL.Path != "/api/token" {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -233,6 +247,34 @@ func TestSetupAndUninstall(t *testing.T) {
 	if !fileExists(filepath.Join(m.dir, "Orrery.lnk")) {
 		t.Fatal("setup did not add the Start menu shortcut")
 	}
+	// Orrery's login no longer opens an engine that was installed anew. Setup
+	// makes another one and keeps the rest.
+	if err := h.save(func(st *state.State) { st.Devices = []state.Device{{ID: "1", Name: "TV"}} }); err != nil {
+		t.Fatal(err)
+	}
+	old := m.password
+	lost := func(ctx context.Context) (Host, error) {
+		h, err := observe(ctx)
+		h.AccessLost = m.password == old
+		return h, err
+	}
+	if _, err := Execute(ctx, &Run{Sys: m}, lost, SetupPlan, Options{AdminSteps: true}); err != nil {
+		t.Fatalf("repair: %v", err)
+	}
+	if h, _ = observe(ctx); m.password == old || h.State.Engine == nil || len(h.State.Engine.Token) == 0 || len(h.State.Devices) != 1 {
+		t.Fatalf("after the repair: %+v", h.State)
+	}
+	// The same when only the token has to be renewed, and somebody has changed
+	// the login meanwhile.
+	m.password = "changed"
+	if err := h.save(func(st *state.State) { st.Engine.ScopesVersion = 0 }); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Execute(ctx, &Run{Sys: m}, observe, SetupPlan, Options{}); err != nil || m.password == "changed" {
+		t.Fatalf("after the login was changed: %v", err)
+	}
+	h, _ = observe(ctx)
+
 	sumCert := sha256.Sum256(m.adminCert)
 	if h.State.Engine == nil || h.State.Engine.CertSHA256 != hex.EncodeToString(sumCert[:]) || len(h.State.Engine.Token) == 0 {
 		t.Fatalf("engine access not saved: %+v", h.State.Engine)
@@ -255,8 +297,17 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 
 	m.autostart = true
+	h, _ = observe(ctx)
+	sunday := time.Now().Add(24 * time.Hour)
+	h.State.Devices = []state.Device{{ID: "tv", Name: "TV"}, {ID: "guest", Name: "Guest", Until: &sunday}}
+	if err := state.Save(h.StatePath, h.State); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := Execute(ctx, &Run{Sys: m}, observe, UninstallPlan, Options{}); err != nil {
 		t.Fatalf("uninstall: %v", err)
+	}
+	if !slices.Equal(blocked, []string{"guest"}) {
+		t.Fatalf("uninstall blocked %q, although only the guest's access was to end", blocked)
 	}
 	h, _ = observe(ctx)
 	conf, _ = os.ReadFile(h.Config.Path)
@@ -280,8 +331,6 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 }
 
-// TestMobileDataPlan turns a host set up for use at home into one that phones on
-// mobile data can reach.
 // A phone can restart the engine even if setting it up fails, so what allows that
 // comes first.
 func TestPhoneJobsComeBeforeTheEngine(t *testing.T) {
@@ -295,6 +344,8 @@ func TestPhoneJobsComeBeforeTheEngine(t *testing.T) {
 	}
 }
 
+// TestMobileDataPlan turns a host set up for use at home into one that phones on
+// mobile data can reach.
 func TestMobileDataPlan(t *testing.T) {
 	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true}
 	gamestream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

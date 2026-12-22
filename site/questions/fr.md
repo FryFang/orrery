@@ -117,4 +117,18 @@ Windows 10 ou 11 en 64 bits, et une carte graphique dotée d’un encodeur vidé
 
 ### J’utilise déjà Sunshine, Apollo ou Vibepollo. Que devient-il ?
 
-Orrery le conserve, avec tous les appareils associés. Vous pouvez continuer à l’utiliser comme avant.
+Orrery le conserve, avec tous les appareils associés. Vos appareils se connectent comme avant. Une seule chose change : Orrery remplace l’identifiant de sa page de réglages, car tout se règle désormais dans Orrery.
+
+### Comment passer à un nouveau PC ?
+
+Installez Orrery sur le nouveau PC et ajoutez-y vos appareils. Comptez environ 3 minutes par appareil, il n’y a rien à copier. La page d’Orrery sur votre téléphone change aussi d’adresse : vous la trouverez sur le nouveau PC, sous **Réglages**, **Sur votre téléphone**.
+
+Si un module a désactivé des applications sur votre télé, réactivez-les d’abord depuis l’ancien PC, car le nouveau n’en sait rien. Désinstallez ensuite Orrery de l’ancien PC.
+
+### Comment le désinstaller ?
+
+Dans Windows, ouvrez **Paramètres > Applications** et supprimez Orrery. Ses modifications du moteur de streaming sont alors annulées. Le moteur lui-même, Vibepollo, reste sur le PC, tout comme Tailscale. Les appareils ajoutés peuvent encore se connecter. Si vous ne le voulez pas, supprimez-y aussi Vibepollo.
+
+Si un module a désactivé des applications sur votre télé, réactivez-les d’abord dans Orrery.
+
+Si vous continuez à utiliser Vibepollo sans Orrery, sa page de réglages a besoin d’un nouvel identifiant. Ouvrez PowerShell en tant qu’administrateur, exécutez **& "C:\Program Files\Apollo\sunshine.exe" --creds NAME PASSWORD** avec le nom et le mot de passe de votre choix, puis redémarrez le PC.

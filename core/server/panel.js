@@ -185,6 +185,13 @@ function options(label, table, names, chosen, onChoose) {
     o.setAttribute("aria-checked", String(role === chosen));
     return o;
   }));
+  // The arrow keys move between them, but only the owner chooses.
+  box.addEventListener("keydown", ev => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key], all = [...box.children];
+    if (!step) return;
+    ev.preventDefault();
+    all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+  });
   box.setAttribute("role", "radiogroup");
   box.setAttribute("aria-label", t(label));
   return box;
@@ -297,15 +304,29 @@ function go(next, replace) {
   if (next.page === "software") software = null;
   // The desktop app's page has no address, so only a browser keeps history.
   if (!onHost) history[replace ? "replaceState" : "pushState"](next, "");
-  draw();
+  arrive();
   scrollTo(0, 0);
 }
 
-addEventListener("popstate", ev => { place = ev.state || { page: "home" }; draw(); });
+addEventListener("popstate", ev => { place = ev.state || { page: "home" }; arrive(); });
 
+// arrive draws the page the owner went to. If what they pressed is gone, its
+// heading gets the focus, so that a screen reader says where they are.
+function arrive() {
+  draw();
+  const heading = document.querySelector("#main h1");
+  if (!heading || document.activeElement !== document.body) return;
+  heading.tabIndex = -1;
+  heading.focus();
+}
+
+// keepFocus draws a part of the page again and leaves the owner where they were:
+// what they had opened stays open, and what had the focus gets it back.
 function keepFocus(change) {
   const id = document.activeElement.dataset.id;
+  const opened = new Set([...document.querySelectorAll("details[open] > summary")].map(s => s.textContent));
   change();
+  for (const s of document.querySelectorAll("summary")) if (opened.has(s.textContent)) s.parentElement.open = true;
   if (!id || document.activeElement !== document.body) return;
   const again = [...document.querySelectorAll("[data-id]")].find(e => e.dataset.id === id);
   if (again) again.focus();
@@ -375,7 +396,8 @@ function home() {
   out.push(controlRow());
   out.push(...(addons.waiting || []).map(approvalCard));
   // A stopped engine is explained above.
-  if (!devices) return [...out, deviceError && status.engine ? el("div", "card fail", sentence(deviceError)) : null];
+  if (!devices) return [...out, deviceError && status.engine ? el("div", "card notice", row(sentence(deviceError), "",
+    button("See what's wrong", "quiet", "problems", () => go({ page: "status" })))) : null];
   // Without streaming, or when locked, no device can be added.
   const usable = !!status.engine && !status.locked;
   if (!devices.length && usable) {
@@ -420,9 +442,12 @@ function restartSection() {
   return [el("h2", "", t("Streaming engine")), el("div", "card", r)];
 }
 
-async function restartEngine() {
+const restartEngine = () => engineWork("/v1/engine/restart", restarting);
+
+// engineWork asks for work on the engine and shows it until job says it is done.
+async function engineWork(path, job) {
   try {
-    await post("/v1/engine/restart");
+    await post(path);
   } catch (e) {
     tell(t("That did not work"), sentence(e.message));
     return;
@@ -431,10 +456,26 @@ async function restartEngine() {
     await load();
     draw();
     await new Promise(r => setTimeout(r, 1500));
-  } while (restarting().working && !offline);
+  } while (job().working && !offline);
   await load();
   if (place.page === "status") return loadStatusPage();
   draw();
+}
+
+const repairing = () => status.repair || {};
+
+// repairText is about an engine that was installed anew or that no longer takes
+// Orrery's login. Only someone at this PC can set it up again.
+const repairText = () => repairing().working ? t("Repairing. If Windows asks for permission, choose Yes.")
+  : repairing().error ? sentence(repairing().error)
+  : t(onHost ? "This can happen after the streaming engine was installed again. Orrery can set it up once more. You may have to add your devices again."
+    : "Open Orrery at the PC and choose “Repair” under “Status”.");
+
+function repairButton() {
+  const b = button("Repair", "", "repair engine", () => ask(t("Repair the streaming engine?"), t("Devices that are streaming now are disconnected."), say("Repair"),
+    () => engineWork("/v1/engine/repair", repairing)));
+  b.disabled = !!repairing().working;
+  return b;
 }
 
 // pausedCard offers to end an app a device left open. Orrery ends the desktop
@@ -478,7 +519,8 @@ function when(iso) {
   if (at.toDateString() === today.toDateString()) return t("today") + " " + time;
   if (at.toDateString() === yesterday.toDateString()) return t("yesterday") + " " + time;
   if (at.toDateString() === tomorrow.toDateString()) return t("tomorrow") + " " + time;
-  return at.toLocaleDateString(locale, { month: "short", day: "numeric" }) + " " + time;
+  const far = Math.abs(at - today) > 180 * 24 * 3600e3;
+  return at.toLocaleDateString(locale, { month: "short", day: "numeric", year: far ? "numeric" : undefined }) + " " + time;
 }
 
 function lasted(s) {
@@ -653,11 +695,15 @@ async function change(d, what, body) {
   return ok;
 }
 
+// blocked reports whether a device has to be let in again by itself.
+const blocked = d => ended(d) || !d.enabled && !status.locked;
+
 // untilRow says how long a device may connect.
 const untilRow = d => row(t("How long it can connect"),
   ended(d) ? fill("Its time was up {time}. It cannot connect.", { time: when(d.until) })
+    : blocked(d) ? t("It cannot connect.")
     : d.until ? cap(fill("until {time}", { time: when(d.until) })) + "." : t("Always."),
-  button(ended(d) ? "Let it in again" : "Change", "quiet", "until", () => chooseUntil(d)));
+  button(blocked(d) ? "Let it in again" : "Change", "quiet", "until", () => chooseUntil(d)));
 
 // chooseUntil sets when a device's access ends, such as a guest's.
 function chooseUntil(d) {
@@ -668,6 +714,7 @@ function chooseUntil(d) {
   // The field takes local time, without a zone.
   const local = at => new Date(at - at.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
   input.min = local(new Date());
+  input.max = local(new Date(Date.now() + 365 * 24 * 3600e3));
   input.value = local(new Date(d.until && !ended(d) ? d.until : Date.now() + 3 * 3600e3));
   const form = el("form", "until", el("label", "field", t("Or until"), input), el("button", "btn", t("Set")));
   form.addEventListener("submit", ev => { ev.preventDefault(); if (input.value) set(new Date(input.value)); });
@@ -950,8 +997,8 @@ function addonSection(d) {
       button("Connect", "quiet", "connect", () => openConnect(d))));
   } else {
     card.append(...addons.addons.filter(a => a.targets.some(target => matches(target, d.kind))).map(a => addonView(d, a)),
-      el("div", "tool stack", row(t("Connection to the TV"), d.address, button("Check", "quiet", "check", () => connect(d, {}))),
-        ...outcome("connect " + d.id, () => [el("p", "live", t("Connected."))])));
+      el("div", "tool stack", row(t("Connection to the TV"), d.address, button("Check", "quiet", "check", () => connect(d, {})),
+        button("Change", "quiet", "connect", () => openConnect(d))), ...outcome("connect " + d.id, () => [el("p", "live", t("Connected."))])));
   }
   return [el("h2", "", t("Add-ons for this TV")), card];
 }
@@ -966,7 +1013,8 @@ const connect = (d, body) => follow("connect " + d.id, () => post("/v1/devices/"
 // openConnect finds the TV on the home network and connects to it.
 function openConnect(d) {
   const key = "connect " + d.id;
-  let found = null, error = "";
+  let found = null, error = "", last = {};
+  const reach = address => { last = { address }; connect(d, last); };
   const look = async () => {
     found = null;
     error = "";
@@ -983,18 +1031,17 @@ function openConnect(d) {
   const input = el("input");
   input.placeholder = "192.168.1.20";
   const manual = el("form", "stack", el("label", "field", t("The address is in the TV's network settings. For a TV in another home, use the one its Tailscale app shows."), input), el("button", "btn quiet", t("Connect")));
-  manual.addEventListener("submit", ev => { ev.preventDefault(); input.blur(); connect(d, { address: input.value.trim() }); });
+  manual.addEventListener("submit", ev => { ev.preventDefault(); input.blur(); reach(input.value.trim()); });
   openSheet(fill("Connect to {name}", { name: d.name }), () => {
     const run = work.get(key);
     if (run) {
-      const again = () => { const now = findDevice(d.id); if (now && now.address) connect(now, {}); else look(); };
       return [...outcome(key, () => [el("p", "live", t("Connected. You can use add-ons on this TV now.")), button("Done", "", "connect done", closeSheet)]),
-        run.state === "failed" ? button("Try again", "", "connect again", again) : null];
+        run.state === "failed" ? el("div", "actions", button("Try again", "", "connect again", () => connect(d, last)), button("Look again", "quiet", "look", look)) : null];
     }
     if (!found) return [el("p", "", t("Looking for TVs on your home network…"))];
     return [
       error ? el("p", "fail", sentence(error)) : el("p", "", t(found.length ? "Which one is it?" : "No TV answered. Check that it is on and on the same network as this PC.")),
-      ...found.map(f => press("card choice", "found " + f.address, () => connect(d, { address: f.address }),
+      ...found.map(f => press("card choice", "found " + f.address, () => reach(f.address),
         picture("tv"), el("span", "", el("span", "name", f.name), el("br"), el("span", "sub", f.address)))),
       found.length ? null : button("Look again", "quiet", "look", look),
       el("details", "", el("summary", "", t("Enter an address yourself")), manual),
@@ -1132,7 +1179,7 @@ function outcome(key, done) {
   } else if (run.state === "done") {
     box.append(...done(run));
   } else if (/no device answered/.test(run.error)) {
-    box.append(el("p", "fail", t("The TV did not answer. Debugging may be off.")),
+    box.append(el("p", "fail", t("The TV did not answer. Debugging may be off, or the TV has a new address.")),
       el("details", "", el("summary", "", t("How to turn on debugging on the TV")), steps([
         [t("Open Settings > System > About and press the build number 7 times.")],
         [t("Go back to System, open Developer options and turn on USB debugging.")],
@@ -1149,9 +1196,9 @@ function outcome(key, done) {
 const factNames = {
   model: say("Model"), manufacturer: say("Maker"), androidVersion: say("Android version"), securityPatch: say("Security update"), chip: say("Chip"),
   memoryMB: say("Memory"), storageMB: say("Storage"), panel: say("Screen"), displayModes: say("Menu resolution"), hdr: say("HDR"), hardwareVideo: say("Hardware video decoding"),
-  temperatures: say("Temperatures (°C)"), launcher: say("Home screen"), userApps: say("Apps you installed"), systemApps: say("Built-in apps"),
+  temperatures: say("Temperatures (°C)"), launcher: say("Home screen"), home: say("Home screen"), userApps: say("Apps you installed"), systemApps: say("Built-in apps"),
   disabledApps: say("Apps turned off"), topMemory: say("Most memory used"), missing: say("Could not be read"),
-  ok: say("Everything works"), keyboard: say("Keyboard"), moonlight: say("Moonlight"), problems: say("Problems"), turnedOff: say("Turned off"), turnedOn: say("Turned back on"),
+  ok: say("Everything works"), keyboard: say("Keyboard"), moonlight: say("Moonlight"), problems: say("Problems"), turnedOff: say("Turned off"), turnedOn: say("Turned back on"), gone: say("No longer installed"),
 };
 const shortLength = 4;
 const knownFacts = result => Object.keys(result || {}).filter(k => factNames[k]);
@@ -1209,10 +1256,14 @@ function statusPage() {
     return [hero(t("Checking…"), "")];
   }
   if (!checks) return [hero(t("That did not work"), "", button("Check again", "quiet", "check again", loadStatusPage))];
+  const repair = [repairText(), onHost ? repairButton : null];
   // remedies are what this page offers in place of a check's own advice.
   const remedies = {
     "host.sleep": [t(awakeText), awakeButton],
     "engine.reachable": [t("If it does not start, restart this PC. If that does not help, run OrrerySetup again."), startButton],
+    "engine.access": repair,
+    // One repair is for both.
+    "engine.admin-page": checks.some(c => c.id === "engine.access" && c.level !== "ok") ? [""] : repair,
     "engine.mobile-data": [mobileDataText(), onHost ? mobileDataControl : null],
     "tailscale.installed": [t("Devices away from home connect through it."), onHost ? tailscaleControl : () => link("tailscale")],
     "tailscale.connected": [t("Devices away from home connect through it."), onHost && (status.tailnet || {}).installed ? tailscaleControl : null],
@@ -1538,7 +1589,7 @@ function controlPage() {
   const more = el("details", "", el("summary", "", t("More keys")), el("div", "keys more", ...moreKeys.map(keyButton)));
   setTimeout(() => { setControlState(controlState); keepControl(); fitControl(); });
   return [
-    el("div", "pad-head", press("back", "back", () => go({ page: "home" }), "‹ " + t("Devices")), el("span", "name", hostName()),
+    el("div", "pad-head", press("back", "back", () => go({ page: "home" }), "‹ " + t("Devices")), el("h1", "name", hostName()),
       button("Help", "quiet", "pad help", () => openSheet(t("Use the phone as a touchpad and keyboard"), controlHelp))),
     el("div", "pad-box", pad, again),
     el("div", "clicks", mouseButton("left", say("Left click")), mouseButton("right", say("Right click"))),
