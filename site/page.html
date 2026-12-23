@@ -13,7 +13,7 @@
 <script type="application/ld+json">{{.Data}}</script>
 {{template "top" .}}<main>
   <section class="hero">
-    <img class="planet" src="{{.Root}}images/hero.svg" alt="" width="1280" height="420">
+    <img class="planet" src="{{.Root}}images/planet.svg" alt="" width="1280" height="420">
     <h1>{{range .Sentences "Your PC stays home. Everything on it comes along."}}<span>{{.}}</span> {{end}}<span>{{.T "Every screen you meet, made new."}}</span></h1>
     <p class="subtitle"><span>{{.T "Your Studio goes where you go."}}</span> <span>{{.T "Behind every screen, your best PC and your AI."}}</span></p>
     <p class="lead">{{.T "Orrery streams your PC to your TV, tablet, laptop and phone, live. The game you paused, the draft you left open, the chat with your AI: switch screens and carry on."}}</p>
@@ -40,9 +40,7 @@
       <a class="bright" href="#clean"><h3>{{.T "Lighten the load on your Google TV"}}</h3><p>{{.T "The AI spots the preinstalled apps you never open. Say yes, and it turns them off and frees the memory they were using."}}</p></a>
     </div>
     <picture>
-      <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="{{.Screenshot "phone-light"}}" width="780" height="1560">
       <source media="(max-width: 600px)" srcset="{{.Screenshot "phone-dark"}}" width="780" height="1560">
-      <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "home-light"}}">
       <img class="shot" src="{{.Screenshot "home-dark"}}" width="2000" height="1200" loading="lazy" alt="{{.T "Orrery's list of devices, with a TV that is streaming"}}">
     </picture>
   </section>
@@ -78,7 +76,6 @@
     <div class="beside">
       <div><h3>{{.T "Your phone is the remote"}}</h3><p class="lead">{{.T "See what's connected, lock the PC, or disconnect everything at once."}} {{.T "It's a touchpad and a keyboard, too. Allow it once on the PC, and the PC always shows who's in control."}}</p></div>
       <picture>
-        <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "touchpad-light"}}">
         <img class="shot phone" src="{{.Screenshot "touchpad-dark"}}" width="780" height="1560" loading="lazy" alt="{{.T "The phone as a touchpad and keyboard"}}">
       </picture>
     </div>
@@ -101,14 +98,14 @@
     <div class="cards two">
       <div><h3>{{.T "Bring your own AI"}}</h3><p>{{.T "Claude Code, Codex, Cursor, or any other AI that speaks MCP (Model Context Protocol)."}}</p></div>
       <div><h3>{{.T "Add-ons made to fit the screen"}}</h3><p>{{.T "A TV, a tablet and a laptop differ in hardware and system. Each add-on is written for one of them, so it knows its way around inside."}}</p></div>
-      <div><h3>{{.T "TVs are only the beginning"}}</h3><p>{{.T "The first two are for Android TV and Google TV: one reads the hardware and the system, the other clears out apps. Other screens will follow."}}</p></div>
+      <div><h3>{{.T "TVs are only the beginning"}}</h3><p>{{.T "The first three are for Android TV and Google TV: one reads the hardware and the system, one clears out apps, and one brings a home screen without ads. Other screens will follow."}}</p></div>
       <div><h3>{{.T "Write one, or suggest one"}}</h3><p>{{.Link "Add-ons are open to everyone, for any platform. [Write your own], or [tell us what your screen could use]." "blob/main/sdk/PROTOCOL.md" "issues"}}</p></div>
     </div>
 
     <div id="clean" class="clean">
       <p class="example">{{.T "An add-on at work"}}</p>
-      <h2>{{.T "Spring-clean your Google TV with Claude Code"}}</h2>
-      <p class="lead">{{.T "Many TVs come out of the box full of apps you never asked for: stores, demos, trials. They start on their own and fill what little memory there is. Connect the TV, and tell your AI:"}}</p>
+      <h2>{{.T "Spring-clean your Google TV with AI"}}</h2>
+      <p class="lead">{{.T "Many TVs come out of the box full of apps you never asked for: stores, demos, trials. They start on their own and fill what little memory there is. Connect the TV, and tell the AI agent on your PC:"}}</p>
       <blockquote>{{.T "Help me clean up my TV with Orrery."}}</blockquote>
       <ol class="cards steps">
         <li><h3>{{.T "It takes a look around"}}</h3><p>{{.T "How much memory and storage is left, and which apps are installed."}}</p></li>
@@ -117,15 +114,11 @@
         <li><h3>{{.T "It double-checks"}}</h3><p>{{.T "The home screen, the keyboard and streaming must all work before the next round."}}</p></li>
       </ol>
       <picture>
-        <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="{{.Screenshot "phone-addons-light"}}" width="780" height="1430">
-        <source media="(max-width: 600px)" srcset="{{.Screenshot "phone-addons-dark"}}" width="780" height="1430">
-        <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "addons-light"}}">
-        <img class="shot wide" src="{{.Screenshot "addons-dark"}}" width="2000" height="1040" loading="lazy" alt="{{.T "A TV's report with little free memory, and the add-on that clears it out"}}">
+        <source media="(max-width: 600px)" srcset="{{.Screenshot "phone-addons-dark"}}" width="780" height="1778">
+        <img class="shot wide" src="{{.Screenshot "addons-dark"}}" width="2000" height="1234" loading="lazy" alt="{{.T "A TV's report with little free memory, and the add-on that clears it out"}}">
       </picture>
     <picture>
-      <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="{{.Screenshot "phone-approve-light"}}" width="780" height="1240">
       <source media="(max-width: 600px)" srcset="{{.Screenshot "phone-approve-dark"}}" width="780" height="1240">
-      <source media="(prefers-color-scheme: light)" srcset="{{.Screenshot "approve-light"}}">
       <img class="shot" src="{{.Screenshot "approve-dark"}}" width="2000" height="1280" loading="lazy" alt="{{.T "A change that the AI asks for, with exactly what will run and the buttons Approve and Deny"}}">
     </picture>
       <p class="after">{{.T "You end up with the apps you chose and memory to spare. The others are only turned off, not deleted, so any of them can come back."}}</p>
