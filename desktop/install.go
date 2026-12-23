@@ -24,7 +24,6 @@ import (
 	"github.com/connect-orrery/orrery/core/server"
 	"github.com/connect-orrery/orrery/core/setup"
 	"github.com/connect-orrery/orrery/core/state"
-	"github.com/connect-orrery/orrery/desktop/icon"
 )
 
 // Exit codes of the install window, which tell the installer how to go on.
@@ -55,17 +54,7 @@ func runInstall(scale float64, logger *log.Logger, update bool) (int, error) {
 	}
 	defer os.RemoveAll(data)
 	width, height := windowSize(920, 640, scale, workArea())
-	w, err := openWebView(webview2.WebViewOptions{
-		DataPath:  data,
-		AutoFocus: true,
-		WindowOptions: webview2.WindowOptions{
-			Title:  "Orrery",
-			Width:  width,
-			Height: height,
-			Center: true,
-			IconId: icon.Resource,
-		},
-	})
+	w, err := openWebView(data, width, height)
 	if err != nil {
 		return 1, err
 	}
@@ -152,12 +141,8 @@ func otherUser() bool {
 
 // setUpBefore reports whether setup was finished before.
 func setUpBefore() bool {
-	path, err := state.Path()
-	if err != nil {
-		return false
-	}
-	st, err := state.Load(path)
-	return err == nil && st.Engine != nil && len(st.Engine.Token) > 0
+	st, _ := state.Open()
+	return st.Engine != nil && len(st.Engine.Token) > 0
 }
 
 // setUp runs orrery setup, reports its steps and returns the IDs of those left
@@ -206,10 +191,8 @@ func setUp(usage string, replace bool, report func(step string)) ([]string, erro
 // ownerLanguage is the language the owner chose in Orrery before, or that of
 // Windows.
 func ownerLanguage() string {
-	if path, err := state.Path(); err == nil {
-		if st, err := state.Load(path); err == nil && st.Settings.Language != "" && st.Settings.Language != "auto" {
-			return st.Settings.Language
-		}
+	if st, _ := state.Open(); st.Settings.Language != "" && st.Settings.Language != "auto" {
+		return st.Settings.Language
 	}
 	return systemLanguage()
 }

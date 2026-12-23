@@ -231,8 +231,6 @@ func TestPairAPhone(t *testing.T) {
 	}
 }
 
-// TestPairWhileThePanelRefreshes has the panel list devices while one is
-// pairing, which shows it before its type is known.
 // TestPairFromThePhone adds a TV in another home. Its owner is there too, with
 // only a phone.
 func TestPairFromThePhone(t *testing.T) {
@@ -257,6 +255,8 @@ func TestPairFromThePhone(t *testing.T) {
 	}
 }
 
+// TestPairWhileThePanelRefreshes has the panel list devices while one is
+// pairing, which shows it before its type is known.
 func TestPairWhileThePanelRefreshes(t *testing.T) {
 	s, _ := newDeviceServer(t)
 	stop, done := make(chan struct{}), make(chan struct{})
@@ -470,7 +470,7 @@ func TestDiagnosisOfAnotherDevice(t *testing.T) {
 		w := httptest.NewRecorder()
 		r := httptest.NewRequest("GET", "/v1/devices/"+client+"/diagnosis", nil)
 		r.SetPathValue("id", client)
-		s.getDiagnosis(w, r)
+		answer(s.getDiagnosis)(w, r)
 		var d StreamDiagnosis
 		if err := json.Unmarshal(w.Body.Bytes(), &d); err != nil || w.Code != http.StatusOK {
 			t.Fatalf("%s: %d %s", client, w.Code, w.Body)
