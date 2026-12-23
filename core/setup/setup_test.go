@@ -193,7 +193,12 @@ func TestSetupAndUninstall(t *testing.T) {
 	}
 	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, slow: 3, busy: 2}
 
+	var starting atomic.Bool // the engine does not answer devices the next time
 	gamestream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if starting.CompareAndSwap(true, false) {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		m.answered.Store(true)
 		fmt.Fprint(w, `<root status_code="200"><hostname>PC</hostname><state>SUNSHINE_SERVER_FREE</state></root>`)
 	}))
@@ -202,6 +207,14 @@ func TestSetupAndUninstall(t *testing.T) {
 
 	var blocked []string
 	admin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/clients/list" {
+			if starting.Load() {
+				fmt.Fprint(w, `{"named_certs":[]}`)
+				return
+			}
+			fmt.Fprint(w, `{"named_certs":[{"uuid":"tv"},{"uuid":"guest"}]}`)
+			return
+		}
 		if r.URL.Path == "/api/clients/update" && r.Header.Get("Authorization") == "Bearer scoped-token" {
 			var change struct {
 				UUID    string
@@ -308,10 +321,11 @@ func TestSetupAndUninstall(t *testing.T) {
 	m.autostart = true
 	h, _ = observe(ctx)
 	sunday := time.Now().Add(24 * time.Hour)
-	h.State.Devices = []state.Device{{ID: "tv", Name: "TV"}, {ID: "guest", Name: "Guest", Until: &sunday}}
+	h.State.Devices = []state.Device{{ID: "tv", Name: "TV"}, {ID: "guest", Name: "Guest", Until: &sunday}, {ID: "removed", Name: "Removed", Until: &sunday}}
 	if err := state.Save(h.StatePath, h.State); err != nil {
 		t.Fatal(err)
 	}
+	starting.Store(true)
 	if _, err := Execute(ctx, &Run{Sys: m}, observe, UninstallPlan, Options{}); err != nil {
 		t.Fatalf("uninstall: %v", err)
 	}
