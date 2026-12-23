@@ -29,6 +29,7 @@ var Links = map[string]string{
 	// always answer. A workflow checks every week that it is still the right file.
 	"moonlight-mirror": "https://mirror.nju.edu.cn/fdroid/repo/com.limelight_315.apk",
 	"tailscale-apk":    "https://pkgs.tailscale.com/stable/tailscale-android-universal-latest.apk",
+	"amneziawg":        "https://apps.apple.com/app/id6478942365",
 	"apple-account":    "https://support.apple.com/108647",
 	"tailscale-dns":    tailnet.DNSSettingsURL,
 	"tailscale-share":  tailnet.MachinesURL,
@@ -41,6 +42,9 @@ var Links = map[string]string{
 // network is one that this PC is on.
 type network struct {
 	Address netip.Addr
+	// V6 is the address there that the whole internet knows and that lasts, if
+	// there is one.
+	V6 netip.Addr
 	// Tunnel means that it is neither a cable nor Wi-Fi, such as a VPN.
 	Tunnel bool
 	// Router means that it leads to other networks. Those between this PC and
@@ -75,6 +79,18 @@ func homeAddress(nets []network) string {
 	return ""
 }
 
+// homeAddresses are those that others can reach this PC at, without a VPN. The
+// first is missing if it is not connected.
+func homeAddresses(nets []network) (v4, v6 netip.Addr) {
+	home := network{Metric: math.MaxUint32}
+	for _, n := range nets {
+		if !n.Tunnel && n.Router && n.Metric < home.Metric {
+			home = n
+		}
+	}
+	return home.Address, home.V6
+}
+
 // phoneAddress is what a phone away from home enters in Moonlight, or empty if
 // the engine does not listen on IPv6. Mobile networks that only have IPv6 make
 // Moonlight on an iPhone send its stream to the wrong place when it is given an
@@ -105,7 +121,7 @@ func (s *Server) getGuide(*http.Request) (any, error) {
 	}
 	codes := map[string][]string{}
 	for _, k := range []string{"tailscale", "moonlight-android", "moonlight-iphone", "moonlight-apk", "moonlight-mirror",
-		"tailscale-android", "tailscale-iphone", "tailscale-apk", "panel", "address"} {
+		"tailscale-android", "tailscale-iphone", "tailscale-apk", "amneziawg", "panel", "address"} {
 		if code, err := qr.Encode(links[k]); err == nil && links[k] != "" {
 			codes[k] = code.Rows()
 		}
