@@ -34,7 +34,7 @@ type fakeMachine struct {
 	dir                string
 	elevated           bool
 	tailscaleInstalled bool
-	noWinget           bool
+	noTailscale        bool
 	password           string
 	calls              []string
 	gamestreamPort     int
@@ -63,6 +63,11 @@ func (m *fakeMachine) SetHidden(path string, on bool) error {
 	return nil
 }
 
+func (m *fakeMachine) RemoveTailscale(context.Context) error {
+	m.tailscaleInstalled = false
+	return nil
+}
+
 func (m *fakeMachine) engineLink() string { return filepath.Join(m.dir, "Vibepollo.lnk") }
 
 func (m *fakeMachine) LeavePath(dirs ...string) error {
@@ -81,9 +86,9 @@ func (m *fakeMachine) Elevated() bool { return m.elevated }
 func (m *fakeMachine) Exec(_ context.Context, name string, args ...string) error {
 	m.calls = append(m.calls, filepath.Base(name)+" "+strings.Join(args, " "))
 	switch {
-	case name == "winget" && m.noWinget:
-		return errors.New("winget: executable file not found")
-	case name == "winget":
+	case name == tailnet.BuiltIn() && m.noTailscale:
+		return errors.New("tailscaled.exe: executable file not found")
+	case name == tailnet.BuiltIn():
 		m.tailscaleInstalled = true
 	case strings.HasPrefix(filepath.Base(name), "engine-") && m.busy > 0:
 		m.busy--
@@ -139,7 +144,7 @@ func (m *fakeMachine) observe(adminPort int) func(context.Context) (Host, error)
 			}
 		}
 		h := Host{
-			Tailnet:       tailnet.Status{Installed: m.tailscaleInstalled},
+			Tailnet:       tailnet.Status{Installed: m.tailscaleInstalled, BuiltIn: m.tailscaleInstalled},
 			AdminPort:     adminPort,
 			Exe:           `C:\Program Files\Orrery\orrery.exe`,
 			StatePath:     filepath.Join(m.dir, "state.json"),
@@ -380,6 +385,32 @@ func serveInstaller(t *testing.T) {
 	downloadClient = files.Client()
 }
 
+// TestEngineFromOrrerySetup installs the engine without a network, and does not
+// trust a file that is not the engine.
+func TestEngineFromOrrerySetup(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("the engine's installer only runs on Windows")
+	}
+	serveInstaller(t)
+	file := filepath.Join(t.TempDir(), "engine-brought.exe")
+	defer func(was func() string) { brought = was }(brought)
+	brought = func() string { return file }
+	for content, want := range map[string]error{"fake installer": update.ErrRestart, "something else": update.ErrOffline} {
+		if err := os.WriteFile(file, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		offline := EngineRelease
+		offline.URL = "https://127.0.0.1:1/setup.exe"
+		m := &fakeMachine{t: t, dir: t.TempDir()}
+		if err := installEngine(t.Context(), m, offline, "", func() bool { return false }); err != want {
+			t.Errorf("%s: got %v, want %v", content, err, want)
+		}
+		if used := fileExists(file); used != (want == update.ErrOffline) {
+			t.Errorf("%s: the file is there: %t", content, used)
+		}
+	}
+}
+
 // TestReplaceEngine puts Vibepollo into the folder of an engine that Orrery
 // cannot work with, which is where the paired devices are.
 func TestReplaceEngine(t *testing.T) {
@@ -570,8 +601,26 @@ func TestSetupNeedsElevation(t *testing.T) {
 	}
 }
 
+// TestUninstallTailscale takes only the Tailscale that Orrery brought.
+func TestUninstallTailscale(t *testing.T) {
+	for _, builtIn := range []bool{true, false} {
+		m := &fakeMachine{t: t, tailscaleInstalled: true}
+		r := &Run{Sys: m}
+		for _, s := range UninstallPlan(Host{Tailnet: tailnet.Status{Installed: true, BuiltIn: builtIn}}, r) {
+			if s.ID == "tailscale.remove" && !s.Done {
+				if err := s.apply(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		if m.tailscaleInstalled == builtIn {
+			t.Errorf("built in: %t, still there: %t", builtIn, m.tailscaleInstalled)
+		}
+	}
+}
+
 func TestSetupGoesOnWithoutTailscale(t *testing.T) {
-	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, noWinget: true}
+	m := &fakeMachine{t: t, dir: t.TempDir(), elevated: true, noTailscale: true}
 	var begun []string
 	var manual []string
 	run := &Run{Sys: m, Usage: state.UsageAnywhere}

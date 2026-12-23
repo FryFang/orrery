@@ -104,9 +104,9 @@ addresses and paths are left out: only values from a fixed list are filled in.
 
 ## Supply chain
 
-- Vibepollo is downloaded from its GitHub releases and installed only if its
-  SHA-256 matches the one built into Orrery or the one in a signed list of newer
-  versions.
+- OrrerySetup brings the installer of Vibepollo from its GitHub releases, or
+  Orrery downloads it from there. It is installed only if its SHA-256 matches the
+  one built into Orrery or the one in a signed list of newer versions.
 - GitHub Actions tests new versions of Vibepollo with Orrery and adds those that
   pass to that list. The test fails if a permission has changed its meaning. A
   version reaches everyone a week after its release. The list has a key of its
@@ -114,14 +114,18 @@ addresses and paths are left out: only values from a fixed list are filled in.
   look for malicious code.
 - Downloads go through the proxy that Windows is set to, if there is one. The same
   checks apply to what comes out of it.
-- Tailscale is installed with winget, at the owner's request.
+- OrrerySetup brings a Tailscale for PCs that have none. It is built from
+  Tailscale's published source code at a version that is pinned with its checksum,
+  without the parts that Orrery does not use, such as file sharing, remote shells
+  and updating itself. It runs only after the owner has turned it on, and updates
+  come with Orrery. A Tailscale that the owner installed is used as it is.
 - Releases are built by GitHub Actions from the tagged source, with build
   provenance.
 - Orrery installs an update only when its owner asks for it, and only if it is
   signed with the release key or its spare. The public halves of both are built
   into Orrery.
-- Every day GitHub Actions looks for known vulnerabilities in Go and in the
-  dependencies that the latest release can reach. A version without them is
+- Every day GitHub Actions looks for known vulnerabilities in Go, in the
+  dependencies and in Tailscale that the latest release can reach. A version without them is
   tested and released without waiting for a person.
 
 ### Verify a download

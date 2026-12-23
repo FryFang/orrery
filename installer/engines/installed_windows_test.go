@@ -19,6 +19,7 @@ import (
 	"github.com/connect-orrery/orrery/core/engine"
 	"github.com/connect-orrery/orrery/core/server"
 	"github.com/connect-orrery/orrery/core/state"
+	"github.com/connect-orrery/orrery/core/tailnet"
 	"github.com/connect-orrery/orrery/core/update"
 )
 
@@ -80,6 +81,9 @@ type installation struct {
 func (p *installation) install(ctx context.Context) error {
 	if err := p.runInstaller(ctx); err != nil {
 		return err
+	}
+	if _, err := os.Stat(filepath.Join(p.folder, "VibepolloSetup.exe")); err == nil {
+		return errors.New("the engine that the installer brought was not used, or left behind")
 	}
 	out, err := exec.CommandContext(ctx, p.program, "version").Output()
 	p.version = strings.TrimSpace(strings.TrimPrefix(string(out), "orrery "))
@@ -423,12 +427,31 @@ func (p *installation) uninstall(ctx context.Context, args ...string) error {
 const removeEngine = "/engine=remove"
 
 // again removes an installation that no other version was part of, this time with
-// the engine. Windows keeps one list of what to remove, to which each installer
-// adds.
+// the engine and with the Tailscale that Orrery brings. Windows keeps one list of
+// what to remove, to which each installer adds.
 func (p *installation) again(ctx context.Context) error {
 	delete(p.devices, "guest pc") // which is locked out now
 	if err := p.install(ctx); err != nil {
 		return err
 	}
-	return p.uninstall(ctx, removeEngine)
+	if err := orrery(ctx, p.program, "tailscale", "--yes"); err != nil {
+		return err
+	}
+	if err := within(time.Minute, func() error {
+		out, err := exec.CommandContext(ctx, p.program, "status", "--json").Output()
+		if err != nil || !regexp.MustCompile(`"builtIn": ?true[^}]*"backendState": ?"NeedsLogin"`).Match(out) {
+			return fmt.Errorf("the built-in Tailscale does not wait for its owner to sign in: %w\n%s", err, out)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if err := p.uninstall(ctx, removeEngine); err != nil {
+		return err
+	}
+	_, err := os.Stat(filepath.Join(os.Getenv("ProgramData"), tailnet.Service))
+	if !errors.Is(err, os.ErrNotExist) || exists("sc", "query", tailnet.Service) || exists("netsh", "advfirewall", "firewall", "show", "rule", "name=Tailscale-Process") {
+		return fmt.Errorf("something of Tailscale is still there: %v", err)
+	}
+	return nil
 }
