@@ -182,9 +182,9 @@ function steps(items) {
 }
 
 // copyBox shows text with a button that copies it.
-function copyBox(text) {
-  const pre = el("pre", "exact", text);
-  const b = button("Copy", "", "copy " + text.length, async () => {
+function copyBox(text, cls = "", label = "Copy") {
+  const pre = el("pre", "exact " + cls, text);
+  const b = button(label, "", "copy " + text.length, async () => {
     if (!onHost && navigator.clipboard && await navigator.clipboard.writeText(text).then(() => true, () => false)) {
       b.textContent = t("Copied");
       return;
@@ -325,6 +325,7 @@ async function load() {
     }
   }
   if (before !== JSON.stringify([status, devices, deviceError, addons, offline])) draw();
+  offerHelp();
   if (status && !offline && !looked) loadStatusPage();
 }
 
@@ -449,6 +450,7 @@ function home() {
   if (status.paused) out.push(pausedCard(status.paused));
   out.push(...(devices || []).filter(d => d.line && d.line.changed).map(d => el("div", "card notice", row(fill("{name} needs a new code", { name: d.name }),
     t("Your home has a new internet address. AmneziaWG on the phone still looks for the old one."), awayButton("", d.type, d)))));
+  if (status.engine && !status.locked) out.push(...detours().map(helpCard));
   out.push(controlRow());
   out.push(...(addons.waiting || []).map(approvalCard));
   // A stopped engine is explained above.
@@ -689,6 +691,7 @@ const connection = r => t("Connection: ") + t(r.relay ? "over a Tailscale server
 // openDiagnosis looks for what slows down a device's stream.
 function openDiagnosis(d) {
   let found = null, error = "";
+  const now = () => (devices || []).find(x => x.id === d.id) || d;
   const look = async () => {
     found = null;
     error = "";
@@ -716,10 +719,146 @@ function openDiagnosis(d) {
         el("span", "tick" + (c.level === "ok" ? c.id === "stream.device" ? " unknown" : "" : " bad"), c.level !== "ok" ? "!" : c.id === "stream.device" ? "?" : "✓"),
         el("div", "", el("div", "name", t(partNames[c.id])), el("div", "", fill(c.summaryText, c.args || {})),
           c.fixText ? el("div", "sub", fill(c.fixText, c.args || {})) : null)))),
-      again(),
+      s.route && s.route.relay && now().detour ? el("div", "foot", again(), button("Show me how", "", "help", () => openHelp(now()))) : again(),
     ];
   });
   look();
+}
+
+/* Help for a device that has no direct connection */
+
+// offered says that the owner has seen the help with what a device lacks now.
+const offered = d => !!d.help && d.help.detour === d.detour.why;
+
+// detours are the devices to show help for. What is missing at home is the same
+// for all of them, so one is enough.
+const detours = () => (devices || []).filter(d => d.detour && !(offered(d) && d.help.hidden))
+  .filter((d, i, all) => d.detour.why !== "home" || all.findIndex(x => x.detour.why === "home") === i);
+
+// answerHelp saves that the owner was offered help, and whether to hide it.
+const answerHelp = (d, hidden) => Promise.all(devices.filter(x => x.detour && x.detour.why === d.detour.why && (x.id === d.id || x.detour.why === "home"))
+  .map(x => post("/v1/devices/" + encodeURIComponent(x.id) + "/help", { detour: x.detour.why, hidden })));
+
+// offerHelp opens the help by itself, once. A phone with a key only gets the card,
+// because its way may just take a moment to open after the PC started.
+function offerHelp() {
+  if (sheet || offline || place.page !== "home" || !status || !status.engine || status.locked) return;
+  const d = detours().find(d => !offered(d) && !d.line);
+  if (!d) return;
+  openHelp(d);
+  answerHelp(d, false).catch(() => {});
+}
+
+// noAddress is what a phone with a key lacks.
+const noAddress = say("To let a phone in from outside, your home needs a public address. This PC has no public IPv6 address, and the router reported no public IPv4 address.");
+
+const helpCard = d => el("div", "card notice", wide(row(
+  fill(d.line ? say("{name} cannot get in from outside right now") : say("{name} went over a relay last time, which is slower"), { name: d.name }),
+  t(d.line ? noAddress : d.detour.why === "home" ? homeNow().off ? say("IPv6 is turned off on this PC.") : say("The network at home gave this PC no public IPv6 address.")
+    : d.detour.v6 === false ? say("The network it was on has no IPv6.") : say("The network it was on most likely blocks direct connections.")),
+  button("Not now", "quiet", "no help " + d.id, () => tried(answerHelp(d, true)).then(load)), button("Show me how", "", "help " + d.id, () => openHelp(d)))));
+
+const noWay = say("your internet connection does not let anyone reach this PC from outside. Use Tailscale instead, which works everywhere");
+
+// homeNow is what this PC knows about its own network, and lineWay how phones with
+// a key of their own reach it.
+const homeNow = () => status.home || {};
+const lineWay = () => (status.line || {}).way || {};
+
+// openHelp leads through what a device lacks for a direct connection, one thing on
+// each page. why is "home" without IPv6 there, "router" if that lets a phone's key
+// not through, and "there" for the network that the device is on. A dialog that was
+// open comes back afterwards, with instead as its way without all this.
+function openHelp(d, why = d.detour.why, instead) {
+  const before = sheet, router = why === "router", what = router ? "UPnP" : "IPv6", keyed = !!d.line || !!instead, name = { name: d.name };
+  const v6 = (d.detour || {}).v6; // undefined if nobody knows
+  const now = () => (devices || []).find(x => x.id === d.id) || d;
+  const inside = () => !!(now().line || {}).seen;
+  const fixed = () => router ? lineWay().open || inside() : why === "home" && homeNow().v6;
+  const leave = () => {
+    if (!before) return closeSheet();
+    if (line.error) line = {};
+    openSheet(before.title, before.build);
+  };
+  const turn = next => () => {
+    at = next;
+    arrive("#sheet");
+    document.getElementById("sheet-body").scrollTop = 0;
+  };
+  const other = instead && button("Use Tailscale instead", "quiet", "use tailscale", () => { leave(); instead(); });
+  const part = (level, name, sub) => el("div", "part", el("span", "tick" + level, { "": "✓", " bad": "!", " unknown": "?" }[level]),
+    el("div", "", el("div", "name", name), el("div", "sub", t(sub))));
+  const parts = () => el("div", "card parts",
+    off ? part(" bad", t("This PC"), say("IPv6 is turned off in Windows")) : part("", t("This PC"), say("IPv6 is on in Windows")),
+    keyed ? null : v6 ? part("", d.name, say("It had a public IPv6 address"))
+      : v6 === false ? part(" bad", d.name, say("The network it was on gave it no public IPv6 address")) : part(" unknown", d.name, say("Not known if it had a public IPv6 address")),
+    homeNow().v6 ? part("", t("Home network"), say("It gave this PC a public IPv6 address"))
+      : off ? part(" unknown", t("Home network"), say("Known once IPv6 is on in Windows")) : part(" bad", t("Home network"), say("It gave this PC no public IPv6 address")));
+  const watching = text => el("div", "watching", el("i", "spin"), el("span", "sub", t(text)));
+  const watch = () => watching(router ? say("Checking. The next page opens once the router lets the phone in.")
+    : off ? say("Checking. The next page opens once IPv6 is on in Windows.") : say("Checking. The next page opens once this PC has a public IPv6 address."));
+  const askAI = () => button("Can’t find it? Ask an AI", "quiet", "help ai", turn("ai"));
+  const text = () => router ? fill("I want to connect to my PC at home with AmneziaWG when I am out, but the router blocks it. First ask me for the models of my router and my modem, then guide me to let UDP port {port} ({family}) through to this PC, and nothing else.", { port: lineWay().port, family: lineWay().v6 ? "IPv6" : "IPv4" })
+    : t(off ? say("IPv6 is turned off for the network connection that my Windows PC uses. Please guide me to turn it on.")
+      : say("I want to connect directly to my PC at home over IPv6 when I am out, but the router gives the PC no public IPv6 address. First ask me for the models of my router and my modem, then guide me to turn on IPv6. It is done once the PC has an IPv6 address that starts with 2. If my provider has no IPv6, check with me whether I can get a public IPv4 address and turn on UPnP."));
+  const pages = {
+    start: () => [keyed ? fill("{name} cannot get in from outside right now", name) : t("The connection went over a relay"),
+      keyed ? t(noAddress) : fill("{name} and this PC could not connect directly. The data went over a Tailscale relay server, which is slower. A direct connection over IPv6 needs three things:", name),
+      [parts()], button("Not now", "quiet", "help later", leave), button("Show me how", "", "help next", turn("switch"))],
+    switch: () => off && !router ? [t("Turn on IPv6 in Windows"), t("It is turned off for the network connection that this PC uses."), [steps([
+      [t("On this PC, press Windows + R, type “ncpa.cpl” and press Enter."), []],
+      [t("Right-click the network that you use and choose “Properties”."), []],
+      [t("Tick the entry with “TCP/IPv6” in its name and choose “OK”."), []]]), watch()], askAI()]
+      : [fill("Turn on {what} in the router", { what }), t(router ? say("The router blocks connections from outside. With UPnP, Orrery can ask it to open only the one port that the phone needs.")
+        : say("Without it, the router gives this PC no public IPv6 address.")), [steps([
+        [t(onHost ? say("Go to the router’s settings.") : say("Connect to the Wi-Fi at home, then go to the router’s settings.")),
+          [routerButton(), el("p", "sub", t("If it asks for a password, try the one of your Wi-Fi first. Or look at the label under the router."))]],
+        [fill("Find “{what}”, turn it on and save.", { what }), []]]), watch()], askAI()],
+    ai: () => [t("Ask an AI"), t(off && !router ? say("Send this text to the AI you like to use. It tells you step by step what to press.")
+      : say("Send this text to the AI you like to use. It asks for the model of your router and then tells you step by step what to press.")), [
+      copyBox(text() + gap + t("Tell me one step at a time. I will send you screenshots, so remind me to cover passwords. Never let me turn off a firewall or turn on DMZ."), "words", say("Copy this text")),
+      router ? watching(say("Then turn off Wi-Fi on the phone and turn on AmneziaWG. The next page appears once the phone gets through.")) : watch()],
+      router ? other : off ? null : button("Still no IPv6? Ask your provider", "quiet", "help call", turn("call"))],
+    call: () => [t("Ask your provider for IPv6"), t("Some providers only turn on IPv6 when you ask. Call yours and read this out:"), [
+      inMainlandChina ? el("p", "name", t("China Telecom 10000 · China Unicom 10010 · China Mobile 10086")) : null,
+      el("p", "exact words", t("Hello, my internet at home has no IPv6. Please turn it on for me.")), watch(),
+      el("p", "sub", t(keyed ? say("Without IPv6, the phone only gets in at home.")
+        : say("Without IPv6, everything still works, but over the relay. On a slow network, Orrery lowers the quality by itself, so that the picture keeps moving.")))],
+      other || button("Leave it for now", "quiet", "help later", leave)],
+    fixed: () => [t(router ? say("The router lets the phone in") : say("IPv6 is on")),
+      inside() ? t("The phone got through. It now works away from home, too.") : router ? t("You can go on with the phone now.")
+        : keyed ? t("This PC has a public IPv6 address now. You can go on with the phone.")
+        : fill(v6 ? say("{name} and this PC both have public IPv6 addresses now. Next time you are out, they connect directly, without the relay.")
+          : say("This PC has a public IPv6 address now. {name} connects directly once the network it is on has IPv6, too. Mobile data usually has it."), name),
+      router ? [] : [parts()], el("span"), button("Done", "", "help done", leave)],
+    there: () => [t("Try another network"), fill(v6 ? say("This PC and {name} both had public IPv6 addresses, but the data still went over a Tailscale relay server, which is slower. Most likely the network that {name} was on blocks UDP, which a direct connection needs.")
+      : v6 === false ? say("This PC has a public IPv6 address, but the network that {name} was on has no IPv6. So the data went over a Tailscale relay server, which is slower.")
+      : say("This PC has a public IPv6 address. Most likely the network that {name} was on has no IPv6 or blocks UDP. So the data went over a Tailscale relay server, which is slower."), name), [el("div", "card",
+      ...(d.type === "phone" ? [row(t("On Wi-Fi"), t("Turn off Wi-Fi on the phone and connect again with mobile data.")), row(t("On mobile data"), t("Connect again over another Wi-Fi."))]
+        : [v6 ? null : row(t("Your own router there"), t("Turn on IPv6 in its settings.")), row(t("A network of someone else"), t("Try it with the hotspot of a phone."))]))],
+      el("span"), button("Got it", "", "help done", () => { leave(); tried(answerHelp(d, true)).then(load); })],
+  };
+  // Without UPnP for IPv6, which few routers have, only a rule in the router helps.
+  let at = why === "there" ? "there" : router && lineWay().v6 ? "ai" : before ? "switch" : "start";
+  let off = !!homeNow().off;
+  openSheet(keyed ? t("Use it away from home") : fill("Connect {name} directly", name), () => {
+    if (off !== !!homeNow().off) { // the next switch is another one
+      off = !off;
+      if (at === "ai" && !router) at = "switch";
+    }
+    if (at !== "fixed" && fixed()) {
+      at = "fixed";
+      setTimeout(turn(at));
+    }
+    const [title, lead, body, ...foot] = pages[at]();
+    return [el("div", "wizard", el("h1", "", title), el("p", "lead", lead), el("div", "stack gap", ...body), el("div", "foot", ...foot.filter(Boolean)))];
+  });
+}
+
+// routerButton opens the router's own page, if Orrery knows where that is.
+function routerButton() {
+  links.router = homeNow().router;
+  return links.router ? outside("router", say("Open the router’s settings"), "") : null;
 }
 
 function screenSection(d) {
@@ -958,7 +1097,8 @@ const guide = {
   attempt: (type, d, next, useTailscale) => d.line && d.line.seen
     ? [t("That’s it"), t("The phone got through. It now works away from home, too."), [el("p", "", t(leaveHome)), lineLimits()], say("Done")]
     : [t("Try it now"), t("Turn off Wi-Fi on the phone and turn on AmneziaWG. A tick appears here once the phone gets through."),
-      [lineLimits(), el("p", "sub", t("No tick after a minute? Then it does not work with your internet connection.")), button("Use Tailscale instead", "quiet", "use tailscale", useTailscale)], say("Done")],
+      [lineLimits(), ...(lineWay().open === false ? [el("p", "sub", t("No tick after a minute? Then the router at home does not let the phone in yet.")), button("Show me how", "quiet", "help", () => openHelp(d, "router", useTailscale))]
+        : [el("p", "sub", t("No tick after a minute? Then it does not work with your internet connection."))]), button("Use Tailscale instead", "quiet", "use tailscale", useTailscale)], say("Done")],
 };
 
 const otherAccount = act => button("I have an Apple account from another region", "quiet", "foreign", act);
@@ -1966,7 +2106,7 @@ function codePage(type, d, next, useTailscale) {
   const { doing, error, code } = line, seen = d.line && d.line.seen && !doing;
   const title = t("Make a code for this phone");
   if (!onHost) return [title, t("Open Orrery on the PC and choose this device there."), [], say("Continue"), false];
-  const make = el("div", "", unless(doing, button(d.line || code ? "Make a new code" : "Make a code", code ? "quiet" : "", "make code", () => makeCode(d))));
+  const make = el("div", "", unless(doing, button(d.line || code ? "Make a new code" : "Make a code", code || error === noWay ? "quiet" : "", "make code", () => makeCode(d))));
   // The code has done its work once the phone got through, and nobody else needs
   // to see it.
   if (code && seen) return [title, t("The phone got through. It now works away from home, too."), [], say("Continue")];
@@ -1975,7 +2115,8 @@ function codePage(type, d, next, useTailscale) {
     el("p", "sub", t("Whoever has this code gets in like this phone, so do not photograph or send it. It is shown only once.")), make], say("Continue")];
   return [title, d.line && !doing && !error ? t("This phone already has a key. A new code replaces it.") : "", [make,
     doing ? el("p", "sub", t("This can take half a minute. If Windows asks for permission, choose Yes."))
-      : error ? el("div", "stack", el("p", "fail", sentence(error)), button("Use Tailscale instead", "quiet", "use tailscale", useTailscale)) : null], say("Continue"), false];
+      : error ? el("div", "stack", ...(error === noWay ? [el("p", "", t(noAddress)), button("Show me how", "", "help", () => openHelp(d, "home", useTailscale))]
+        : [el("p", "fail", sentence(error))]), button("Use Tailscale instead", "quiet", "use tailscale", useTailscale)) : null], say("Continue"), false];
 }
 
 const lineLimits = () => el("p", "sub", t("It works while somebody is signed in to Windows on this PC. If your home gets a new internet address, the phone needs a new code, and Orrery tells you."));
@@ -2136,7 +2277,7 @@ function starLine() {
 }
 
 // outside is a button that opens one of the links in the browser.
-const outside = (key, text) => button(text || "Open", "quiet", "open " + key, () => { if (window.orreryOpen) window.orreryOpen(key); else window.open(links[key], "_blank", "noopener"); });
+const outside = (key, text, cls = "quiet") => button(text || "Open", cls, "open " + key, () => { if (window.orreryOpen) window.orreryOpen(key); else window.open(links[key], "_blank", "noopener"); });
 
 const mobileDataText = () => t(onHost ? say("The streaming engine has to allow it once. Windows asks for permission, and streaming restarts.")
   : say("Open Status in Orrery on the PC and allow it there."));
