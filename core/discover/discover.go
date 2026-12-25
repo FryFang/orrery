@@ -1,6 +1,5 @@
 // Package discover finds Android TVs on the home network by asking for their
 // remote control service over multicast DNS (RFC 6762).
-// Modified for local testing: prefer multicast replies with legacy socket fallback.
 package discover
 
 import (
@@ -36,29 +35,8 @@ func AndroidTVs(ctx context.Context, wait time.Duration) ([]Device, error) {
 	}
 	found := make(chan Device)
 	var sockets []*net.UDPConn
-	var lastErr error
-	joined := make(map[int]bool)
-	for _, home := range homeAddresses() {
-		if joined[home.nic.Index] {
-			continue
-		}
-		// One multicast membership per adapter. Keep the original per-IP
-		// socket if another program or the OS prevents joining on 5353.
-		conn, err := net.ListenMulticastUDP("udp4", home.nic, to)
-		multicast := err == nil
-		if !multicast {
-			conn, err = net.ListenUDP("udp4", &net.UDPAddr{IP: home.ip.AsSlice()})
-			if err != nil {
-				lastErr = err
-				continue
-			}
-		}
-		defer conn.Close()
-		if err := conn.SetDeadline(time.Now().Add(wait)); err != nil {
-			lastErr = err
-			continue
-		}
-		joined[home.nic.Index] = multicast
+	ask := func(conn *net.UDPConn, multicast bool) {
+		conn.SetDeadline(time.Now().Add(wait))
 		query := buildQuery(service, multicast)
 		// Wi-Fi often drops a message that goes to everyone, so ask again.
 		for i := range 3 {
@@ -66,10 +44,24 @@ func AndroidTVs(ctx context.Context, wait time.Duration) ([]Device, error) {
 		}
 		sockets = append(sockets, conn)
 	}
-	if len(sockets) == 0 {
-		if lastErr != nil {
-			return nil, lastErr
+	joined := make(map[int]bool)
+	for _, home := range homeAddresses() {
+		// Binding to one address sends the question out of its network.
+		if conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: home.ip.AsSlice()}); err == nil {
+			defer conn.Close()
+			ask(conn, false)
 		}
+		// Some TVs only answer a question that comes from port 5353.
+		if joined[home.nic.Index] {
+			continue
+		}
+		if conn, err := net.ListenMulticastUDP("udp4", home.nic, to); err == nil {
+			defer conn.Close()
+			joined[home.nic.Index] = true
+			ask(conn, true)
+		}
+	}
+	if len(sockets) == 0 {
 		return nil, errors.New("this PC is not on a home network")
 	}
 	for _, conn := range sockets {
@@ -80,10 +72,6 @@ func AndroidTVs(ctx context.Context, wait time.Duration) ([]Device, error) {
 				if err != nil {
 					found <- Device{}
 					return
-				}
-				// Multicast queries can include known answers. Ignore queries.
-				if n < 12 || buf[2]&0x80 == 0 {
-					continue
 				}
 				addr := from.Addr().Unmap()
 				if name, ok := instanceName(buf[:n], service); ok && addr.IsPrivate() {
@@ -150,9 +138,10 @@ func buildQuery(name string, multicast bool) []byte {
 }
 
 // instanceName returns the name of the first instance of service in a DNS
-// answer, such as "Living room TV".
+// answer, such as "Living room TV". A question from another device can list
+// answers that it already knows, which say nothing about that device.
 func instanceName(msg []byte, service string) (string, bool) {
-	if len(msg) < 12 {
+	if len(msg) < 12 || msg[2]&0x80 == 0 {
 		return "", false
 	}
 	questions := int(binary.BigEndian.Uint16(msg[4:]))

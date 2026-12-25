@@ -1,4 +1,3 @@
-// Modified for local testing: check both mDNS question classes.
 package discover
 
 import (
@@ -39,5 +38,13 @@ func TestReplyMode(t *testing.T) {
 		if len(q) != 46 || binary.BigEndian.Uint16(q[len(q)-2:]) != want {
 			t.Fatalf("multicast=%t: unexpected query %x", multicast, q)
 		}
+	}
+}
+
+func TestQuestionIsNoAnswer(t *testing.T) {
+	msg := answer("Living room TV")
+	msg[2] = 0
+	if name, ok := instanceName(msg, service); ok {
+		t.Fatalf("a question that lists known answers was taken for the TV %q", name)
 	}
 }
