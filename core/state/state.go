@@ -103,6 +103,9 @@ type State struct {
 	// exactly those. The PC is locked until it is nil: an empty list is a lock
 	// whose devices are gone.
 	Locked []string `json:"locked,omitzero"`
+	// LockedAtPC means that the PC was locked by whoever is at it, so that no
+	// phone can unlock it.
+	LockedAtPC bool `json:"lockedAtPC,omitempty"`
 	// Devices are the paired devices, with what the engine does not know
 	// about them.
 	Devices []Device `json:"devices,omitempty"`
@@ -126,6 +129,10 @@ type LineKey struct {
 	Address   netip.Addr `json:"address"`
 	// Outside is where the device looks for this PC.
 	Outside netip.AddrPort `json:"outside,omitzero"`
+	// Page means that the owner lets the device open Orrery's page this way.
+	// Browsers are the hashes of the cookies that the owner confirmed for that.
+	Page     bool     `json:"page,omitempty"`
+	Browsers [][]byte `json:"browsers,omitempty"`
 }
 
 // Device is one of the owner's screens.
@@ -166,6 +173,10 @@ type Help struct {
 
 // Ended reports whether the device's time is up.
 func (d Device) Ended(now time.Time) bool { return d.Until != nil && !now.Before(*d.Until) }
+
+// OpensPage reports whether the device may open Orrery's page with its key. One
+// that is here for a limited time never may.
+func (d Device) OpensPage() bool { return d.Line != nil && d.Line.Page && d.Until == nil }
 
 // Limit is what a device gets for a while because of its network.
 type Limit struct {

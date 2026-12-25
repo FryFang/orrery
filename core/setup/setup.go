@@ -64,6 +64,14 @@ const (
 // outside. Nothing else is let in by it.
 const lineRule = "Orrery: phones with a key, without Tailscale"
 
+// tailnetRule lets devices on the tailnet reach streaming and Orrery's page. While
+// it is there, the built-in Tailscale does not add tailscaleRule, which lets them
+// reach every program on this PC (installer/tailscale/own-rules.patch).
+const (
+	tailnetRule   = "Orrery: streaming and Orrery through Tailscale"
+	tailscaleRule = "Tailscale-In"
+)
+
 // AdminUser is the engine admin account setup creates for Orrery.
 const AdminUser = "orrery"
 
@@ -99,8 +107,8 @@ type Host struct {
 	EngineLinkHidden bool
 	// FirewallRule reports whether firewallRule exists.
 	FirewallRule bool
-	// LineRule does the same for lineRule.
-	LineRule bool
+	// LineRule does the same for lineRule, and TailnetRule for tailnetRule.
+	LineRule, TailnetRule bool
 	// Unattended reports whether the owner's phone may start jobs that need
 	// administrator rights, and UnattendedComplete whether each has its task.
 	Unattended, UnattendedComplete bool
@@ -129,6 +137,7 @@ func Observe(ctx context.Context, sys System) (Host, error) {
 		h.EngineLink, h.EngineLinkHidden = link, isHidden(link)
 	}
 	h.FirewallRule, h.LineRule = hasRule(ctx, sys, firewallRule), hasRule(ctx, sys, lineRule)
+	h.TailnetRule = hasRule(ctx, sys, tailnetRule)
 	h.Unattended = update.UnattendedAllowed()
 	h.UnattendedComplete = h.Unattended && update.UnattendedComplete()
 	if h.Exe, err = os.Executable(); err != nil {
@@ -200,6 +209,8 @@ type Run struct {
 	newAccount bool
 	// noTailscale means Tailscale could not be installed.
 	noTailscale bool
+	// tailnetRuleFailed means that Windows' firewall did not take tailnetRule.
+	tailnetRuleFailed bool
 	// tailscaleRemoved means that this run took the built-in one away.
 	tailscaleRemoved bool
 	// windowsRestart means the engine's drivers need Windows to restart.
@@ -450,7 +461,7 @@ func SetupPlan(h Host, r *Run) []Step {
 	if usage == state.UsageAnywhere {
 		steps = append(steps, mobileDataStep(h, r))
 	}
-	steps = append(steps, Step{
+	steps = append(steps, tailnetStep(h, r), Step{
 		ID: "engine.hook", Title: "Report streaming sessions to Orrery",
 		Done:     hasHook(h.Config.Text, h.Exe),
 		Detail:   fmt.Sprintf("Adds %s hook to the engine's global_prep_cmd; other entries are kept.", h.Exe),
@@ -574,6 +585,62 @@ func mobileDataStep(h Host, r *Run) Step {
 	}
 }
 
+// tailnetStep replaces the rule of the built-in Tailscale, which lets its devices
+// reach everything, with tailnetRule. Whatever else the owner lets through Windows'
+// firewall stays open to them. A Tailscale that the owner installed keeps its own
+// rule.
+func tailnetStep(h Host, r *Run) Step {
+	step := Step{
+		ID: "tailnet.ports", Title: "Let devices away from home reach streaming and Orrery",
+		Done:     !h.Tailnet.Installed || h.TailnetRule == h.Tailnet.BuiltIn,
+		Manual:   r.tailnetRuleFailed, // everything works without it
+		Detail:   "Adds a firewall rule for Tailscale. These devices reach another program on this PC only if you let it through Windows' firewall.",
+		elevated: true,
+		apply: func(ctx context.Context) error {
+			remove := func(rule string) error {
+				return r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "delete", "rule", "name="+rule)
+			}
+			if !h.Tailnet.BuiltIn {
+				r.tailnetRuleFailed = remove(tailnetRule) != nil
+				return nil
+			}
+			if err := r.Sys.Exec(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", tailnetScript(h.Config.Port())); err != nil {
+				remove(tailnetRule) // it may have come half way
+				r.tailnetRuleFailed = true
+				return nil
+			}
+			remove(tailscaleRule) // it is only there if somebody is signed in
+			return nil
+		},
+	}
+	if r.tailnetRuleFailed {
+		step.Detail = "Windows' firewall did not take the change. Streaming works as before."
+	} else if !h.Tailnet.BuiltIn {
+		step.Title, step.Detail = "Remove the firewall rule for devices away from home", "The Tailscale on this PC is now one that you installed yourself. It has a rule of its own."
+	}
+	return step
+}
+
+// tailnetScript makes tailnetRule for an engine whose own port is port. It also
+// lets devices ping this PC. The rule is for Tailscale's network adapter and not
+// for its addresses, because internet providers and other VPNs use the same range.
+// The adapter appears a moment after Tailscale has started. Without it, the rule
+// would be for every network. netsh knows no rules for one adapter.
+func tailnetScript(port int) string {
+	tcp, udp := line.EnginePorts(port)
+	list := func(ports []uint16) string {
+		return strings.Trim(strings.ReplaceAll(fmt.Sprint(ports), " ", ","), "[]")
+	}
+	for _, p := range append([]int{tailnet.RedirectPort}, tailnet.PanelPorts...) {
+		tcp = append(tcp, uint16(p))
+	}
+	script := "$ErrorActionPreference = 'Stop'; for ($i = 0; $i -lt 10; $i++) { $card = Get-NetAdapter | Where-Object InterfaceGuid -eq '" + tailnet.AdapterGUID + "'; if ($card) { break }; Start-Sleep 1 }; if (!$card) { throw 'no adapter' }"
+	for _, open := range []string{"TCP -LocalPort " + list(tcp), "UDP -LocalPort " + list(udp), "ICMPv4 -IcmpType 8", "ICMPv6 -IcmpType 128"} {
+		script += fmt.Sprintf("; New-NetFirewallRule -DisplayName '%s' -Direction Inbound -Action Allow -InterfaceAlias $card.Name -Protocol %s | Out-Null", tailnetRule, open)
+	}
+	return script
+}
+
 // restartStep makes the engine read its settings again.
 func restartStep(h Host, r *Run) Step {
 	return Step{
@@ -599,11 +666,11 @@ func MobileDataPlan(h Host, r *Run) []Step {
 	return []Step{mobileDataStep(h, r), restartStep(h, r)}
 }
 
-// TailscalePlan lists only the step that turns the built-in Tailscale on. It
-// leaves Orrery's own state alone, like MobileDataPlan.
+// TailscalePlan lists only the steps that turn the built-in Tailscale on. They
+// leave Orrery's own state alone, like MobileDataPlan.
 func TailscalePlan(h Host, r *Run) []Step {
 	r.Usage = state.UsageAnywhere
-	return tailscaleSteps(h, r)[:1]
+	return []Step{tailscaleSteps(h, r)[0], tailnetStep(h, r)}
 }
 
 // LinePlan lists only the step that lets phones without Tailscale through
@@ -804,6 +871,12 @@ func UninstallPlan(h Host, r *Run) []Step {
 			r.tailscaleRemoved = true
 			r.Sys.RemoveTailscale(ctx)
 			return nil
+		},
+	}, Step{
+		ID: "tailnet.ports", Title: "Remove the firewall rule for devices away from home",
+		Done: !h.TailnetRule, elevated: true,
+		apply: func(ctx context.Context) error {
+			return r.Sys.Exec(ctx, "netsh", "advfirewall", "firewall", "delete", "rule", "name="+tailnetRule)
 		},
 	})
 	if h.StartMenuLink != "" && fileExists(h.StartMenuLink) {

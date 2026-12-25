@@ -21,7 +21,17 @@ version.
 | The way in for phones without Tailscale | The internet, for phones with a key, and only while there is one. It is closed until the owner gives a phone its key. |
 
 Away from home, devices connect through Tailscale, which needs no open port on
-the router.
+the router. They come in through a network adapter of its own.
+
+- With the Tailscale that comes with Orrery, setup opens streaming and Orrery's
+  page on that adapter. Everything else is up to Windows' firewall, like on the
+  home network: a program that the owner let through it, a shared folder or remote
+  desktop also works away from home, and the rest is closed.
+- Tailscale itself would open every program on the PC to the owner's devices. It
+  still does if Windows' firewall does not take Orrery's rule, and if the owner
+  installed Tailscale on their own. Its
+  [access controls](https://tailscale.com/docs/features/access-control) can limit
+  that.
 
 ## Phones without Tailscale
 
@@ -38,7 +48,8 @@ phone its key at the PC.
   encrypted for the Windows user.
 - A phone reaches the six ports that Moonlight needs and nothing else: not the
   engine's settings page, the rest of the PC, the home network or another phone.
-  To stream, it also has to be paired like every other device.
+  To stream, it also has to be paired like every other device. Orrery's page is
+  closed to it unless the owner opens that as well, see below.
 - Somebody who gets hold of a phone's code or key can reach those six ports until
   the owner takes the key back. They still cannot stream without pairing.
 - The key ends with the device: when it is removed, when its time is up, and when
@@ -49,6 +60,24 @@ phone its key at the PC.
 - Windows asks once before the program may receive packets from outside. Removing
   Orrery takes that permission back.
 - AmneziaWG itself comes from its makers. Orrery's authors have not reviewed it.
+
+The owner can also let such a phone open Orrery's page. This is off until somebody
+turns it on at the PC for that one phone. A device with a time limit cannot have it.
+
+- The key alone is not enough. The first time a browser on the phone opens the
+  page, it shows four digits, and somebody at the PC has to compare and confirm
+  them. Until then the browser gets nothing else. It then keeps a secret of its
+  own, of which the PC only saves a hash.
+- The page is at `http://10.77.0.1`, inside of the encrypted connection. Nothing on
+  the home network or the internet can open it there. The address has no
+  certificate, so the browser calls it "Not Secure".
+- While AmneziaWG is off, that address can belong to somebody else, such as the
+  owner of a foreign Wi-Fi, who could show a false page. Open it only while
+  AmneziaWG is on.
+- Locking the PC disconnects the phone completely. It cannot unlock the PC, even if
+  it was the one that locked it.
+- Turning this off, setting a time limit or taking the key back closes the page at
+  once.
 
 ## Permissions
 
@@ -64,7 +93,10 @@ roles:
 
 No role grants access to the clipboard, file transfer or server commands.
 **Disconnect all and lock** ends every session at once and keeps all devices out
-until the owner unlocks the PC.
+until the owner unlocks the PC. Whoever is at the PC has the last word: a lock made
+there also closes Orrery's page on phones, and only the PC can undo it. A lock made
+from a phone can also be undone from a phone with Tailscale, so that nobody who is
+away from home locks themselves out.
 
 ## A phone as touchpad and keyboard
 
@@ -146,9 +178,11 @@ addresses and paths are left out: only values from a fixed list are filled in.
   Tailscale's published source code at a version that is pinned with its checksum,
   without the parts that Orrery does not use, such as file sharing, remote shells
   and updating itself. [One change](installer/tailscale/no-detour.patch) makes it
-  send the picture past proxy software on the PC instead of through it. It runs only
-  after the owner has turned it on, and updates come with Orrery. A Tailscale that the
-  owner installed is used as it is.
+  send the picture past proxy software on the PC instead of through it.
+  [Another](installer/tailscale/own-rules.patch) keeps it from opening every program
+  on the PC to the owner's devices. It runs only after the owner has turned it on,
+  and updates come with Orrery. A Tailscale that the owner installed is used as it
+  is.
 - Releases are built by GitHub Actions from the tagged source, with build
   provenance.
 - Orrery installs an update only when its owner asks for it, and only if it is
@@ -181,6 +215,10 @@ These are outside of what Orrery can enforce:
 - A phone that may control the PC can do what its Windows user can. Protect it
   with a screen lock.
 - The tailnet is as secure as its accounts. Use two-factor authentication.
+- A tailnet starts with a rule that lets each of its devices reach every other one.
+  If one of them is hacked, it can try the rest. `orrery acl` prints rules to put
+  in its place, which open only the ports of this PC that Orrery needs. This
+  matters most if a server on the internet is in the tailnet, too.
 - The end of a guest's access is kept by Orrery while it runs. If Orrery is not
   running at that time, the access ends as soon as it starts. Uninstalling
   Orrery ends it right away, if the streaming engine works and you uninstall
